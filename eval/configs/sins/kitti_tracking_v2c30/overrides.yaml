@@ -1,0 +1,16 @@
+# KITTI crop test (29/11, post paper-v2, user "ok"; development only, not a reported profile unless the user decides).
+# paper-v2 KITTI profile with the LiDAR crop 45 -> 30 m (preprocessing, static structures, projected-depth range).
+# Purpose: v2 KITTI is still over 100 ms (detections reach the tracker 150-200 ms old; preprocessing ~97 ms at 45 m, voxel
+# budget reached, 250-420 clusters/scan). Same rule as CODa: crop = evaluation range + 5 m, so evaluate at 25 m
+# (like for like) AND at 40 m (the cost of the shorter crop).
+base: kitti_tracking_v2
+files:
+  preprocessing.yaml:
+    preprocessing_node:
+      lidar_range_x: 30.0
+      lidar_range_y: 30.0
+      cam2: {aligned_depth_transport: zstd, aligned_depth_cloud_topic: /cam2/camera/depth/color/points, depth_max_value: 30.0}
+  static_structures.yaml:
+    static_structures_node:
+      lidar_range_x: 30.0
+      lidar_range_y: 30.0
