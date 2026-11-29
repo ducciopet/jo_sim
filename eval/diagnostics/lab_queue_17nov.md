@@ -1299,3 +1299,19 @@ Persistence / identity (persistence.py --gap 0 and 0.5, pooled; still agents any
 - Reading: v2 meets the 100 ms rule on every set except part of KITTI (42/63, detections already late) and 5/45 CODa
   tuning runs. Accuracy is equal or better everywhere except KITTI MOTA (more FP once scans stop being dropped) and JRDB
   identity (IDSW +12%).
+
+## 58. Official KITTI TrackEval, v1 vs v2 (29/11, user ok in this session; CPU only)
+
+TrackEval JonathonLuiten 12c8791b in venv ~/.venvs/trackeval (numpy, scipy; np.float/int/bool shim as FIDELITY.md DFM).
+Kitti2DBox, training split, 21 seqs, Car + Pedestrian, 2D IoU, default settings, identical for v1 and v2. Selected run per
+seq x rep (selected.json). Script eval/scripts/analysis/trackeval_kitti.py, numbers in
+eval/results/final_v2/kitti/trackeval_official_v1_v2.json. Mean (range) over 3 reps, v1 -> v2:
+
+| class | HOTA | DetA | AssA | MOTA | IDF1 | recall | precision | IDSW |
+|---|---|---|---|---|---|---|---|---|
+| Car | 20.5 -> 26.1 | 14.6 -> 20.4 | 29.4 -> 33.8 | 10.7 -> 14.0 | 26.2 -> 35.0 | 19.5 -> 29.2 | 70.6 -> 67.1 | 160 -> 213 |
+| Pedestrian | 31.6 -> 31.5 | 27.0 -> 27.4 | 37.3 -> 36.9 | 16.3 -> 3.0 | 44.8 -> 40.0 | 40.8 -> 40.2 | 63.9 -> 52.6 | 152 -> 115 |
+
+- Car improves on every score except precision: scans that used to be dropped are now tracked.
+- Pedestrian HOTA is unchanged, but MOTA falls 13 points: more pedestrian FP boxes (precision 64 -> 53).
+- v1 Car HOTA ~21 matches the provisional number from the external PC.
