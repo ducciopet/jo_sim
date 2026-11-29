@@ -1329,3 +1329,45 @@ eval/results/final_v2/kitti/trackeval_official_v1_v2.json. Mean (range) over 3 r
   - NAS sins_final_v2/dev/c30/{V,C}, eval/results/dev/c30/{V,C}.
   - e3 at 40 m by run_final; a 25 m rescore afterwards. Stage ms from the logs.
 - ETA ~3 h of runs + ~30 min analysis.
+
+## 60. KITTI 30 m crop test results (chain C30, 29/11 18:27 -> 30/11 00:26)
+
+Script eval/scripts/analysis/c30_compare.py, numbers in eval/results/dev/c30/c30_compare.json; 25 m rescores in
+eval/results/dev/c30/{V,C,S2}/e3_r25 (coda_eval, same args as run_final but --range 25). Selected runs (selected.json).
+Stage ms = median of the det.log 50-scan windows. e3 = camera-only, mean (range) over reps.
+
+Dense 7 (0018 0009 0008 0004 0007 0019 0020), KV = kitti_tracking_v2 vs KC = v2c30, 3 alternated reps (21 runs each):
+
+| | lat med | p90 med | runs p90>100 | drops max / runs >2% | preproc | dbscan | tracker | MOTA@40 | recall@40 | prec@40 | MOTA@25 | recall@25 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| KV | 125 | 175 | 21/21 | 14.7 / 3 | 51 | 48 | 17 | -5.4 | 44.9 | 47.9 | 14.2 | 60.5 |
+| KC | 100 | 150 | 19/21 | 24.6 / 6 | 37 | 52 | 11 | +4.6 | 43.0 | 53.7 | 14.7 | 59.4 |
+
+- Per-seq MOTA KC > KV: 7/7 at 40 m, 4/7 at 25 m.
+- At 40 m the crop helps: it removes FP beyond 30 m (precision +6), recall -2.
+- At 25 m it is neutral (+0.5, KC range 12.2-16.8 over reps).
+- Latency: preprocessing -14 ms and tracker -6 ms, but dbscan is not faster. The 30 m box keeps about 94% of the
+  points (0020: 24.7k -> 23.2k).
+- 0020 is still the outlier, on both arms: dbscan 98-113 ms (KV) and 111-126 ms (KC), latency median 425-600 ms.
+  Drops 6-15% KV, 14-25% KC, also in quiet runs. The crop does not fix it and makes the drops worse there.
+
+Rest 14, KC r1 vs the paper-v2 final S2 r1 (not alternated):
+
+| | lat med | p90 med | runs p90>100 | drops max | MOTA@40 | recall@40 | prec@40 | MOTA@25 | recall@25 |
+|---|---|---|---|---|---|---|---|---|---|
+| S2 | 75 | 112 | 7/14 | 0.0 | -3.9 | 43.0 | 48.8 | 10.8 | 55.7 |
+| KC | 100 | 125 | 10/14 | 3.5 | +2.1 | 39.0 | 52.3 | 12.8 | 54.8 |
+
+- Per-seq MOTA KC > S2: 10/14 at 40 m, 7/14 at 25 m.
+- The latency comparison is confounded:
+  - KC ran 23:07-00:26 with load1 median 4.8 vs 2.1 for S2;
+  - 5/14 KC runs had a foreign GLIM burst (foreign CPU max 177-408%; the gate only checks at start).
+  - Do not read the latency increase as a crop effect.
+
+Conclusion:
+- The 30 m crop is not a KITTI latency fix: 19/21 dense runs still have p90 > 100 ms.
+- The bottleneck on dense scans is the dbscan stage (0020 ~100-125 ms), not the far points.
+- Like-for-like accuracy at 25 m is neutral. The 40 m gain is only fewer far FP.
+- Not adopted; paper-v2 stays as frozen.
+- Load note: during 29/11 evening another user's GLIM job ran in bursts (foreign CPU up to ~400%). The dense-7
+  comparison is alternated, so both arms were hit (KV 5, KC 3 runs with foreign max > 150%).
