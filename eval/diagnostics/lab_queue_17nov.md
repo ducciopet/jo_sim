@@ -1315,3 +1315,17 @@ eval/results/final_v2/kitti/trackeval_official_v1_v2.json. Mean (range) over 3 r
 - Car improves on every score except precision: scans that used to be dropped are now tracked.
 - Pedestrian HOTA is unchanged, but MOTA falls 13 points: more pedestrian FP boxes (precision 64 -> 53).
 - v1 Car HOTA ~21 matches the provisional number from the external PC.
+
+## 59. KITTI crop test queued and started (29/11 18:27, user ok in this session)
+
+- Profile kitti_tracking_v2c30 (jo_sim ccdc84fb): the cfg diff vs kitti_tracking_v2 is exactly preprocessing and
+  static_structures lidar_range_x/y 45 -> 30, cam2 depth_max_value 45 -> 30. Installed on the paper-v2 binary
+  (rebuild only installs the cfg).
+- 45 m check: bags/replay/lidar_depth_node.py max_depth default 30 m, and run_method.sh does not override it, so the
+  projected camera depth was already <= 30 m on v1 and v2. No other 45 m in the harness. Nothing changed.
+- eval/scripts/final/chain_c30.sh, run_final.sh unchanged:
+  - the 7 dense seqs alternated x3, V1 C1 C2 V2 V3 C3 (V = kitti_tracking_v2 tag KV, C = v2c30 tag KC);
+  - then the other 14 seqs x1 crop (against the v2 final r1);
+  - NAS sins_final_v2/dev/c30/{V,C}, eval/results/dev/c30/{V,C}.
+  - e3 at 40 m by run_final; a 25 m rescore afterwards. Stage ms from the logs.
+- ETA ~3 h of runs + ~30 min analysis.
