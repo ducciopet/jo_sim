@@ -1248,3 +1248,54 @@ gap05_{pers_pool.json,exit_pool.txt}. KM S(1 s) / S(5 s) / median, still agents 
 - ETA ~17 h (v1 took 16 h 45 min): Sunday 29/11 ~06:00. Then CPU analyses on v2: persistence gap 0/0.5,
   exit_loss_causes, per_class, latency table per dataset.
 - Not queued: KITTI 25-30 m crop, baseline CenterPoint image (separate OKs).
+
+## 57. paper-v2 finals done (28/11 13:08 -> 29/11 02:49, 13 h 40 min) and v1 vs v2 analyses
+
+Chain final_chain_v2.sh finished with no real failure: the "FAILED" strings in the log are only the traced commands,
+the v1 log has them too. Selected run per item x rep, as v1. Script eval/scripts/analysis/v1_v2_compare.py,
+numbers in eval/results/final_v2/v1_v2_compare.json.
+
+Latency (rec - stamp of tracks) and drops, v1 -> v2:
+
+| dataset | runs | median ms | p90 median (range) | runs p90 > 100 | drops |
+|---|---|---|---|---|---|
+| CODa 2/3/18 | 27 | 100 -> 26 | 124 -> 50 (26-77) | 22 -> 0 | max 0.3% |
+| CODa tuning | 45 | 102 -> 50 | 163 -> 64 (49-151) | 45 -> 5 | max 2.0 -> 1.0% |
+| CODa 11/12 | 18 | 122 -> 49 | 172 -> 52 (50-76) | 18 -> 0 | max 0.3% |
+| KITTI | 63 | 275 -> 100 | 1250 -> 125 (75-650) | 60 -> 42 | max 94.4 -> 7.4%, runs > 2%: 39 -> 3 |
+| DOALS | 24 | 102 -> 26 | 125 -> 27 | 24 -> 0 | 0 |
+| JRDB | 18 | 25 -> 17 | 33 -> 25 | 0 -> 0 | max 0.2% |
+| lab | 36 | 90 -> 50 | 112 -> 61 (58-63) | 36 -> 0 | max 0.2% |
+
+Accuracy, pooled over items, mean (range) over reps, v1 -> v2:
+- CODa 2/3/18: MOTA 55.7 -> 55.6 (55.1-56.2), recall 67.7 -> 67.1, IDSW 223 -> 152.
+- CODa tuning: MOTA 57.7 -> 58.6, recall 69.8 -> 70.7, IDSW 211 -> 148.
+- CODa 11/12: MOTA 44.3 -> 45.3, IDSW 222 -> 132.
+- KITTI (e3): MOTA 3.7 -> -4.5, recall 41.6 -> 44.5, precision 53.1 -> 48.4, IDSW 367 -> 444. Scans that used to be
+  dropped now produce output, mostly FP. TrackEval inputs: NAS sins_final_v2/kitti_trackeval_260d806b (68 files, md5 OK),
+  not scored (no TrackEval on the lab PC, external PC off).
+- DOALS: IoU 59.2 -> 59.1.
+- JRDB: MOTA 32.2 -> 31.7, IDSW 3944 -> 4415 (identity at stop 0.848 -> 0.809).
+- lab: MOTA 93.7 -> 96.4, recall 95.0 -> 96.6, precision 98.8 -> 99.8, IDSW 3.8 -> 0.7.
+
+Per class, CODa 2/3/18 (eval/diagnostics/per_class.py, 3 reps, eval/results/final_v2/analysis/per_class/), v1 -> v2:
+- persons: recall any 76.3 -> 74.9, right class 34.9 -> 35.9, precision 96.0 -> 96.1;
+- vehicles: recall any 33.2 -> 42.3, right class 23.0 -> 29.1, precision 69.6 -> 73.4;
+- bikes: 10.0 -> 10.4;
+- no-class share 54.0 -> 52.1%.
+
+Persistence / identity (persistence.py --gap 0 and 0.5, pooled; still agents any id S(1 s) and median, identity same rate):
+
+| set | gap | still S1 v1 -> v2 | still median s | moving S5 | id exit | id stop |
+|---|---|---|---|---|---|---|
+| CODa 2/3/18 | 0.5 | 0.69 -> 0.75 | 4.9 -> 4.9 | 0.61 -> 0.67 | 0.86 -> 0.92 | 0.88 -> 0.91 |
+| CODa tuning | 0.5 | 0.52 -> 0.81 | 1.3 -> 4.0 | 0.85 -> 0.90 | 0.85 -> 0.91 | 0.82 -> 0.89 |
+| CODa 11/12 | 0.5 | 0.63 -> 0.68 | 1.3 -> 3.1 | 0.34 -> 0.40 | 0.86 -> 0.96 | 0.89 -> 0.92 |
+| CODa tuning | 0 | 0.30 -> 0.55 | 0.3 -> 1.4 | 0.32 -> 0.35 | | |
+
+- JRDB: no FOV exits (panorama); identity at stop 0.848 -> 0.809.
+- exit_loss_causes gap 0.5, losses v1 -> v2: 2/3/18 64 -> 60, tuning 96 -> 90, 11/12 86 -> 79. On unseen 2/3/18,
+  other_track_static 16 -> 10. Pools: eval/results/final_v2/analysis/pool_*.
+- Reading: v2 meets the 100 ms rule on every set except part of KITTI (42/63, detections already late) and 5/45 CODa
+  tuning runs. Accuracy is equal or better everywhere except KITTI MOTA (more FP once scans stop being dropped) and JRDB
+  identity (IDSW +12%).

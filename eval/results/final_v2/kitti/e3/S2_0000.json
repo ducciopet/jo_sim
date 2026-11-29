@@ -1,0 +1,540 @@
+{
+ "run": "bags/final_scratch/kitti/S2_v2_kitti_0000",
+ "topic": "/perception/tracked_dynamic_obstacles",
+ "gt": {
+  "annotated_frames": 154,
+  "pedestrians": 15,
+  "gt_rows": 545,
+  "ignored_hidden": 1,
+  "ignored_undefined": 146,
+  "out_of_range": 19,
+  "dynamic_rows": 336,
+  "rows_by_class": {
+   "Car": 152,
+   "Cyclist": 144,
+   "Pedestrian": 6,
+   "Van": 243
+  }
+ },
+ "pred_dropped_out_of_range": 925,
+ "pred_dropped_ignore": 62,
+ "config": {
+  "run": "bags/final_scratch/kitti/S2_v2_kitti_0000",
+  "gt": "bags/final_scratch/kitti/0000_gt.csv",
+  "odom": "bags/final_scratch/kitti/0000_odom",
+  "topic": null,
+  "method": "sins",
+  "range": 40.0,
+  "ignore_dist": 1.0,
+  "ignore_box": false,
+  "min_range": 1.2,
+  "max_height": 2.5,
+  "min_pts": 1,
+  "pd_everywhere": false,
+  "camera_only": true,
+  "cam_json": "bags/final_scratch/kitti/0000_cam.json",
+  "ignore_gt": null,
+  "ignore_undefined": true,
+  "dyn_speed": 0.3,
+  "pd_prev_observable": false,
+  "state_buffer": 0.0,
+  "baseline_state": "none",
+  "match_dist": 1.0,
+  "points_min_cluster": 20,
+  "extra_ignore": null,
+  "extra_ignore_dist": 0.3,
+  "extra_ignore_dt": 0.5,
+  "frames": "all",
+  "coda_root": "/mnt/nas-imperatore/datasets_SINS/CODa",
+  "out": "eval/results/final_v2/kitti/e3/S2_0000.json"
+ },
+ "metrics": {
+  "full": {
+   "num_frames": 154,
+   "num_frames_skipped": 0,
+   "num_gt": 546,
+   "num_pred": 617,
+   "tp": 266,
+   "fp": 351,
+   "fn": 280,
+   "idsw": 18,
+   "mota": -0.18864468864468864,
+   "motp": 0.35482030181073265,
+   "idtp": 230,
+   "idf1": 0.39552880481513325,
+   "confusion": {
+    "dynamic": {
+     "dynamic": 152,
+     "potentially_dynamic": 9,
+     "static": 0,
+     "missed": 175
+    },
+    "potentially_dynamic": {
+     "dynamic": 17,
+     "potentially_dynamic": 88,
+     "static": 0,
+     "missed": 105
+    },
+    "static": {
+     "dynamic": 0,
+     "potentially_dynamic": 0,
+     "static": 0,
+     "missed": 0
+    }
+   },
+   "state_recall": {
+    "dynamic": 0.4523809523809524,
+    "potentially_dynamic": 0.41904761904761906,
+    "static": NaN
+   },
+   "state_precision": {
+    "dynamic": 0.8994082840236687,
+    "potentially_dynamic": 0.9072164948453608,
+    "static": NaN
+   },
+   "state_f1": {
+    "dynamic": 0.9212121212121213,
+    "potentially_dynamic": 0.8712871287128713,
+    "static": NaN
+   },
+   "fp_by_state": {
+    "dynamic": 190,
+    "potentially_dynamic": 161
+   },
+   "num_pred_ignored_class": 0,
+   "mcc": 0.7943157810038775,
+   "latencies": [
+    {
+     "gt_id": 3,
+     "t": 6.100000000000005,
+     "from": "potentially_dynamic",
+     "to": "dynamic",
+     "latency": NaN
+    },
+    {
+     "gt_id": 3,
+     "t": 9.600000000000009,
+     "from": "dynamic",
+     "to": "potentially_dynamic",
+     "latency": 0.1999999999999993
+    }
+   ],
+   "latency_mean": {
+    "to_dynamic": NaN,
+    "to_potentially_dynamic": 0.1999999999999993
+   },
+   "latency_censored": {
+    "to_dynamic": "1/1",
+    "to_potentially_dynamic": "0/1"
+   },
+   "hota": 0.32318236497700914,
+   "deta": 0.17878592792125705,
+   "assa": 0.6012515921652877,
+   "hota_alpha": {
+    "tp": [
+     260,
+     254,
+     251,
+     240,
+     229,
+     211,
+     198,
+     189,
+     180,
+     172,
+     169,
+     164,
+     157,
+     150,
+     142,
+     131,
+     108,
+     61,
+     11
+    ],
+    "fn": [
+     286,
+     292,
+     295,
+     306,
+     317,
+     335,
+     348,
+     357,
+     366,
+     374,
+     377,
+     382,
+     389,
+     396,
+     404,
+     415,
+     438,
+     485,
+     535
+    ],
+    "fp": [
+     357,
+     363,
+     366,
+     377,
+     388,
+     406,
+     419,
+     428,
+     437,
+     445,
+     448,
+     453,
+     460,
+     467,
+     475,
+     486,
+     509,
+     556,
+     606
+    ],
+    "assa_num": [
+     152.3803213012245,
+     150.69977092878221,
+     147.86226414312222,
+     142.28120260436174,
+     136.02408912956932,
+     129.7220257542933,
+     127.03138723873151,
+     126.24366533839348,
+     125.7002698353082,
+     125.26175720195268,
+     123.66363310382857,
+     119.42737579388705,
+     115.16073278150701,
+     111.80619006600551,
+     102.60476520589889,
+     84.42106871984964,
+     53.356681906556226,
+     16.766613503455606,
+     0.4708171206225681
+    ]
+   }
+  },
+  "merged": {
+   "num_frames": 154,
+   "num_frames_skipped": 0,
+   "num_gt": 546,
+   "num_pred": 617,
+   "tp": 266,
+   "fp": 351,
+   "fn": 280,
+   "idsw": 18,
+   "mota": -0.18864468864468864,
+   "motp": 0.35482030181073265,
+   "idtp": 230,
+   "idf1": 0.39552880481513325,
+   "confusion": {
+    "dynamic": {
+     "dynamic": 266,
+     "potentially_dynamic": 0,
+     "static": 0,
+     "missed": 280
+    },
+    "potentially_dynamic": {
+     "dynamic": 0,
+     "potentially_dynamic": 0,
+     "static": 0,
+     "missed": 0
+    },
+    "static": {
+     "dynamic": 0,
+     "potentially_dynamic": 0,
+     "static": 0,
+     "missed": 0
+    }
+   },
+   "state_recall": {
+    "dynamic": 0.48717948717948717,
+    "potentially_dynamic": NaN,
+    "static": NaN
+   },
+   "state_precision": {
+    "dynamic": 1.0,
+    "potentially_dynamic": NaN,
+    "static": NaN
+   },
+   "state_f1": {
+    "dynamic": 1.0,
+    "potentially_dynamic": NaN,
+    "static": NaN
+   },
+   "fp_by_state": {
+    "dynamic": 351
+   },
+   "num_pred_ignored_class": 0,
+   "mcc": NaN,
+   "latencies": [],
+   "latency_mean": {
+    "to_dynamic": NaN,
+    "to_potentially_dynamic": NaN
+   },
+   "latency_censored": {
+    "to_dynamic": "0/0",
+    "to_potentially_dynamic": "0/0"
+   },
+   "hota": 0.32318236497700914,
+   "deta": 0.17878592792125705,
+   "assa": 0.6012515921652877,
+   "hota_alpha": {
+    "tp": [
+     260,
+     254,
+     251,
+     240,
+     229,
+     211,
+     198,
+     189,
+     180,
+     172,
+     169,
+     164,
+     157,
+     150,
+     142,
+     131,
+     108,
+     61,
+     11
+    ],
+    "fn": [
+     286,
+     292,
+     295,
+     306,
+     317,
+     335,
+     348,
+     357,
+     366,
+     374,
+     377,
+     382,
+     389,
+     396,
+     404,
+     415,
+     438,
+     485,
+     535
+    ],
+    "fp": [
+     357,
+     363,
+     366,
+     377,
+     388,
+     406,
+     419,
+     428,
+     437,
+     445,
+     448,
+     453,
+     460,
+     467,
+     475,
+     486,
+     509,
+     556,
+     606
+    ],
+    "assa_num": [
+     152.3803213012245,
+     150.69977092878221,
+     147.86226414312222,
+     142.28120260436174,
+     136.02408912956932,
+     129.7220257542933,
+     127.03138723873151,
+     126.24366533839348,
+     125.7002698353082,
+     125.26175720195268,
+     123.66363310382857,
+     119.42737579388705,
+     115.16073278150701,
+     111.80619006600551,
+     102.60476520589889,
+     84.42106871984964,
+     53.356681906556226,
+     16.766613503455606,
+     0.4708171206225681
+    ]
+   }
+  },
+  "dynamic_only": {
+   "num_frames": 154,
+   "num_frames_skipped": 0,
+   "num_gt": 336,
+   "num_pred": 359,
+   "tp": 153,
+   "fp": 206,
+   "fn": 183,
+   "idsw": 8,
+   "mota": -0.18154761904761907,
+   "motp": 0.22203637680414703,
+   "idtp": 135,
+   "idf1": 0.38848920863309355,
+   "confusion": {
+    "dynamic": {
+     "dynamic": 153,
+     "potentially_dynamic": 0,
+     "static": 0,
+     "missed": 183
+    },
+    "potentially_dynamic": {
+     "dynamic": 0,
+     "potentially_dynamic": 0,
+     "static": 0,
+     "missed": 0
+    },
+    "static": {
+     "dynamic": 0,
+     "potentially_dynamic": 0,
+     "static": 0,
+     "missed": 0
+    }
+   },
+   "state_recall": {
+    "dynamic": 0.45535714285714285,
+    "potentially_dynamic": NaN,
+    "static": NaN
+   },
+   "state_precision": {
+    "dynamic": 1.0,
+    "potentially_dynamic": NaN,
+    "static": NaN
+   },
+   "state_f1": {
+    "dynamic": 1.0,
+    "potentially_dynamic": NaN,
+    "static": NaN
+   },
+   "fp_by_state": {
+    "dynamic": 206
+   },
+   "num_pred_ignored_class": 0,
+   "mcc": NaN,
+   "latencies": [
+    {
+     "gt_id": 3,
+     "t": 6.100000000000005,
+     "from": "potentially_dynamic",
+     "to": "dynamic",
+     "latency": NaN
+    },
+    {
+     "gt_id": 3,
+     "t": 9.600000000000009,
+     "from": "dynamic",
+     "to": "potentially_dynamic",
+     "latency": NaN
+    }
+   ],
+   "latency_mean": {
+    "to_dynamic": NaN,
+    "to_potentially_dynamic": NaN
+   },
+   "latency_censored": {
+    "to_dynamic": "1/1",
+    "to_potentially_dynamic": "1/1"
+   },
+   "hota": 0.38736232612551214,
+   "deta": 0.21468503113075996,
+   "assa": 0.7017156956555238,
+   "hota_alpha": {
+    "tp": [
+     150,
+     147,
+     147,
+     144,
+     142,
+     138,
+     138,
+     135,
+     132,
+     130,
+     130,
+     128,
+     124,
+     123,
+     119,
+     111,
+     93,
+     59,
+     11
+    ],
+    "fn": [
+     186,
+     189,
+     189,
+     192,
+     194,
+     198,
+     198,
+     201,
+     204,
+     206,
+     206,
+     208,
+     212,
+     213,
+     217,
+     225,
+     243,
+     277,
+     325
+    ],
+    "fp": [
+     209,
+     212,
+     212,
+     215,
+     217,
+     221,
+     221,
+     224,
+     227,
+     229,
+     229,
+     231,
+     235,
+     236,
+     240,
+     248,
+     266,
+     300,
+     348
+    ],
+    "assa_num": [
+     108.29496692742161,
+     107.97350640825243,
+     107.97350640825243,
+     107.6761269301454,
+     107.50853428886856,
+     107.33260651182042,
+     107.33260651182042,
+     107.17212558057257,
+     107.05853174603175,
+     106.90865340053297,
+     106.90865340053297,
+     106.82064205778235,
+     104.34487547892721,
+     101.9521499238965,
+     92.83361111111111,
+     76.58922292545711,
+     49.42285714285715,
+     16.655502392344495,
+     0.4708171206225681
+    ]
+   }
+  }
+ }
+}
