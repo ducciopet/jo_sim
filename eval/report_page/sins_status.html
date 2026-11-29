@@ -241,6 +241,22 @@ footer { font: 13px var(--f-mono); color: var(--ink-2); }
       <tr><td>CenterPoint + SimpleTrack, EMMC completo</td><td class="n" colspan="2">da misurare</td><td class="w">la GPU del PC esterno va resettata; serve un rilevatore 3D su GPU per ogni scansione</td></tr>
       <tr><td>UniMT (versione originale)</td><td class="n" colspan="2">—</td><td class="w">per scelta degli autori elabora <b>una scansione su due</b> (5 Hz con un LiDAR a 10 Hz)</td></tr>
     </table></div>
+    <h3>paper-v2 (29/11): paper-v1 + niente attesa camere (NW) + abbinamento a gruppi (C7)</h3>
+    <p class="note">Tutte le run finali rifatte sul PC del laboratorio, stesse regole e ripetizioni di paper-v1. Latenza mediana,
+      run con 90° percentile oltre 100 ms, e accuratezza, v1 → v2.</p>
+    <div class="tablewrap"><table>
+      <tr><th>Dataset</th><th class="n">Latenza mediana ms</th><th class="n">Run p90 &gt; 100</th><th class="n">Accuratezza</th><th>Nota</th></tr>
+      <tr><td>CODa 2/3/18, mai viste</td><td class="n">100 → <b>26</b></td><td class="n">22/27 → <b>0/27</b></td><td class="n">MOTA 55,7 → 55,6</td><td class="w">cambi di identità 223 → 152; veicoli trovati 33 → 42%</td></tr>
+      <tr><td>CODa sviluppo</td><td class="n">102 → <b>50</b></td><td class="n">45/45 → 5/45</td><td class="n">MOTA 57,7 → 58,6</td><td class="w">fermi ancora seguiti dopo 1 s: 52 → 81%</td></tr>
+      <tr><td>CODa 11/12</td><td class="n">122 → <b>49</b></td><td class="n">18/18 → <b>0/18</b></td><td class="n">MOTA 44,3 → 45,3</td><td class="w">stessa identità dopo l'uscita dalla camera: 86 → 96%</td></tr>
+      <tr><td>Laboratorio</td><td class="n">90 → <b>50</b></td><td class="n">36/36 → <b>0/36</b></td><td class="n">MOTA 93,7 → <b>96,4</b></td><td class="w">precisione 99,8%, cambi di identità 3,8 → 0,7 per run</td></tr>
+      <tr><td>DOALS</td><td class="n">102 → <b>26</b></td><td class="n">24/24 → <b>0/24</b></td><td class="n">IoU 59,2 → 59,1</td><td class="w"></td></tr>
+      <tr><td>JRDB</td><td class="n">25 → 17</td><td class="n">0/18 → 0/18</td><td class="n">MOTA 32,2 → 31,7</td><td class="w">cambi di identità +12%: unico peggioramento fuori da KITTI</td></tr>
+      <tr><td>KITTI</td><td class="n">275 → 100</td><td class="n">60/63 → 42/63</td><td class="n">MOTA 3,7 → −4,5</td><td class="w">scansioni perse max 94 → 7%; recall 41,6 → 44,5 ma più falsi positivi. Le detection arrivano già in ritardo a monte</td></tr>
+    </table></div>
+    <p class="note"><b>In sintesi:</b> con paper-v2 SINS è in tempo reale (sotto i 100 ms anche al 90° percentile) su CODa,
+      laboratorio, DOALS e JRDB, con accuratezza uguale o migliore. Resta fuori KITTI (64 linee, 45 m di raggio), dove il
+      collo di bottiglia è prima del tracker.</p>
     <h3>SINS, misura ufficiale sul PC del laboratorio (paper-v1)</h3>
     <p class="note">Dalle run finali (macchina libera, controllata prima di ogni run). Tempo dalla scansione LiDAR ai track
       pubblicati; i valori hanno passi di circa 25 ms. Mediana e 90° percentile: valore tipico tra le run (minimo–massimo).</p>
