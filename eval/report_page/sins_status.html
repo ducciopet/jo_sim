@@ -238,6 +238,20 @@ footer { font: 13px var(--f-mono); color: var(--ink-2); }
       <tr><td>JRDB (LiDAR 16 + 5 camere 360°)</td><td>MOTA</td><td class="n"><b>31,7</b></td><td>Dynablox / M-detector</td><td class="n">7,4 / −9,8</td><td class="w">latenza mediana 17 ms</td></tr>
       <tr><td>KITTI (LiDAR 64 + RGB)</td><td>HOTA ufficiale</td><td class="n">auto 26,1 · pedoni 31,5</td><td colspan="2" class="w">metodi non addestrati su KITTI: da misurare (serve l'ambiente CenterPoint)</td><td class="w">TrackEval, box 2D, 21 sequenze; non ancora in tempo reale (mediana 100 ms)</td></tr>
     </table></div>
+    <h3>Fuori dominio: i metodi addestrati su CODa portati su altri dati (30/11)</h3>
+    <p class="note">Gli stessi pesi CODa, senza riaddestrare. Unico adattamento dichiarato: l'altezza del sensore (dalla
+      calibrazione). Valutati con gli stessi strumenti di SINS. Una ripetizione per i metodi di confronto; SINS v2 media delle
+      sue ripetizioni.</p>
+    <div class="tablewrap"><table>
+      <tr><th>Dataset</th><th class="n">SINS v2</th><th class="n">CenterPoint CODa + SimpleTrack</th><th class="n">EMMC</th><th class="n">DeepFusionMOT</th><th>Nota</th></tr>
+      <tr><td>Laboratorio, MOTA</td><td class="n"><b>96,4</b></td><td class="n">67,2</td><td class="n">45,3</td><td class="n">28,6</td><td class="w">nessuno degli altri riconosce la persona ferma (F1 PD 0 contro 94 di SINS); EMMC 220 falsi al minuto</td></tr>
+      <tr><td>Laboratorio, persona mai vista dalla camera (1945 / 1952)</td><td class="n"><b>98,3 / 93,4</b></td><td class="n">100 / 100</td><td class="n">−7,1 / −4,4</td><td class="n">0,2 / −0,5</td><td class="w">la persona resta dietro il robot: YOLO non vede nulla. SINS la segue col LiDAR e la marca ferma-ma-mobile dal moto passato</td></tr>
+      <tr><td>JRDB, MOTA</td><td class="n"><b>31,7</b></td><td class="n">26,9</td><td class="n">—</td><td class="n">—</td><td class="w">SINS meglio in 5 sequenze su 6; EMMC e DeepFusionMOT non girano sulla camera panoramica</td></tr>
+      <tr><td>DOALS, IoU punti</td><td class="n">59,1</td><td class="n"><b>77,4</b></td><td class="n">—</td><td class="n">—</td><td class="w">qui CenterPoint CODa batte SINS (Dynablox 82,2 resta il migliore): DOALS annota i pedoni per aspetto, fermi o no, e un rilevatore di persone ne beneficia; SINS è senza camere</td></tr>
+      <tr><td>KITTI, MOTA 40 m / 20 m</td><td class="n"><b>−4,5 / 24,6</b></td><td class="n">−24,1 / −46,2</td><td class="n">—</td><td class="n">—</td><td class="w">Dynablox −23,5 / −47,1, M-detector −150 / −243. Sommando tutto SINS è davanti; sequenza per sequenza vince solo 8–11 su 21 contro CenterPoint e Dynablox (sulle sequenze piccole un metodo che segnala poco resta vicino a 0). EMMC e DeepFusionMOT aspettano i box YOLO 2D</td></tr>
+    </table></div>
+    <p class="note"><b>Cosa dice.</b> Su CODa EMMC fa 65,7 contro 55,6 di SINS; appena cambia il sensore e l'ambiente
+      scende a 45 in laboratorio, mentre SINS resta a 96. CenterPoint + SimpleTrack regge meglio ma resta sotto SINS ovunque.</p>
     <h3>Tempo reale: chi sta nei 100 ms del LiDAR a 10 Hz</h3>
     <p class="note">Misure preliminari sul PC esterno (Dell G15, i7-12700H; macchina non del tutto libera, quindi indicative),
       su CODa 2_w2 (affollata) e 18_w1, riproduzione a velocità reale. Tempo dalla scansione LiDAR all'uscita: mediana /
@@ -251,6 +265,18 @@ footer { font: 13px var(--f-mono); color: var(--ink-2); }
       <tr><td>CenterPoint + SimpleTrack, EMMC completo</td><td class="n" colspan="2">da misurare</td><td class="w">la GPU del PC esterno va resettata; serve un rilevatore 3D su GPU per ogni scansione</td></tr>
       <tr><td>UniMT (versione originale)</td><td class="n" colspan="2">—</td><td class="w">per scelta degli autori elabora <b>una scansione su due</b> (5 Hz con un LiDAR a 10 Hz)</td></tr>
     </table></div>
+    <h3>Latenza ufficiale: SINS paper-v2 sul PC dell'utente (RTX 4060 Laptop, i7-13650HX), 30/11</h3>
+    <p class="note">Stesso programma, profili (impronte verificate) e procedura delle run finali, macchina controllata libera
+      prima di ogni run; una ripetizione. Tempo dalla scansione LiDAR ai track pubblicati, a passi di circa 25 ms.</p>
+    <div class="tablewrap"><table>
+      <tr><th>Dataset</th><th class="n">Run</th><th class="n">Mediana ms</th><th class="n">90° perc. ms</th><th class="n">Run p90 &gt; 100</th><th class="n">Scansioni perse</th></tr>
+      <tr><td>CODa 2/3/18</td><td class="n">9</td><td class="n">49–52 (una 26)</td><td class="n">50–53 (2_w2: 100)</td><td class="n"><b>0/9</b></td><td class="n">max 0,3%</td></tr>
+      <tr><td>Laboratorio</td><td class="n">6</td><td class="n">50–54</td><td class="n">61–65</td><td class="n"><b>0/6</b></td><td class="n">max 0,2%</td></tr>
+      <tr><td>KITTI (7 dense + 0006)</td><td class="n">8</td><td class="n">75–150 (0020: 425)</td><td class="n">75–200 (0020: 650)</td><td class="n">7/8</td><td class="n">0, tranne 0020 6,6%</td></tr>
+    </table></div>
+    <p class="note">SINS sta nel tempo reale su CODa e laboratorio anche sul PC dell'utente. KITTI no: il limite è il
+      raggruppamento dei punti (DBSCAN) sulle scansioni dense del LiDAR a 64 linee, non il tracker; sulla 0020 la ripetizione
+      dà lo stesso risultato. DOALS e JRDB non ancora misurati qui.</p>
     <h3>paper-v2 (29/11): paper-v1 + niente attesa camere (NW) + abbinamento a gruppi (C7)</h3>
     <p class="note">Tutte le run finali rifatte sul PC del laboratorio, stesse regole e ripetizioni di paper-v1. Latenza mediana,
       run con 90° percentile oltre 100 ms, e accuratezza, v1 → v2.</p>
