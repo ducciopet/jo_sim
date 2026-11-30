@@ -1551,3 +1551,9 @@ Pending: YOLO 2D on KITTI for EMMC/DFM (needs the user's OK).
 - 63b. EagerMOT (laptop, lab-run, reps a/b/c, baselines_out/eagermot_lab_laptop) with the same final mocap evaluator:
   full MOTA 47.5 (47.5-47.5), MODA 47.6, IDF1 53.9, recall 47.6, false/min 0.00, D P/R/F1 13.2/13.9/13.5, no PD.
   Per seq: 1942 98.5, 1945 0.0, 1947 61, 1949 99.7, 1950 56, 1952 0.0 (no camera on 1945/1952: no output). Inputs ~5 Hz (outputs held <= 0.25 s).
+
+## 64. YOLO 2D on KITTI for the Dell's EMMC/DFM (30/11-01/12, user "sì")
+- Offline, the finals' model call (yolo_seg_track_detector, kitti_tracking_v2: yolo26s-seg, 1280, fp16, ByteTrack, 0.5 / bicycle 0.3),
+  21 seqs, 8004 images, 52k boxes, ~6 min on the 4060. Image stamp == LiDAR stamp on every frame.
+- NAS derived/baselines_ext/crossdomain/yolo2d_kitti/<seq>.csv + README.md + MD5SUMS.txt (verified). Script eval/scripts/analysis/yolo2d_kitti_offline.py.
+- Also on the user's OK: the 126 local KITTI baseline bags deleted after re-verifying the NAS md5 (logs dirs kept).
