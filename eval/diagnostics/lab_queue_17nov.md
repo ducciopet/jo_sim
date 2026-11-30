@@ -1521,3 +1521,30 @@ Not tested which one; that would be an ablation run.
   - e3 camera-only at 40 and 25 m, M-detector clusters >= 20 points.
   - Next to SINS v2 S2 x3, which is rescored at 25 m.
 - ETA ~10:00 (~4.7 h). Not a latency run.
+
+## 63. KITTI tracking baselines done; cross-domain ST/EMMC/DFM scored (30/11)
+
+KITTI campaign (62): 126/126 runs (Dynablox and M-detector x3 x 21 seqs), 0 FAILED, no crash.
+Bags archived to NAS derived/sins_final_v2/dev/kitti_baselines, md5 verified (126 files). Local copies in bags/{dynablox,mdetector}_out kept (deletion needs the user's OK).
+Scoring fix: SINS rerun e3 files are named <tag>_<seq>_rerun.json (crash on 0004 in the first pass).
+
+KITTI e3 camera-only, pooled MOTA, mean of reps (recall / prec):
+| range | SINS v2 x3 | Dynablox x3 | M-detector x3 | ST cross-domain x1 |
+|---|---|---|---|---|
+| 40 m | -4.5 (44.5/48.4) | -23.5 (20.4/33.2) | -150.2 (34.6/18.6) | -24.1 (46.3/39.8) |
+| 25 m | 13.5 (59.2/57.5) | -34.9 (30.4/33.2) | -196.1 (46.0/18.8) | -35.8 (68.9/39.8) |
+| 20 m | 24.6 (68.0/62.3) | -47.1 (41.1/33.2) | -242.8 (52.2/17.5) | -46.2 (87.2/39.6) |
+Per-seq MOTA wins of SINS: vs Dynablox 8, 10, 14 /21 (40, 25, 20 m); vs M-det 20, 19, 19; vs ST 8, 10, 11.
+Baselines publish no state: MOTA-all. ST = CenterPoint-CODa + SimpleTrack (Dell, CODa weights, +-21 m detector range).
+Out: eval/results/final_v2/kitti_baselines/{e3,e3_r25,e3_r20,summary.json,score.log}.
+
+Cross-domain (Dell, CODa-trained, 1 rep, "CODa-trained, cross-domain"):
+- JRDB e3 (range 15, pano ignore), pooled MOTA: SINS 31.7, ST 26.9, Dynablox 7.4, M-det -9.8. SINS per-seq wins vs ST 5/6.
+  Matching is 2D, so ST's z drift (clark1) does not matter. eval/scripts/analysis/jrdb_crossdomain_score.py.
+- Lab, final mocap evaluator, full-level MOTA: SINS v2 96.4, ST 67.2, EMMC 45.3 (219 false/min), DFM 28.6.
+  1945 YOLO topic: present but empty in every message (r1 1898, r2 1903 msgs); 1952 ~10% non-empty. The person stays behind the robot (never in the camera).
+  SINS scores 98.3 / 93.4 there with LiDAR-only motion PD; EMMC/DFM ~0: report as "no camera input". eval/scripts/analysis/lab_crossdomain_final.py.
+- DOALS point IoU, ST rule A (= B), SINS's doals_eval.py box-to-points rule: scanmean 77.4, pooled 76.4
+  (Dynablox 82.2, M-det 66.6, SINS v2 59.1, CPZ 10-sweep A 54.4). Not the external PC's score_boxes_doals.py code.
+
+Pending: YOLO 2D on KITTI for EMMC/DFM (needs the user's OK).
