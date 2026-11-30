@@ -1432,7 +1432,8 @@ Testing frames:
 | SINS v2 | 17.7-18.9 | | 9.9-11.1 | |
 
 - Raw lowers PD F1 for EMMC, EM, ST and DFM. It raises CPZ10 a little in the state view (+4 all, +3 testing).
-- Under both conversions ST stays above SINS on F1 PD in the state view (27.5 / 20.4 vs ~20.7).
+- ST vs SINS on F1 PD, state view, all frames: debounced ST 27.5 > SINS ~20.7; raw ST 20.4, about equal. Testing:
+  ST 21.9 / 23.5 > SINS ~18.4.
 
 ### (c) Lab baselines with the final lab evaluator
 
