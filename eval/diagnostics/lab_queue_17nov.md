@@ -1371,3 +1371,130 @@ Conclusion:
 - Not adopted; paper-v2 stays as frozen.
 - Load note: during 29/11 evening another user's GLIM job ran in bursts (foreign CPU up to ~400%). The dense-7
   comparison is alternated, so both arms were hit (KV 5, KC 3 runs with foreign max > 150%).
+
+## 61. Paper requests a-d (30/11, laptop): read-only analyses of existing outputs
+
+### (a) DOALS pooling check: eval/scripts/analysis/doals_pooling.py -> eval/results/final_v2/doals/doals_pooling.json
+
+- The baselines were NOT pooled like SINS:
+  - doals_eval.py (SINS) = per-scan IoU, mean over the 10 scans of a seq, then mean over the 8 seqs ("scanmean").
+  - The external PC's SUMMARY files = TP/(TP+FP+FN) summed over all 80 scans ("pooled").
+- Same scans and range: per-seq GT dynamic points in 0.5-20 m match SINS to within 0.06% (M-detector/CPZ) or exactly (Dynablox).
+- Recomputed from each method's per-scan TP/FP/FN. doals_eval.py cannot read point labels; the per-scan counts are enough.
+- CPZ 0.53 is the 10-sweep run, rule A (pedestrian+cyclist), pooled.
+
+| method (reps) | scanmean (SINS convention) | seqpooled | pooled (SUMMARY) |
+|---|---|---|---|
+| SINS v2 (3) | 59.1 | 60.4 | 61.0 |
+| Dynablox (3) | 82.2 | 82.2 | 83.0 |
+| M-detector (3) | 66.6 | 67.4 | 68.5 |
+| CPZ 1 sweep A / B (1) | 39.7 / 38.3 | 41.1 / 37.6 | 39.0 / 35.7 |
+| CPZ 10 sweep A / B (1) | 54.4 / 53.1 | 55.8 / 52.8 | 52.8 / 50.9 |
+
+Per seq, scanmean %:
+
+| | haupt1 | haupt2 | nieder1 | nieder2 | station1 | station2 | shopv1 | shopv2 |
+|---|---|---|---|---|---|---|---|---|
+| SINS v2 | 47.8 | 46.3 | 56.3 | 67.3 | 68.0 | 52.6 | 66.0 | 68.1 |
+| Dynablox | 85.2 | 80.9 | 74.1 | 87.1 | 82.0 | 80.1 | 82.1 | 86.3 |
+| M-detector | 75.0 | 74.6 | 50.9 | 62.3 | 65.9 | 68.7 | 64.3 | 71.1 |
+| CPZ10 A | 61.0 | 55.6 | 61.1 | 70.9 | 63.2 | 53.0 | 32.9 | 37.5 |
+
+The ranking is the same under every pooling. In the paper, use one convention for all methods: scanmean (as SINS),
+or pooled everywhere (SINS 61.0).
+
+### (b) PD conversion of the CODa 2/3/18 baselines
+
+- state_raw already existed on the NAS (eval_final/coda_new/state_raw). pdprev raw was added here:
+  eval/results/final_v2/baselines_pdconv/pdprev_raw[/test]. Config diff vs the stored pdprev is only baseline_state.
+- F1 from the summed 'full' confusion (make_final_tables.state_f1). Numbers in baselines_pdconv/pd_conversion_f1.json.
+
+F1 PD (F1 D), all frames:
+
+| method | state debounced | state raw | pdprev debounced | pdprev raw |
+|---|---|---|---|---|
+| EMMC | 13.9 (96.0) | 9.2 (96.8) | 14.3 (91.9) | 6.4 (92.1) |
+| EM | 14.2 (93.2) | 9.3 (94.0) | 8.8 (89.2) | 5.0 (89.8) |
+| ST | 27.5 (97.2) | 20.4 (97.7) | 18.3 (93.1) | 12.3 (93.3) |
+| CPZ10 | 14.0 (87.0) | 18.1 (88.4) | 9.6 (83.2) | 10.3 (84.6) |
+| DFM | 17.7 (40.6) | 11.1 (42.6) | 3.4 (38.6) | 1.8 (40.4) |
+| SINS v2, 3 reps | 20.1-21.3 (82.9-83.3) | | 11.6-12.8 (79.4-79.7) | |
+
+Testing frames:
+
+| method | state debounced | state raw | pdprev debounced | pdprev raw |
+|---|---|---|---|---|
+| EMMC | 10.9 | 4.7 | 11.6 | 3.9 |
+| EM | 11.3 | 4.8 | 6.2 | 3.3 |
+| ST | 21.9 | 23.5 | 15.8 | 10.6 |
+| CPZ10 | 19.4 | 22.2 | 10.6 | 10.0 |
+| DFM | 14.1 | 12.5 | 3.0 | 1.6 |
+| SINS v2 | 17.7-18.9 | | 9.9-11.1 | |
+
+- Raw lowers PD F1 for EMMC, EM, ST and DFM. It raises CPZ10 a little in the state view (+4 all, +3 testing).
+- Under both conversions ST stays above SINS on F1 PD in the state view (27.5 / 20.4 vs ~20.7).
+
+### (c) Lab baselines with the final lab evaluator
+
+- eval/scripts/analysis/lab_baselines_final.py -> eval/results/final_v2/lab/baselines_final_eval.json.
+- Settings: run_own_eval as score_lab, i.e. GT from final_v2/lab/mocap, dyn 0.3, match 1 m, its ROI, t_start none,
+  annotated classes person. Alignment: alignment_S2.json (same shared odometry).
+- Inputs: the laptop runs F/F2/F3 on the NAS (baselines_ext/<m>/lab_laptop).
+- EagerMOT on the lab: no output on the NAS or this PC (it was in the laptop's bags/eagermot_out), so not rescored.
+  If the laptop still has eagermot<rep>_<seq>.csv, put them on the NAS and I add the row.
+
+Level full (SINS main), mean of reps:
+
+| method | MOTA | MODA | IDF1 | recall | D P/R/F1 | PD P/R/F1 | false/min |
+|---|---|---|---|---|---|---|---|
+| SINS v2 (6) | 96.4 (95.4-97.2) | 96.4 | 97.2 | 96.6 | 96.3/94.4/95.3 | 96.2/91.8/93.9 | 0.95 |
+| Dynablox (3) | 49.0 | 50.5 | 51.1 | 52.7 | 82.7/96.6/89.1 | -/0/- | 11.0 |
+| M-detector (3) | -2.5 | 45.7 | 0.4 | 48.8 | 90.8/98.0/94.2 | -/0/- | 15.1 |
+| LV-DOT (3) | -12.7 | 81.8 | 0.4 | 94.9 | 43.4/91.3/58.9 | -/0/- | 65.0 |
+
+- false/min = FP over all GT frames, scored + skipped, which reproduces SINS 0.95. Over scored frames only it is
+  SINS 1.14, Dynablox 13.3, M-detector 18.3, LV-DOT 78.6.
+- M-detector and LV-DOT have no persistent ids, so IDF1 and MOTA are not meaningful for them; MODA is the number to use.
+- In the merged view (moving + still person), recall is the same as in full and P = 100: SINS 96.6, LV-DOT 94.9,
+  Dynablox 52.7, M-detector 48.8.
+- In dynamic_only, MOTA/MODA: SINS 90.4/90.4, Dynablox 68.0/71.4, M-detector -15.6/81.3, LV-DOT -147/-56.
+
+### (d) JRDB IDSW v1 -> v2: eval/diagnostics/jrdb_idsw_where.py
+
+- The script replays coda_eval's e3 JRDB matching per frame; replay = stored idsw on all 36 runs.
+- Events in eval/results/final_v2/jrdb/idsw_events.csv.gz, tables in idsw_where.json.
+- 3944 / 4415 are means per rep.
+- At almost the same TP (66.2k vs 65.8k): IDSW per 1000 TP 59.5 -> 67.1, IDF1 34.4 -> 32.5.
+
+Where the +471 switches per rep happen:
+- Per seq: forbes +124, clark1 +101, tressider2 +91, huangb +68, packard2 +51, clark0 +36. All six go up,
+  relative +4% (tressider2) to +31%.
+- GT state: still (PD) +321, moving +150.
+- Range: 0-5 m +296, 5-10 m +119, 10-15 m +56.
+- Robot still (< 0.1 m/s) +265, robot moving > 0.5 m/s +142.
+- Crowding (GT within 2 m): even spread, 0: +59, 1: +123, 2-3: +166, 4+: +122. Not crowd-specific.
+- Kind of switch:
+  - direct handover (GT matched on the previous frame) +332;
+  - the old track is gone in that frame +365 (of these, direct and old track gone: +267);
+  - swap with a neighbour (old track now on another GT) only +59.
+- Near a GT stop/start (D<->PD within 1 s): +85 of 471.
+- Camera FOV: JRDB is the 360 panorama, so there is no out-of-FOV split.
+
+Reading: the extra switches are mostly track replacement. A track ends and a new id takes over the same person on the
+next frame, mostly still people close to a still robot. They are not identity swaps in crowds. C7 (per-component
+assignment) and NW (no camera wait) are the v2 changes that touch track lifetime and association.
+Not tested which one; that would be an ablation run.
+
+### KITTI baselines proposal (needs the user's OK in this session; not started)
+
+- The existing dynablox/kitti and mdetector/kitti are the M-detector Figshare protocol (20 odometry seqs, point IoU).
+  They are not the 21 tracking seqs, so a new run is needed for our e3.
+- Docker images are on this PC: dynablox-noetic:upstream, mdetector-noetic:upstream.
+- Estimate:
+  - 21 tracking seqs = 8008 scans = 13.3 min of data.
+  - Dynablox at 1x: ~15 min per rep. M-detector at 0.25x: ~55 min per rep.
+  - 3 reps: ~0.8 h + ~2.8 h.
+  - Setup: ROS1 bags from our KITTI inputs, the HDL-64E sensor configs from the Figshare campaign, our KITTI odom
+    as the pose source (or FAST-LIO, +1 h). About 2-3 h.
+  - Scoring: e3 camera-only 40 m + 25 m, ~0.5 h.
+  - Total about 6-7 h on this PC, or ~4 h with 1 rep of M-detector. Disk: 46 GB free.
