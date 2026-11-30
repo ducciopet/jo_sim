@@ -1,0 +1,80 @@
+# Dynablox default.yaml for the 21 KITTI tracking training seqs (30/11): only the world frame and the sensor model adapted (lines marked KT);
+# sensor model as the external PC's KITTI campaign (dynablox/kitti manifest): HDL-64E 2000 x 64, vertical FOV 48.8 deg symmetric.
+# ----------- Motion Detector Parameters --------
+# General.
+#evaluate: true # Set by launch file
+#visualize: true # Set by launch file
+#num_threads: 1  # uses hardware concurrency if left empty.
+queue_size: 20
+global_frame_name: odom  # the shared odometry frame (TF odom -> base_link -> velodyne)
+shutdown_after: 10  # number evaluations.
+  
+# Preprocessing.
+preprocessing:
+  min_range: &min_range 0.5  # m
+  max_range: &max_range 20  # m, paper and upstream default (was 25 = evaluation radius until the 06/11 fidelity audit)
+
+# Ever-Free Integration.
+ever_free_integrator:
+  counter_to_reset: 150 # Observations to un-free an ever-free voxel [frames]
+  temporal_buffer: 2   # To compensate sparsity [frames].
+  burn_in_period: 5   # Burn in before becoming ever-free [frames].
+  tsdf_occupancy_threshold: 0.3 # 1.5 voxel sizes.
+  neighbor_connectivity: 26
+  
+# Clustering.
+clustering:
+  min_cluster_size: 20
+  max_cluster_size: 200000
+  min_extent: 0   # m
+  max_extent: 200000   # m
+  neighbor_connectivity: 6
+  grow_clusters_twice: false
+  min_cluster_separation: 0.2
+  
+# Tracking.
+tracking:
+  min_track_duration: 0 # frames
+  max_tracking_distance: 1  # m
+  
+# Evaluation.
+evaluation:
+  min_range: *min_range  # m
+  max_range: *max_range  # m
+  evaluate_point_level: true
+  evaluate_cluster_level: true
+  evaluate_object_level: true
+  save_clouds: true  # For detailed inspection of results.
+  
+# Visualization.
+visualization:
+  static_point_color: [0,0,0,1]
+  dynamic_point_color: [1,0,0.5,1]
+  out_of_bounds_color: [0,0,0,0.1]
+  ever_free_color: [1, 0, 1, 0.5]
+  never_free_color: [0, 1, 1, 0.5]
+  static_point_scale: 0.03
+  dynamic_point_scale: 0.08
+  sensor_scale: 0.5
+  color_clusters: true
+  color_wheel_num_colors: 20
+  slice_height: -1
+  visualization_max_z: 100
+  
+# Voxblox parameters.
+voxblox:
+  # SDF.
+  tsdf_voxel_size: 0.2
+  truncation_distance: 0.4
+  tsdf_voxels_per_side: 16
+  max_weight: 1000
+  
+  # Integration.
+  method: projective
+  sensor_horizontal_resolution: 2000  # KT: HDL-64E
+  sensor_vertical_resolution: 64  # KT: HDL-64E
+  sensor_vertical_field_of_view_degrees: 48.8  # KT: symmetric +-24.4 (measured -24.3..+7.7; projective integrator is symmetric)
+  min_ray_length_m: *min_range
+  max_ray_length_m: *max_range
+  use_const_weight: true
+  verbose: false

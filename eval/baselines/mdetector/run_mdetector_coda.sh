@@ -7,9 +7,11 @@
 # usage: run_mdetector_coda.sh <window e.g. coda0_w1> <out name e.g. mdetectora_coda0_w1>
 set -e
 SEQ=$1; OUT=$2; KEEP=$3
-D=$(cd $(dirname $0) && pwd); R=$(cd $D/../../.. && pwd); B=$R/bags; IN=$B/mdetector_tmp/in_$SEQ.bag
-mkdir -p $B/mdetector_tmp $B/mdetector_out
-[ -e $IN ] || python3 $D/make_input_coda.py $B/coda/$SEQ $IN
+D=$(cd $(dirname $0) && pwd); R=$(cd $D/../../.. && pwd); # env SRC (input dir under bags/, default coda), TMPD (scratch dir under bags/, default mdetector_tmp), MD_TOPICS (recorded topics)
+SRC=${SRC:-coda}; TMPD=${TMPD:-mdetector_tmp}
+B=$R/bags; IN=$B/$TMPD/in_$SEQ.bag
+mkdir -p $B/$TMPD $B/mdetector_out
+[ -e $IN ] || python3 $D/make_input_coda.py $B/$SRC/$SEQ $IN
 rm -f $B/mdetector_out/$OUT.bag; mkdir -p $B/mdetector_out/${OUT}_logs
 # leftover container from a hung run (ours, fixed name); watchdog: a dead master hangs play/record forever
 docker rm -f mdetector_run > /dev/null 2>&1 || true
@@ -21,9 +23,9 @@ timeout -k 30 ${RUN_TIMEOUT:-1800} docker run --rm --name mdetector_run -v $B:/b
   rosparam set use_sim_time true || exit 3
   roslaunch /jo/run_mdetector_coda.launch cfg:=${CFG:-coda.yaml} > /bags/mdetector_out/${OUT}_logs/detector.log 2>&1 &
   sleep 12
-  rosbag record -O /bags/mdetector_out/$OUT.bag /m_detector/point_out /m_detector/frame_out /odom_velodyne __name:=rec > /bags/mdetector_out/${OUT}_logs/rec.log 2>&1 &
+  rosbag record -O /bags/mdetector_out/$OUT.bag ${MD_TOPICS:-/m_detector/point_out /m_detector/frame_out /odom_velodyne} __name:=rec > /bags/mdetector_out/${OUT}_logs/rec.log 2>&1 &
   sleep 2
-  rosbag play --clock -q -r ${RATE:-1} /bags/mdetector_tmp/in_$SEQ.bag > /bags/mdetector_out/${OUT}_logs/play.log 2>&1
+  rosbag play --clock -q -r ${RATE:-1} /bags/$TMPD/in_$SEQ.bag > /bags/mdetector_out/${OUT}_logs/play.log 2>&1
   sleep 3; rosnode kill /rec; sleep 2
 "
 RC=$?; docker rm -f mdetector_run > /dev/null 2>&1 || true; [ $RC = 0 ] || { echo "run failed rc=$RC"; exit $RC; }

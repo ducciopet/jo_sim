@@ -6,17 +6,19 @@
 set -e
 W=$1; OUT=$2
 R=$(cd $(dirname $0)/../../.. && pwd)
-B=$R/bags; IN=$B/dynablox_tmp/in_$W.bag; D=$(cd $(dirname $0) && pwd)
-mkdir -p $B/dynablox_tmp $B/dynablox_out
-[ -e $IN ] || rosbags-convert --src $B/coda/$W $B/coda/${W}_odom --dst $IN --dst-typestore ros1_noetic \
+# env SRC (input dir under bags/, default coda), TMPD (scratch dir under bags/, default dynablox_tmp), CFG (parameter file)
+SRC=${SRC:-coda}; TMPD=${TMPD:-dynablox_tmp}; CFG=${CFG:-motion_detector_coda.yaml}
+B=$R/bags; IN=$B/$TMPD/in_$W.bag; D=$(cd $(dirname $0) && pwd)
+mkdir -p $B/$TMPD $B/dynablox_out
+[ -e $IN ] || rosbags-convert --src $B/$SRC/$W $B/$SRC/${W}_odom --dst $IN --dst-typestore ros1_noetic \
   --include-topic /velodyne_points /odometry/filtered /tf
 TF=$(python3 -c "
 import json, numpy as np
 from scipy.spatial.transform import Rotation
-T = np.array(json.load(open('$B/coda/${W}_gt.json'))['T_base_velodyne'])
+T = np.array(json.load(open('$B/$SRC/${W}_gt.json'))['T_base_velodyne'])
 print(*T[:3, 3], *Rotation.from_matrix(T[:3, :3]).as_quat())")
-sed "s|args=\"0.03 0.029 0.6 0 0 0 base_link velodyne\"|args=\"$TF base_link velodyne\"|; s|/jo/motion_detector_jo.yaml|/jo/motion_detector_coda.yaml|" \
-  $D/run_dynablox_jo.launch > $B/dynablox_tmp/launch_$W.launch
+sed "s|args=\"0.03 0.029 0.6 0 0 0 base_link velodyne\"|args=\"$TF base_link velodyne\"|; s|/jo/motion_detector_jo.yaml|/jo/$CFG|" \
+  $D/run_dynablox_jo.launch > $B/$TMPD/launch_$W.launch
 rm -f $B/dynablox_out/$OUT.bag; mkdir -p $B/dynablox_out/${OUT}_logs
 # leftover container from a hung run (ours, fixed name); watchdog: a dead master hangs play/record forever
 docker rm -f dynablox_run > /dev/null 2>&1 || true
@@ -26,11 +28,11 @@ timeout -k 30 ${RUN_TIMEOUT:-1800} docker run --rm --name dynablox_run -v $B:/ba
   roscore > /bags/dynablox_out/${OUT}_logs/roscore.log 2>&1 &
   for i in \$(seq 60); do rosparam list > /dev/null 2>&1 && break; sleep 1; done
   rosparam set use_sim_time true || exit 3
-  roslaunch /bags/dynablox_tmp/launch_$W.launch > /bags/dynablox_out/${OUT}_logs/detector.log 2>&1 &
+  roslaunch /bags/$TMPD/launch_$W.launch > /bags/dynablox_out/${OUT}_logs/detector.log 2>&1 &
   sleep 12
   rosbag record -O /bags/dynablox_out/$OUT.bag /motion_detector/visualization/clusters /odometry/filtered __name:=rec > /bags/dynablox_out/${OUT}_logs/rec.log 2>&1 &
   sleep 2
-  rosbag play --clock -q /bags/dynablox_tmp/in_$W.bag > /bags/dynablox_out/${OUT}_logs/play.log 2>&1
+  rosbag play --clock -q /bags/$TMPD/in_$W.bag > /bags/dynablox_out/${OUT}_logs/play.log 2>&1
   sleep 3; rosnode kill /rec; sleep 2
 "
 RC=$?; docker rm -f dynablox_run > /dev/null 2>&1 || true; [ $RC = 0 ] || { echo "run failed rc=$RC"; exit $RC; }
