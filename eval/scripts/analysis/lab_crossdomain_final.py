@@ -38,16 +38,19 @@ def agg(E):
                 IDF1=100 * 2 * c['idtp'] / (c['num_gt'] + c['num_pred']), recall=100 * c['tp'] / c['num_gt'],
                 false_per_min=c['fp'] / (c['num_frames'] / 10 / 60), state=pr, **c)
 out = {}
-for m in ('ST', 'EMMC', 'DFM'):
+EM = Path('/mnt/nas-imperatore/datasets_SINS/derived/baselines_out/eagermot_lab_laptop')   # laptop EagerMOT (lab-run, reps a/b/c; inputs ~5 Hz)
+ARMS = [(m, 'R1', lambda s, m=m: X / 'crossdomain' / m / 'lab' / f'{s}.csv') for m in ('ST', 'EMMC', 'DFM')]
+ARMS += [('EagerMOT', r.upper(), lambda s, r=r: EM / f'eagermot{r}_{s}.csv') for r in 'abc']
+for m, rep, path in ARMS:
     E = {l: [] for l in LV}
     for s in SEQ:
-        pred = tracks_to_mocap(read_tracks(X / 'crossdomain' / m / 'lab' / f'{s}.csv'), AL['T_mocap_odom'][s], AL['delta'][s])
+        pred = tracks_to_mocap(read_tracks(path(s)), AL['T_mocap_odom'][s], AL['delta'][s])
         gt = read_tracks(F / s / 'gt' / 'tracks.csv')
         for l in LV:
             E[l].append(evaluate(gt, pred, EvalConfig(match_dist=S['match_dist'], roi=tuple(S['roi']), t_start=S['t_start'], label_mode=l,
                                                      annotated_classes=['person'])).to_dict())
-    out.setdefault(m, {})['R1'] = {l: agg(E[l]) for l in LV}
-    out[m]['R1_per_seq_full'] = {s: dict(MOTA=100 * (1 - (e['fn'] + e['fp'] + e['idsw']) / e['num_gt']), recall=100 * e['tp'] / e['num_gt'],
+    out.setdefault(m, {})[rep] = {l: agg(E[l]) for l in LV}
+    out[m][rep + '_per_seq_full'] = {s: dict(MOTA=100 * (1 - (e['fn'] + e['fp'] + e['idsw']) / e['num_gt']), recall=100 * e['tp'] / e['num_gt'],
                                          false_per_min=e['fp'] / (e['num_frames'] / 10 / 60)) for s, e in zip(SEQ, E['full'])}
 # SINS v2 from its own metrics.json (same evaluator), same aggregation, 6 reps
 for k in range(1, 7):

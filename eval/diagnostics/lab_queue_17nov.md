@@ -1548,3 +1548,6 @@ Cross-domain (Dell, CODa-trained, 1 rep, "CODa-trained, cross-domain"):
   (Dynablox 82.2, M-det 66.6, SINS v2 59.1, CPZ 10-sweep A 54.4). Not the external PC's score_boxes_doals.py code.
 
 Pending: YOLO 2D on KITTI for EMMC/DFM (needs the user's OK).
+- 63b. EagerMOT (laptop, lab-run, reps a/b/c, baselines_out/eagermot_lab_laptop) with the same final mocap evaluator:
+  full MOTA 47.5 (47.5-47.5), MODA 47.6, IDF1 53.9, recall 47.6, false/min 0.00, D P/R/F1 13.2/13.9/13.5, no PD.
+  Per seq: 1942 98.5, 1945 0.0, 1947 61, 1949 99.7, 1950 56, 1952 0.0 (no camera on 1945/1952: no output). Inputs ~5 Hz (outputs held <= 0.25 s).
