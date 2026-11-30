@@ -1499,3 +1499,25 @@ Not tested which one; that would be an ablation run.
     as the pose source (or FAST-LIO, +1 h). About 2-3 h.
   - Scoring: e3 camera-only 40 m + 25 m, ~0.5 h.
   - Total about 6-7 h on this PC, or ~4 h with 1 rep of M-detector. Disk: 46 GB free.
+
+## 62. KITTI tracking baselines started (30/11 05:15, user ok in this session: "Si, con 3")
+
+- Correction to 61:
+  - The external PC's dynablox/kitti and mdetector/kitti ARE on the KITTI tracking training seqs: the 20 of the
+    M-detector Figshare release, i.e. tracking 0000 and 0002-0020.
+  - But they use FAST-LIO poses and undistorted clouds, have no 0001, and store per-point label files with the
+    point-IoU protocol, so they cannot be scored with our e3. A new run is still needed.
+- eval/baselines/run_kitti_tracking_campaign.sh (jo_sim 79f32a93): Dynablox x3 (1x) and M-detector x3 (0.25x) on the
+  21 seqs.
+- Same inputs as SINS (final_inputs/kitti: raw /velodyne_points, shared odometry, T_base_velodyne from <seq>_gt.json).
+- Configs:
+  - Dynablox: motion_detector_kitti_tracking.yaml = the CODa config (upstream default, max_range 20 m as after the
+    06/11 audit) with the HDL-64E model of the external PC's KITTI campaign (2000 x 64, 48.8 deg symmetric).
+  - M-detector: kitti_tracking.yaml = upstream kitti0.yaml with only the topics and frame adapted.
+- Images: dynablox-noetic:upstream, mdetector-noetic:upstream.
+- M-detector records /m_detector/point_out + /odom_velodyne only, for disk. Seq 0000 was the test and also
+  recorded frame_out.
+- Scoring afterwards: eval/scripts/analysis/kitti_baselines_score.py.
+  - e3 camera-only at 40 and 25 m, M-detector clusters >= 20 points.
+  - Next to SINS v2 S2 x3, which is rescored at 25 m.
+- ETA ~10:00 (~4.7 h). Not a latency run.
