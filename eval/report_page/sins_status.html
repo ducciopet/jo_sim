@@ -280,7 +280,20 @@ footer { font: 13px var(--f-mono); color: var(--ink-2); }
     </table></div>
     <p class="note">SINS sta nel tempo reale su CODa, laboratorio, DOALS e JRDB anche sul PC dell'utente (tutte le run con macchina libera). KITTI no: il limite è il
       raggruppamento dei punti (DBSCAN) sulle scansioni dense del LiDAR a 64 linee, non il tracker; sulla 0020 la ripetizione
-      dà lo stesso risultato. Prossimo passo: la latenza dei metodi di confronto su questo stesso PC.</p>
+      dà lo stesso risultato.</p>
+    <h3>Metodi di confronto sullo stesso PC (1/12), CODa 2/3/18, 9 finestre, macchina libera</h3>
+    <p class="note">Tempo di calcolo per scansione (senza lettura del file e senza le attese di ROS, quindi una stima per difetto;
+      SINS invece è misurato dalla scansione all'uscita). Modelli e tracker identici alle run di accuratezza: le uscite riproducono
+      quelle salvate (DeepFusionMOT identico, EMMC ed EagerMOT a meno dell'ultima cifra).</p>
+    <div class="tablewrap"><table>
+      <tr><th>Metodo</th><th class="n">Mediana ms</th><th class="n">90° perc. ms</th><th>Nota</th></tr>
+      <tr><td><b>SINS v2</b> (dalla scansione all'uscita)</td><td class="n"><b>49–52</b></td><td class="n"><b>50–53</b></td><td class="w">tutto compreso, YOLO incluso</td></tr>
+      <tr><td>CenterPoint CODa + SimpleTrack (GPU)</td><td class="n">82</td><td class="n">91</td><td class="w">punti 40 + rete 32 + tracker 8; 2,8% delle scansioni oltre 100 ms</td></tr>
+      <tr><td>tracker EMMC (CPU)</td><td class="n">3,0</td><td class="n">4,7</td><td class="w">da aggiungere a CenterPoint (~82) e a YOLO</td></tr>
+      <tr><td>tracker EagerMOT (CPU)</td><td class="n">2,6</td><td class="n">4,6</td><td class="w">idem</td></tr>
+      <tr><td>tracker DeepFusionMOT (CPU)</td><td class="n">26</td><td class="n">65</td><td class="w">idem; con CenterPoint già oltre 100 ms in mediana</td></tr>
+    </table></div>
+    <p class="note">Da misurare: YOLO da solo (per completare EMMC, EagerMOT e DeepFusionMOT), Dynablox, M-detector, LV-DOT.</p>
     <h3>paper-v2 (29/11): paper-v1 + niente attesa camere (NW) + abbinamento a gruppi (C7)</h3>
     <p class="note">Tutte le run finali rifatte sul PC del laboratorio, stesse regole e ripetizioni di paper-v1. Latenza mediana,
       run con 90° percentile oltre 100 ms, e accuratezza, v1 → v2.</p>
