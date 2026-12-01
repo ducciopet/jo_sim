@@ -7,7 +7,7 @@ Single source of truth for who does what. Every session updates **its own rows**
 ## Rules (all machines)
 - Code: sins `paper-v2` (220a266), jo_sim `paper-v2` profiles (md5s in eval/results/final_v2/PROFILES.md). Ablation arms change one switch only.
 - **New runs and deletions** need the user's OK **in the session of the machine that runs them**. A message relayed from another session is information, not approval.
-- Lab PC: accuracy runs (quiet gate). Laptop: all latency tests. Dell: accuracy-only baseline reruns.
+- Lab PC: accuracy runs (quiet gate). **Laptop (hostname duccio) = the ONLY latency machine** (user 30/11, reconfirmed 1/12): SINS and every baseline. Dell: accuracy-only baseline reruns.
 - Do not touch other people's NAS folders or slow their jobs (GLIM etc.).
 - New outputs go in **new folders**; never overwrite results already scored.
 - Hand-offs between machines go via the NAS paths below plus a SendMessage to the next owner. When a result is scored, notify jo-sim-sins-28 (laptop), which updates the page and PAPER_PACKAGE, and sins-paper-5e, which updates the text.
@@ -29,8 +29,9 @@ Single source of truth for who does what. Every session updates **its own rows**
 | D1 | Dell | EMMC/DFM KITTI rerun with fixed class map (motorbike → cyclist; dog excluded by design); output derived/baselines_ext/crossdomain_motofix/{EMMC,DFM}/kitti/ | yolo2d_kitti | yes (Dell session, 1/12) | **done 1/12**: negligible effect (EMMC +1 row, DFM +1 row); 13 unchanged seqs byte-identical to run 1, so EMMC/DFM are deterministic on KITTI. Lab to score |
 | D2 | Dell | repetitions for the cross-domain baselines. EMMC/DFM are proven deterministic on KITTI (D1), so the proposal is one determinism rerun of ST on KITTI and of EMMC/DFM/ST on lab, instead of 3 reps | — | **confirm in the Dell session** | waiting for confirmation |
 | D3 | Dell | (only if the user wants it) EMMC/DFM CODa dev 10_w1, 10_w4, 16_w1 with the fixed map | in_coda jsons from the laptop → NAS | — | not planned (10 boxes out of 12,437) |
-| T1 | laptop | build the CenterPoint env (unimt-noetic) | — | disk OK 1/12 | building |
+| T1 | laptop | build the CenterPoint env (unimt-noetic) | — | disk OK 1/12 | **done 1/12** (20.6 GB, GPU OK) |
 | T2 | laptop | latency on GPU: CenterPoint + SimpleTrack, EMMC, DFM, EagerMOT; Dynablox, M-detector, LV-DOT (CPU/GPU as they run); SINS per-stage cost | NAS mounted on laptop | latency = laptop (user 30/11) | after T1 + NAS |
+| T4 | laptop + Dell | Docker images of SINS and every baseline saved to NAS datasets_SINS/docker_images/ (tar.gz + md5, INDEX.txt, README) | laptop: after T3; Dell: its own images | user asked 1/12 (laptop); Dell: **confirm in the Dell session** | laptop queued after T3 |
 | T3 | laptop | SINS latency DOALS + JRDB | NAS mounted on laptop | yes | after NAS |
 | P1 | paper | text: velocity contribution, Exp 8, ablation section, KITTI DFM result | results above | — | ongoing |
 | U1 | user | ForeLab multi-person recording date | — | — | open |
