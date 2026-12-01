@@ -289,13 +289,13 @@ footer { font: 13px var(--f-mono); color: var(--ink-2); }
       <tr><th>Metodo</th><th class="n">Mediana ms</th><th class="n">90° perc. ms</th><th>Nota</th></tr>
       <tr><td><b>SINS v2</b> (dalla scansione all'uscita)</td><td class="n"><b>49–52</b></td><td class="n"><b>50–53</b></td><td class="w">tutto compreso, YOLO incluso</td></tr>
       <tr><td>CenterPoint CODa + SimpleTrack (GPU)</td><td class="n">82</td><td class="n">91</td><td class="w">punti 40 + rete 32 + tracker 8; 2,8% delle scansioni oltre 100 ms</td></tr>
-      <tr><td>tracker EMMC (CPU)</td><td class="n">3,0</td><td class="n">4,7</td><td class="w">da aggiungere a CenterPoint (~82) e a YOLO</td></tr>
+      <tr><td>tracker EMMC (CPU)</td><td class="n">3,0</td><td class="n">4,7</td><td class="w">da aggiungere a CenterPoint da solo (~73) e a YOLO</td></tr>
       <tr><td>tracker EagerMOT (CPU)</td><td class="n">2,6</td><td class="n">4,6</td><td class="w">idem</td></tr>
       <tr><td>tracker DeepFusionMOT (CPU)</td><td class="n">26</td><td class="n">65</td><td class="w">idem; con CenterPoint già oltre 100 ms in mediana</td></tr>
     </table></div>
     <p class="note"><b>YOLO da solo</b> (stesso modello e chiamata di SINS, una camera, 1224×1024): mediana 16,2 ms, 90° perc. 16,6.
-      Quindi, sommando le mediane, EMMC ed EagerMOT costano almeno ~85 ms (YOLO in parallelo a CenterPoint) o ~101 ms (in
-      sequenza), DeepFusionMOT ~108–124 ms: in ogni caso più di SINS (49–52 ms tutto compreso). Da misurare: Dynablox,
+      CenterPoint da solo (senza SimpleTrack) fa 73 ms di mediana. Quindi EMMC ed EagerMOT costano almeno ~76 ms (YOLO in
+      parallelo a CenterPoint) o ~92 ms (in sequenza), DeepFusionMOT ~99–115 ms: in ogni caso più di SINS (49–52 ms tutto compreso). Da misurare: Dynablox,
       M-detector, LV-DOT.</p>
     <h3>paper-v2 (29/11): paper-v1 + niente attesa camere (NW) + abbinamento a gruppi (C7)</h3>
     <p class="note">Tutte le run finali rifatte sul PC del laboratorio, stesse regole e ripetizioni di paper-v1. Latenza mediana,
