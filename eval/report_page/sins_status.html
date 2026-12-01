@@ -549,10 +549,23 @@ footer { font: 13px var(--f-mono); color: var(--ink-2); }
     <div class="tablewrap"><table>
       <tr><th>Velocità di SINS</th><th class="n">errore velocità, mediana / 90%</th><th class="n">scarto medio</th><th class="n">errore direzione, mediana / 90%</th><th class="n">persona ferma data in moto</th></tr>
       <tr><td>filtro di Kalman (quella pubblicata)</td><td class="n">0,10 / 0,22 m/s</td><td class="n">+0,09 m/s</td><td class="n">7,9° / 19,8°</td><td class="n">2,5%</td></tr>
-      <tr><td>spostamento negli ultimi 0,5 s</td><td class="n">0,09 / 0,21 m/s</td><td class="n">+0,04 m/s</td><td class="n">6,0° / 16,0°</td><td class="n">1,8%</td></tr>
+      <tr><td>spostamento negli ultimi 0,5 s</td><td class="n"><b>0,09 / 0,21 m/s</b></td><td class="n">+0,04 m/s</td><td class="n"><b>6,0°</b> / 16,0°</td><td class="n">1,8%</td></tr>
     </table></div>
-    <p class="note">Il semplice spostamento è un po' più preciso del filtro: da dire. Metodi di confronto sul laboratorio,
-      CODa, KITTI e JRDB in calcolo sul PC del laboratorio.</p>
+    <p class="note">Il semplice spostamento è un po' più preciso del filtro: da dire. <b>Metodi di confronto sul laboratorio</b>
+      (stessa misura: spostamento negli ultimi 0,5 s, perché nessuno pubblica la propria velocità):</p>
+    <div class="tablewrap"><table>
+      <tr><th>Metodo</th><th class="n">persona in moto trovata</th><th class="n">errore velocità, mediana / 90%</th><th class="n">errore direzione, mediana</th><th class="n">persona ferma data in moto</th></tr>
+      <tr><td><b>SINS v2</b> (36 run)</td><td class="n">99%</td><td class="n"><b>0,09 / 0,21 m/s</b></td><td class="n"><b>6,0°</b></td><td class="n">1,8%</td></tr>
+      <tr><td>CenterPoint CODa + SimpleTrack</td><td class="n">93%</td><td class="n">0,10 / 0,25</td><td class="n">8,9°</td><td class="n">6,0%</td></tr>
+      <tr><td>EMMC (pesi CODa)</td><td class="n">97%</td><td class="n">0,10 / 0,25</td><td class="n">8,5°</td><td class="n">5,3%</td></tr>
+      <tr><td>EagerMOT</td><td class="n">15%</td><td class="n">0,11 / 0,24</td><td class="n">7,9°</td><td class="n">0,8%</td></tr>
+      <tr><td>DeepFusionMOT (pesi CODa)</td><td class="n">9%</td><td class="n">0,13 / 0,26</td><td class="n">9,7°</td><td class="n">3,8%</td></tr>
+      <tr><td>Dynablox</td><td class="n">97%</td><td class="n">0,13 / 0,36</td><td class="n">11,6°</td><td class="n">11,3%</td></tr>
+    </table></div>
+    <p class="note">SINS ha la velocità più precisa e trova quasi sempre la persona in moto. EagerMOT e DeepFusionMOT la
+      trovano raramente: i loro numeri valgono su pochi istanti. LV-DOT e M-detector non hanno tracce, quindi niente velocità.
+      Laboratorio = dati di sviluppo; confronti con 1 run (EMMC, CenterPoint, DeepFusionMOT) o 3. Su CODa, KITTI e JRDB in
+      calcolo.</p>
     <h2>Cosa manca, e chi lo fa</h2>
     <div class="now">
       <div><span class="tag done">1/12</span><p><b>Confronto fuori dominio completato</b>: su KITTI DeepFusionMOT con i pesi CODa
@@ -562,7 +575,7 @@ footer { font: 13px var(--f-mono); color: var(--ink-2); }
         sempre lo stesso risultato. Poi, con il tuo ok nella sessione del Dell, le ripetizioni dei confronti fuori dominio.</p></div>
       <div><span class="tag todo">laboratorio · in corso</span><p><b>Calcoli su run esistenti</b>: velocità di tutti i metodi,
         stato PD v2 su CODa mai viste, analisi dei fallimenti su KITTI, HOTA su CODa, JRDB e laboratorio.</p></div>
-      <div><span class="tag todo">laboratorio · aspetta ok</span><p><b>Ablation</b>: un meccanismo spento alla volta (senza YOLO,
+      <div><span class="tag todo">laboratorio · in corso dall'1/12</span><p><b>Ablation</b> (3 ripetizioni, circa 1,3 giorni di macchina più le attese per il carico di altri utenti): un meccanismo spento alla volta (senza YOLO,
         senza persistenza fuori campo, senza taglio con le maschere, occlusioni, ancora, assorbimento, modello del suolo) e
         cambio di sensore sulle stesse sequenze (CODa stereo+ZED / una camera / solo LiDAR; laboratorio RGB-D / solo LiDAR).</p></div>
       <div><span class="tag todo">portatile</span><p><b>Latenza di tutti i metodi sul tuo PC</b> (CenterPoint su GPU compreso) e
