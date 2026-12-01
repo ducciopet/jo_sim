@@ -536,24 +536,45 @@ footer { font: 13px var(--f-mono); color: var(--ink-2); }
   </section>
 
   <section>
-    <h2>Cosa manca</h2>
+    <h2>Verso il congelamento dei risultati: venerdì 19/12</h2>
+    <p class="note"><b>Parere di tre revisori simulati (1/12)</b> (due agenti indipendenti e la sessione del paper):
+      la base è buona e ampia (6 dataset, 8 metodi riprodotti, test esatti), ma oggi mancano prove per RAS. Punto debole comune:
+      lo stato "fermo ma mobile", cuore del titolo, è forte solo sul laboratorio, che è dato di sviluppo con una persona;
+      su CODa mai viste SINS è sotto CenterPoint + SimpleTrack (F1 20,7 contro 27,5). Indispensabili: ablation, ForeLab con più
+      persone, latenza di tutti i metodi sulla stessa macchina, stato PD v2, classi corrette per EMMC/DeepFusionMOT,
+      ripetizioni per i confronti fuori dominio. Sottomissione prevista 22/02.</p>
+    <h3>Velocità degli oggetti in movimento (contributo, per la costmap)</h3>
+    <p class="note">Errore della velocità di SINS contro quella vera, stessi abbinamenti per tutti i metodi. Primo risultato,
+      laboratorio (motion capture), 36 run di SINS v2, 7.266 istanti con la persona in moto (0,3–1 m/s):</p>
+    <div class="tablewrap"><table>
+      <tr><th>Velocità di SINS</th><th class="n">errore velocità, mediana / 90%</th><th class="n">scarto medio</th><th class="n">errore direzione, mediana / 90%</th><th class="n">persona ferma data in moto</th></tr>
+      <tr><td>filtro di Kalman (quella pubblicata)</td><td class="n">0,10 / 0,22 m/s</td><td class="n">+0,09 m/s</td><td class="n">7,9° / 19,8°</td><td class="n">2,5%</td></tr>
+      <tr><td>spostamento negli ultimi 0,5 s</td><td class="n">0,09 / 0,21 m/s</td><td class="n">+0,04 m/s</td><td class="n">6,0° / 16,0°</td><td class="n">1,8%</td></tr>
+    </table></div>
+    <p class="note">Il semplice spostamento è un po' più preciso del filtro: da dire. Metodi di confronto sul laboratorio,
+      CODa, KITTI e JRDB in calcolo sul PC del laboratorio.</p>
+    <h2>Cosa manca, e chi lo fa</h2>
     <div class="now">
-      <div><span class="tag done">29/11</span><p><b>paper-v2 congelato e run finali complete</b> (paper-v1 + niente attesa camere +
-        abbinamento a gruppi), con latenza, per classe, persistenza e TrackEval KITTI. Prova KITTI a 30 m scartata: il collo
-        di bottiglia è il raggruppamento dei punti (DBSCAN) sulle scansioni dense, non la distanza.</p></div>
-      <div><span class="tag done">1/12</span><p><b>Confronto fuori dominio completato</b> (pesi CODa su laboratorio, JRDB, DOALS,
-        KITTI; EMMC e DeepFusionMOT su KITTI con i box YOLO 2D del laboratorio). Su KITTI DeepFusionMOT batte SINS.</p></div>
-      <div><span class="tag todo">da decidere</span><p><b>Latenza dei metodi di confronto sul PC dell'utente</b> (CenterPoint,
-        SimpleTrack, EMMC su GPU; Dynablox, M-detector, LV-DOT): serve spazio disco per l'ambiente CenterPoint (15–25 GB).</p></div>
-      <div><span class="tag todo">30/11–2/12</span><p><b>Ablation</b>: si spegne un meccanismo alla volta (foglie connesse,
-        assorbimento, ancora, occlusioni, persistenza fuori campo, YOLO…), sia sui dati di sviluppo sia su quelli mai
-        visti.</p></div>
-      <div><span class="tag todo">~5/12</span><p><b>Tabelle finali</b> con intervallo di confidenza e test esatti; poi ForeLab
-        appena registrato.</p></div>
+      <div><span class="tag done">1/12</span><p><b>Confronto fuori dominio completato</b>: su KITTI DeepFusionMOT con i pesi CODa
+        batte SINS. Classi: su CODa mai viste nessun riquadro perso; su KITTI 91 moto non passate ai tracker (i cani sono esclusi
+        apposta: nessun tracker ha la classe).</p></div>
+      <div><span class="tag todo">Dell · in corso</span><p><b>EMMC e DeepFusionMOT su KITTI con le moto</b>, più verifica che diano
+        sempre lo stesso risultato. Poi, con il tuo ok nella sessione del Dell, le ripetizioni dei confronti fuori dominio.</p></div>
+      <div><span class="tag todo">laboratorio · in corso</span><p><b>Calcoli su run esistenti</b>: velocità di tutti i metodi,
+        stato PD v2 su CODa mai viste, analisi dei fallimenti su KITTI, HOTA su CODa, JRDB e laboratorio.</p></div>
+      <div><span class="tag todo">laboratorio · aspetta ok</span><p><b>Ablation</b>: un meccanismo spento alla volta (senza YOLO,
+        senza persistenza fuori campo, senza taglio con le maschere, occlusioni, ancora, assorbimento, modello del suolo) e
+        cambio di sensore sulle stesse sequenze (CODa stereo+ZED / una camera / solo LiDAR; laboratorio RGB-D / solo LiDAR).</p></div>
+      <div><span class="tag todo">portatile</span><p><b>Latenza di tutti i metodi sul tuo PC</b> (CenterPoint su GPU compreso) e
+        di SINS su DOALS e JRDB. In corso: spazio su disco liberato spostando vecchie registrazioni sul NAS.</p></div>
+      <div><span class="tag todo">da decidere</span><p><b>Esperimento di navigazione con la velocità</b> (costmap): simulazione,
+        robot vero o entrambi. <b>ForeLab</b> con più persone: data da fissare.</p></div>
+      <div><span class="tag todo">19/12</span><p><b>Congelamento dei risultati.</b> Dopo, solo testo, tabelle e figure;
+        revisione interna a inizio febbraio.</p></div>
     </div>
   </section>
 
-  <footer>Aggiornato il 30/11/2026 · paper-v2: sins 220a266, jo_sim 260d806b · piano in eval/PIPELINE_FINAL.md, specifiche in
+  <footer>Aggiornato l'1/12/2026 · paper-v2: sins 220a266, jo_sim 260d806b · piano in eval/PIPELINE_FINAL.md, specifiche in
     eval/FINAL_RUN_SPEC.md</footer>
 </div>
 
