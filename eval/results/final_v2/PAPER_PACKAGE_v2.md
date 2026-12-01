@@ -33,7 +33,7 @@ Latency is the time from scan stamp to the recorded tracks (rec − stamp). Valu
 
 **Honest claim:** v2 runs in real time on CODa, lab, DOALS and JRDB. It does **not** yet on KITTI.
 - The tracker is no longer the bottleneck there.
-- On the dense HDL-64 scans, the clustering (DBSCAN, 48-52 ms; 100-125 ms on 0020) and preprocessing come before the tracker. Detections reach the tracker 150-200 ms old on 0018.
+- On the dense HDL-64 scans, the clustering and preprocessing come before the tracker. **Superseded by the laptop measurements (1/12, the latency machine):** DBSCAN 20-45 ms (0020: 102 ms, above the 100 ms period, so scans queue and drop); stamp->detections 125 ms on 0018, 425 ms on 0020, against 49 ms on CODa; about 60-80 ms on 0018 not attributed yet (K1). The older lab-PC figures (DBSCAN 48-52 ms, detections 150-200 ms old on 0018) came from the loaded shared workstation.
 - A 30 m crop does not help: it keeps ~94% of the points.
 
 ## Accuracy, v1 → v2 (mean over reps)
