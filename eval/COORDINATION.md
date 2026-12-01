@@ -1,0 +1,42 @@
+# Coordination of the three PCs until the results freeze (from 1/12/2026)
+
+**Results freeze: Fri 19/12/2026.** After it, no new runs; only reruns of protocols already declared. ForeLab is the only allowed exception (date not set).
+
+Single source of truth for who does what. Every session updates **its own rows** (status, commit) and pushes. Read this file before starting anything.
+
+## Rules (all machines)
+- Code: sins `paper-v2` (220a266), jo_sim `paper-v2` profiles (md5s in eval/results/final_v2/PROFILES.md). Ablation arms change one switch only.
+- **New runs and deletions** need the user's OK **in the session of the machine that runs them**. A message relayed from another session is information, not approval.
+- Lab PC: accuracy runs (quiet gate). Laptop: all latency tests. Dell: accuracy-only baseline reruns.
+- Do not touch other people's NAS folders or slow their jobs (GLIM etc.).
+- New outputs go in **new folders**; never overwrite results already scored.
+- Hand-offs between machines go via the NAS paths below plus a SendMessage to the next owner. When a result is scored, notify jo-sim-sins-28 (laptop), which updates the page and PAPER_PACKAGE, and sins-paper-5e, which updates the text.
+
+## Order on the lab PC (to keep the quiet gate meaningful)
+1. Scoring-only jobs first, on existing runs, short: L1-L4 below.
+2. Then the ablation runs (L5). No scoring jobs during an ablation run: they would trip the foreign-load gate.
+3. Dell outputs (D1-D3) are scored between ablation batches.
+
+## Tasks
+
+| id | machine | task | needs | user OK | status |
+|---|---|---|---|---|---|
+| L1 | lab | pdprev v2 on CODa 2/3/18 | existing runs | scoring only | requested 1/12 |
+| L2 | lab | HOTA (TrackEval) on CODa, JRDB, lab | existing runs | scoring only | requested 1/12 |
+| L3 | lab | KITTI failure analysis: FP/FN by range, 30 m depth cap, DFM 2D-confirmed vs not | existing runs | scoring only | requested 1/12 |
+| L4 | lab | velocity_eval.py (3fd00dfe): CODa all splits, KITTI, JRDB, lab baselines; SINS + all baselines | existing runs | scoring only | requested 1/12 |
+| L5 | lab | ablation, leave-one-out, 3 reps: CODa dev + 2/3/18 + lab (+ JRDB). Arms: no YOLO; no out-of-FOV persistence; no mask cut/connected leaves; no disocclusion; no static anchor; no absorption/merge; ground planes vs grid (lab); sensor swap (CODa stereo+ZED / one cam / LiDAR-only; lab RGB-D / LiDAR-only) | switches in profiles | user said OK in the laptop session; **confirm in the lab session** | waiting for confirmation |
+| D1 | Dell | EMMC/DFM KITTI rerun with fixed class map (motorbike → cyclist; dog excluded by design) | yolo2d_kitti | **confirm in the Dell session** | waiting for confirmation |
+| D2 | Dell | 3 reps (or a determinism proof) for the cross-domain baselines: KITTI, lab, JRDB, DOALS | — | **confirm in the Dell session** | proposed |
+| D3 | Dell | (only if the user wants it) EMMC/DFM CODa dev 10_w1, 10_w4, 16_w1 with the fixed map | in_coda jsons from the laptop → NAS | — | not planned (10 boxes out of 12,437) |
+| T1 | laptop | build the CenterPoint env (unimt-noetic) | — | disk OK 1/12 | building |
+| T2 | laptop | latency on GPU: CenterPoint + SimpleTrack, EMMC, DFM, EagerMOT; Dynablox, M-detector, LV-DOT (CPU/GPU as they run); SINS per-stage cost | NAS mounted on laptop | latency = laptop (user 30/11) | after T1 + NAS |
+| T3 | laptop | SINS latency DOALS + JRDB | NAS mounted on laptop | yes | after NAS |
+| P1 | paper | text: velocity contribution, Exp 8, ablation section, KITTI DFM result | results above | — | ongoing |
+| U1 | user | ForeLab multi-person recording date | — | — | open |
+| U2 | user | Exp 8 protocol: simulation / real robot / both | — | — | open |
+
+## NAS hand-off paths
+- Cross-domain baseline outputs: derived/baselines_ext/crossdomain/{EMMC,DFM,ST}/<dataset>/ (new runs in new subfolders, e.g. kitti_cmfix/).
+- Ablation runs: as the finals, under a new tag per arm (e.g. ABL_<arm>).
+- Scored results: jo_sim eval/results/final_v2/<topic>/ (git).
