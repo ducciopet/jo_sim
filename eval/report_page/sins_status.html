@@ -297,6 +297,9 @@ footer { font: 13px var(--f-mono); color: var(--ink-2); }
       CenterPoint da solo (senza SimpleTrack) fa 73 ms di mediana. Quindi EMMC ed EagerMOT costano almeno ~76 ms (YOLO in
       parallelo a CenterPoint) o ~92 ms (in sequenza), DeepFusionMOT ~99–115 ms: in ogni caso più di SINS (49–52 ms tutto compreso). Da misurare: Dynablox,
       M-detector, LV-DOT.</p>
+    <p class="note"><b>Dynablox</b> (dalla scansione all'uscita, come SINS; 5 finestre su 9): mediana 50–52 ms, 90° perc. 60–64,
+      circa 1,5% di scansioni perse. Veloce quanto SINS, ma molto meno accurato. Da finire: Dynablox (4 finestre), M-detector (a
+      velocità reale non ha pubblicato nulla: da capire), LV-DOT sul laboratorio, Dynablox e M-detector su DOALS e JRDB.</p>
     <h3>paper-v2 (29/11): paper-v1 + niente attesa camere (NW) + abbinamento a gruppi (C7)</h3>
     <p class="note">Tutte le run finali rifatte sul PC del laboratorio, stesse regole e ripetizioni di paper-v1. Latenza mediana,
       run con 90° percentile oltre 100 ms, e accuratezza, v1 → v2.</p>
@@ -601,7 +604,10 @@ footer { font: 13px var(--f-mono); color: var(--ink-2); }
       <div><span class="tag todo">portatile + laboratorio</span><p><b>KITTI in tempo reale</b> (da provare, 1/12). Il ritardo nasce
         nel rilevatore, non nel tracker: DBSCAN costa 38–102 ms sulle scansioni dense di KITTI (CODa 17–19) e su 0018 restano
         60–80 ms non ancora attribuiti. Prima i tempi per fase, poi una correzione fisica spenta di default (budget di punti per
-        scansione, limite ai vicini di DBSCAN…), decisa sui 100 ms e sui dati di sviluppo, non sull'accuratezza di KITTI.</p></div>
+        scansione, limite ai vicini di DBSCAN…), decisa sui 100 ms e sui dati di sviluppo, non sull'accuratezza di KITTI.
+        <b>Prime prove (1/12):</b> limite di 20.000 punti al voxel adattivo + voxel che arriva subito alla misura giusta: 0020 da
+        425/650 ms (6,6% perse) a <b>100/100 ms, nessuna persa</b>; 0018 da 150/175 a 100/125; 0007 75/100. Ora pesa di più la
+        preparazione della nuvola (~50 ms). Accuratezza non ancora verificata; versione del paper invariata.</p></div>
       <div><span class="tag todo">da decidere</span><p><b>Esperimento di navigazione con la velocità</b> (costmap): simulazione,
         robot vero o entrambi. <b>ForeLab</b> con più persone: data da fissare.</p></div>
       <div><span class="tag todo">19/12</span><p><b>Congelamento dei risultati.</b> Dopo, solo testo, tabelle e figure;
