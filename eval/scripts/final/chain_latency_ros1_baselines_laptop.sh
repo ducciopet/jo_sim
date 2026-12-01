@@ -14,7 +14,7 @@ for w in 2_w1 2_w2 2_w3 2_w4 3_w1 3_w2 18_w1 18_w2 18_w3; do
   n=$(nscans $B/coda/coda$w /velodyne_points)
   O=LAT_dynablox_coda$w; if [ ! -e $B/dynablox_out/$O.done ]; then G=$(gate); TMPD=latency_tmp RUN_TIMEOUT=900 bash eval/baselines/dynablox/run_dynablox_coda.sh coda$w $O > /dev/null 2>&1
     echo "{\"method\":\"dynablox\",\"item\":\"coda$w\",\"gate\":\"$G\",\"lat\":$(python3 eval/scripts/analysis/ros1_latency.py $B/dynablox_out/$O.bag /motion_detector/visualization/clusters $n)}" >> $L; fi
-  O=LAT_mdetector_coda$w; if [ ! -e $B/mdetector_out/$O.done ] && [ ! -e $B/mdetector_out/$O.bag.scored ]; then G=$(gate); TMPD=latency_tmp RUN_TIMEOUT=900 bash eval/baselines/mdetector/run_mdetector_coda.sh coda$w $O > /dev/null 2>&1
+  O=LAT_mdetector_coda$w; if [ -z "$SKIP_MD" ] && [ ! -e $B/mdetector_out/$O.done ] && [ ! -e $B/mdetector_out/$O.bag.scored ]; then G=$(gate); TMPD=latency_tmp RUN_TIMEOUT=900 bash eval/baselines/mdetector/run_mdetector_coda.sh coda$w $O > /dev/null 2>&1
     echo "{\"method\":\"mdetector\",\"item\":\"coda$w\",\"gate\":\"$G\",\"lat\":$(python3 eval/scripts/analysis/ros1_latency.py $B/mdetector_out/$O.bag /m_detector/frame_out $n)}" >> $L; touch $B/mdetector_out/$O.bag.scored; fi
   rm -f $B/latency_tmp/in_coda$w.bag
 done
