@@ -95,10 +95,30 @@ CODa tuning, still S(1 s), gap 0.5: 0.52 → 0.81.
    - EagerMOT tracking: 2-16 ms;
    - UniMT: processes 1 of 2 scans by design;
    - CenterPoint GPU: not measured. The Dell is off and the lab PC has no CenterPoint environment yet; that awaits the user's OK.
-4. **Cross-domain runs not done.** CODa-trained ST / EMMC / DFM have not been run on JRDB, ForeLab, DOALS or KITTI; it needs the same environment. Until then the KITTI "best non-trained method" column is empty.
+4. **Cross-domain runs (done 30/11–1/12, CODa weights unchanged, 1 rep each; dz from calibration, intensity 0, ±21 m).**
+   - Lab MOTA: SINS 96.4, ST 67.2, EMMC 45.3, DFM 28.6.
+   - JRDB MOTA: SINS 31.7, ST 26.9 (SINS wins 5/6). EMMC and DFM were not run: the panoramic camera is not supported.
+   - DOALS point IoU: **ST 77.4 beats SINS 59.1**; Dynablox 82.2.
+   - **KITTI: DFM is the best method not trained on KITTI and beats SINS significantly** (lab_queue 65, `eval/results/final_v2/kitti_baselines/`).
+
+     | Method | 40 m | 25 m | 20 m |
+     |---|---|---|---|
+     | DFM | 33.5 | 50.0 | 63.5 |
+     | SINS | −4.5 | 13.5 | 24.6 |
+     | EMMC | −28.0 | −41.3 | −47.1 |
+     | ST | −24.1 | −35.8 | −46.2 |
+     | Dynablox | −23.5 | −34.9 | −47.1 |
+     | M-detector | −150.2 | −196.1 | −242.8 |
+
+     Pooled e3 MOTA.
+   - SINS vs DFM: diff −38.0 / −36.5 / −38.9, the 95% CI excludes 0, SINS better on only 1 / 1 / 3 of 21 sequences: verdict **worse**.
+   - Vs EMMC, ST and Dynablox: comparable at every range. Vs M-detector: better.
+   - Write this plainly. DFM's precision (~83%) suggests the 2D camera confirmation removes the cross-domain ST pedestrian false positives. The Dell's input check matched only 37% of the 3D pedestrians to a 2D box (cars 97%).
+   - 91 motorbike and 52 dog 2D boxes were not passed to the trackers. That is a class-map spelling issue, the same as on CODa.
 5. **Framing (unchanged):**
    - SINS is comparable to, not better than, the CODa-trained trackers on CODa: EMMC 65.7 vs SINS 55.6 on 2/3/18, and 71.4 vs 45.3 on 11/12.
    - Its strength is no training plus sensor versatility.
-   - It is clearly ahead of every method not trained on the dataset, and now in real time on four of the five datasets.
+   - It is clearly ahead of every method not trained on the dataset on CODa, lab and JRDB, but **not on KITTI**, where CODa-trained DFM wins, nor on DOALS, where Dynablox and CODa-trained ST win.
+   - It now runs in real time on four of the five datasets.
    - The Marina di Pisa street is not reported; ForeLab replaces it.
 6. **No exact C7 identity test.** It would need a tracker-only replay of one recorded detection stream; it was not done. Live runs differ by more than the off/on gap, because the upstream timing is non-deterministic.

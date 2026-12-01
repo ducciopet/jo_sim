@@ -236,7 +236,7 @@ footer { font: 13px var(--f-mono); color: var(--ink-2); }
       <tr><td>DOALS (LiDAR 64, nessuna camera)</td><td>IoU punti</td><td class="n">0,59</td><td>CenterPoint nuScenes 10 sc.</td><td class="n">0,54</td><td class="w">SINS senza camere, quindi senza classi; Dynablox (0,82) e M-detector (0,67) sono pensati proprio per questo caso. Tutti calcolati allo stesso modo (media per scansione, poi per sequenza)</td></tr>
       <tr><td>Laboratorio (LiDAR 16 + RGB-D, motion capture)</td><td>MOTA</td><td class="n"><b>96,4</b></td><td>LV-DOT / Dynablox / M-detector / EagerMOT</td><td class="n">82 / 49 / 46 / 48</td><td class="w">trovare la persona, ferma o in moto (MODA per chi non ha identità); precisione 99,8%</td></tr>
       <tr><td>JRDB (LiDAR 16 + 5 camere 360°)</td><td>MOTA</td><td class="n"><b>31,7</b></td><td>Dynablox / M-detector</td><td class="n">7,4 / −9,8</td><td class="w">latenza mediana 17 ms</td></tr>
-      <tr><td>KITTI (LiDAR 64 + RGB)</td><td>HOTA ufficiale</td><td class="n">auto 26,1 · pedoni 31,5</td><td colspan="2" class="w">metodi non addestrati su KITTI: da misurare (serve l'ambiente CenterPoint)</td><td class="w">TrackEval, box 2D, 21 sequenze; non ancora in tempo reale (mediana 100 ms)</td></tr>
+      <tr><td>KITTI (LiDAR 64 + RGB)</td><td>MOTA 40 m / 20 m</td><td class="n">−4,5 / 24,6</td><td>DeepFusionMOT (CenterPoint CODa + YOLO)</td><td class="n"><b>33,5 / 63,5</b></td><td class="w"><b>qui SINS perde, in modo netto</b>: DeepFusionMOT meglio in 18–20 sequenze su 21 a ogni distanza. SINS resta davanti a EMMC, CenterPoint + SimpleTrack e Dynablox nel totale (ma alla pari per i test). HOTA ufficiale SINS: auto 26,1, pedoni 31,5. Non ancora in tempo reale (mediana 100 ms)</td></tr>
     </table></div>
     <h3>Fuori dominio: i metodi addestrati su CODa portati su altri dati (30/11)</h3>
     <p class="note">Gli stessi pesi CODa, senza riaddestrare. Unico adattamento dichiarato: l'altezza del sensore (dalla
@@ -248,10 +248,12 @@ footer { font: 13px var(--f-mono); color: var(--ink-2); }
       <tr><td>Laboratorio, persona mai vista dalla camera (1945 / 1952)</td><td class="n"><b>98,3 / 93,4</b></td><td class="n">100 / 100</td><td class="n">−7,1 / −4,4</td><td class="n">0,2 / −0,5</td><td class="w">la persona resta dietro il robot: YOLO non vede nulla. SINS la segue col LiDAR e la marca ferma-ma-mobile dal moto passato</td></tr>
       <tr><td>JRDB, MOTA</td><td class="n"><b>31,7</b></td><td class="n">26,9</td><td class="n">—</td><td class="n">—</td><td class="w">SINS meglio in 5 sequenze su 6; EMMC e DeepFusionMOT non girano sulla camera panoramica</td></tr>
       <tr><td>DOALS, IoU punti</td><td class="n">59,1</td><td class="n"><b>77,4</b></td><td class="n">—</td><td class="n">—</td><td class="w">qui CenterPoint CODa batte SINS (Dynablox 82,2 resta il migliore): DOALS annota i pedoni per aspetto, fermi o no, e un rilevatore di persone ne beneficia; SINS è senza camere</td></tr>
-      <tr><td>KITTI, MOTA 40 m / 20 m</td><td class="n"><b>−4,5 / 24,6</b></td><td class="n">−24,1 / −46,2</td><td class="n">—</td><td class="n">—</td><td class="w">Dynablox −23,5 / −47,1, M-detector −150 / −243. Sommando tutto SINS è davanti; sequenza per sequenza vince solo 8–11 su 21 contro CenterPoint e Dynablox (sulle sequenze piccole un metodo che segnala poco resta vicino a 0). EMMC e DeepFusionMOT aspettano i box YOLO 2D</td></tr>
+      <tr><td>KITTI, MOTA 40 m / 20 m</td><td class="n"><b>−4,5 / 24,6</b></td><td class="n">−24,1 / −46,2</td><td class="n">−28,0 / −47,1</td><td class="n"><b>33,5 / 63,5</b></td><td class="w"><b>DeepFusionMOT batte SINS</b> a 40, 25 e 20 m (differenza −37/−39 punti, intervallo di confidenza tutto sotto zero, SINS meglio solo in 1–3 sequenze su 21). La sua precisione (83%) dice che la conferma con la camera scarta i falsi pedoni di CenterPoint. Contro EMMC, CenterPoint + SimpleTrack e Dynablox (−23,5 / −47,1): SINS davanti nel totale ma alla pari per i test (vince 8–14 sequenze su 21). M-detector −150 / −243: SINS nettamente meglio. Una ripetizione per i confronti; 91 box moto e 52 cane non passati ai tracker</td></tr>
     </table></div>
     <p class="note"><b>Cosa dice.</b> Su CODa EMMC fa 65,7 contro 55,6 di SINS; appena cambia il sensore e l'ambiente
-      scende a 45 in laboratorio, mentre SINS resta a 96. CenterPoint + SimpleTrack regge meglio ma resta sotto SINS ovunque.</p>
+      scende a 45 in laboratorio, mentre SINS resta a 96. CenterPoint + SimpleTrack regge meglio ma resta sotto SINS ovunque
+      tranne DOALS. <b>Eccezione importante: KITTI.</b> Lì DeepFusionMOT (CenterPoint CODa + YOLO 2D) batte SINS in modo netto e
+      significativo; strade con auto, come CODa, e scansioni dense dove SINS ha anche il ritardo a monte.</p>
     <h3>Tempo reale: chi sta nei 100 ms del LiDAR a 10 Hz</h3>
     <p class="note">Misure preliminari sul PC esterno (Dell G15, i7-12700H; macchina non del tutto libera, quindi indicative),
       su CODa 2_w2 (affollata) e 18_w1, riproduzione a velocità reale. Tempo dalla scansione LiDAR all'uscita: mediana /
@@ -320,9 +322,9 @@ footer { font: 13px var(--f-mono); color: var(--ink-2); }
     <p class="note">Su KITTI resta un ritardo a monte: con C7 le detection arrivano al tracker già vecchie di 150–200 ms
       (pre-elaborazione e cluster su 45 m di raggio). La camera stereo di CODa ha YOLO in ritardo di oltre 100 ms in una
       scansione su dieci: con qualsiasi attesa la scansione non può essere puntuale, ed è il motivo per cui NW funziona.</p>
-    <p class="note"><b>In arrivo, il confronto più diretto:</b> EMMC e CenterPoint + SimpleTrack <b>con i pesi addestrati su
-      CODa</b>, fatti girare così come sono su JRDB, laboratorio, DOALS e KITTI. Lo stesso CenterPoint, portato da nuScenes a
-      CODa, scende da "migliore" a 18 di MOTA: ci aspettiamo che succeda lo stesso fuori da CODa, mentre SINS resta stabile.</p>
+    <p class="note"><b>Confronto fuori dominio completato (1/12):</b> i pesi CODa reggono male in laboratorio (EMMC 45, DeepFusionMOT 29
+      contro SINS 96) e su JRDB, ma bene su DOALS (CenterPoint 77) e su KITTI (DeepFusionMOT 63,5 a 20 m contro SINS 24,6). La
+      tabella sopra ha i numeri.</p>
   </section>
   <section>
     <h2>Il quadro finale, dataset per dataset</h2>
@@ -334,14 +336,14 @@ footer { font: 13px var(--f-mono); color: var(--ink-2); }
       <tr><td>CODa 0/10/16</td><td>sviluppo (×5)</td><td class="n"><b>58,6</b> (v1 57,7; 55,0)</td><td class="n">57,5 (55,9)</td><td class="n">52,1 (50,4)</td><td class="n">52,1 (49,3)</td><td class="n">23,9 (23,0)</td><td class="n">19,2 (19,8)</td><td class="n">−45,5</td><td class="n">−84,0</td></tr>
       <tr><td>CODa 11/12</td><td>esposti</td><td class="n"><b>45,3</b> (v1 44,2; 43,3)</td><td class="n">71,4 (70,7)</td><td class="n">48,1 (48,7)</td><td class="n">58,0 (61,6)</td><td class="n">—</td><td class="n">35,6 (34,7)</td><td class="n">—</td><td class="n">—</td></tr>
       <tr><td>DOALS (solo LiDAR)</td><td>mai visti</td><td class="n"><b>0,59</b> (0,62 con PD)</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">0,54</td><td class="n">—</td><td class="n">0,82</td><td class="n">0,67</td></tr>
-      <tr><td>KITTI</td><td>mai visti</td><td class="n" colspan="8">SINS v2, TrackEval ufficiale: HOTA auto 26,1 (v1 20,5), pedoni 31,5 (v1 31,6); MOTA auto 14,0, pedoni 3,0. Metodi di confronto su KITTI da misurare</td></tr>
+      <tr><td>KITTI</td><td>mai visti</td><td class="n" colspan="8">MOTA 40 m / 20 m: SINS v2 −4,5 / 24,6 · <b>DeepFusionMOT* 33,5 / 63,5</b> · EMMC* −28,0 / −47,1 · CP+SimpleTrack* −24,1 / −46,2 · Dynablox −23,5 / −47,1 · M-detector −150 / −243 (* pesi CODa). TrackEval ufficiale SINS: HOTA auto 26,1 (v1 20,5), pedoni 31,5</td></tr>
       <tr><td>JRDB</td><td>esposti</td><td class="n" colspan="8">SINS v2 31,7 (v1 32,2); Dynablox 7,4; M-detector −9,8</td></tr>
       <tr><td>Laboratorio</td><td>sviluppo</td><td class="n" colspan="8">SINS v2 96,4 (v1 93,7), falsi 0,95/min · Dynablox 49,0 (11/min) · M-detector −2,5 · LV-DOT −12,7 (MODA 81,8, 65 falsi/min); stesso valutatore finale</td></tr>
     </table></div>
     <p class="note"><b>Lettura onesta.</b> SINS batte con chiarezza tutti i metodi che non sono addestrati sul dataset e quelli
       basati sulla sola camera RGB-D, ed è molto preciso. Ma i tracker con CenterPoint <b>addestrato su CODa</b> (*) sono
       davanti sui dati CODa non di sviluppo, nettamente su 11/12. Su DOALS, senza camere, i metodi geometrici pensati per
-      quel caso (Dynablox, M-detector) fanno meglio. Il punto da comunicare è quindi la versatilità senza addestramento,
+      quel caso (Dynablox, M-detector) fanno meglio. Su KITTI DeepFusionMOT con i pesi CODa batte SINS nettamente. Il punto da comunicare è quindi la versatilità senza addestramento,
       non la superiorità assoluta: e va discusso come migliorare il recall (SINS trova circa 2 oggetti su 3).</p>
   </section>
   <section>
@@ -539,9 +541,10 @@ footer { font: 13px var(--f-mono); color: var(--ink-2); }
       <div><span class="tag done">29/11</span><p><b>paper-v2 congelato e run finali complete</b> (paper-v1 + niente attesa camere +
         abbinamento a gruppi), con latenza, per classe, persistenza e TrackEval KITTI. Prova KITTI a 30 m scartata: il collo
         di bottiglia è il raggruppamento dei punti (DBSCAN) sulle scansioni dense, non la distanza.</p></div>
-      <div><span class="tag todo">da decidere</span><p><b>Metodi di confronto sul PC del laboratorio</b> (il PC esterno è spento):
-        latenza su GPU di CenterPoint, SimpleTrack, EMMC e il confronto fuori dominio (addestrati su CODa, provati su JRDB,
-        ForeLab, DOALS, KITTI). Serve un ambiente CenterPoint; aspetta l'ok.</p></div>
+      <div><span class="tag done">1/12</span><p><b>Confronto fuori dominio completato</b> (pesi CODa su laboratorio, JRDB, DOALS,
+        KITTI; EMMC e DeepFusionMOT su KITTI con i box YOLO 2D del laboratorio). Su KITTI DeepFusionMOT batte SINS.</p></div>
+      <div><span class="tag todo">da decidere</span><p><b>Latenza dei metodi di confronto sul PC dell'utente</b> (CenterPoint,
+        SimpleTrack, EMMC su GPU; Dynablox, M-detector, LV-DOT): serve spazio disco per l'ambiente CenterPoint (15–25 GB).</p></div>
       <div><span class="tag todo">30/11–2/12</span><p><b>Ablation</b>: si spegne un meccanismo alla volta (foglie connesse,
         assorbimento, ancora, occlusioni, persistenza fuori campo, YOLO…), sia sui dati di sviluppo sia su quelli mai
         visti.</p></div>
