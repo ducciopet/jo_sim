@@ -1,0 +1,10 @@
+# KITTI real-time PROBE (1/12, user: "prova adesso a stare in real time su KITTI"). NOT a paper profile.
+# paper-v2 kitti_tracking_v2 + a lower point budget for the existing adaptive voxel of the detection LiDAR cloud
+# (preprocessing downsample_threshold 30000 -> 20000). Physical: caps the points DBSCAN and the fusion process per scan;
+# 20000 is above the CODa / DOALS / lab counts after the crop (16-19k, 16k, 6k), so it would not trigger there.
+# Chosen on the latency budget only; KITTI accuracy NOT used to choose it (KITTI is unseen). Latency probe on the laptop.
+base: kitti_tracking_v2
+files:
+  preprocessing.yaml:
+    preprocessing_node:
+      downsample_threshold: 20000
