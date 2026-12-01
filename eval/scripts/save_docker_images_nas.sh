@@ -21,7 +21,8 @@ done
 cat > "$D/README.md" <<'R'
 # Docker images for SINS and the comparison methods (saved from the user's laptop, 1/12/2026)
 Restore on any PC:  `docker load -i <name>.tar.gz`  (check first: `md5sum -c <name>.tar.gz.md5`)
-- unimt-noetic:upstream   CenterPoint CODa / UniMT / SimpleTrack (Dockerfile: jo_sim eval/baselines/unimt/Dockerfile; weights NOT inside, in derived/baselines_ckpts or eval/baselines/unimt/ckpts)
+- unimt-noetic:upstream   CenterPoint CODa / UniMT / SimpleTrack (Dockerfile: jo_sim eval/baselines/unimt/Dockerfile; weights NOT inside: NAS derived/baselines_ckpts/unimt/centerpoint_coda.pth, md5 cce1f9c6c4b14eacbdcb87e1c2242b54, mounted at run time)
+- *__dell.tar.gz + INDEX_dell.txt: images saved from the Dell (incl. the kitti/doals variants used in the reported runs; EMMC/DFM/EagerMOT env)
 - dynablox-noetic, mdetector-noetic, lvdot-noetic, xu-rgbd-noetic: upstream code as reproduced (Dockerfiles in jo_sim eval/baselines/<method>/)
 - jo-sim_sins:latest      the SINS container (ROS 2 Jazzy; SINS paper-v2 build inside /home/ros/local_install)
 INDEX.txt lists image id, size and date.
