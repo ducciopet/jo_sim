@@ -267,18 +267,20 @@ footer { font: 13px var(--f-mono); color: var(--ink-2); }
       <tr><td>CenterPoint + SimpleTrack, EMMC completo</td><td class="n" colspan="2">da misurare</td><td class="w">la GPU del PC esterno va resettata; serve un rilevatore 3D su GPU per ogni scansione</td></tr>
       <tr><td>UniMT (versione originale)</td><td class="n" colspan="2">—</td><td class="w">per scelta degli autori elabora <b>una scansione su due</b> (5 Hz con un LiDAR a 10 Hz)</td></tr>
     </table></div>
-    <h3>Latenza ufficiale: SINS paper-v2 sul PC dell'utente (RTX 4060 Laptop, i7-13650HX), 30/11</h3>
+    <h3>Latenza ufficiale: SINS paper-v2 sul PC dell'utente (RTX 4060 Laptop, i7-13650HX), 30/11 e 1/12</h3>
     <p class="note">Stesso programma, profili (impronte verificate) e procedura delle run finali, macchina controllata libera
       prima di ogni run; una ripetizione. Tempo dalla scansione LiDAR ai track pubblicati, a passi di circa 25 ms.</p>
     <div class="tablewrap"><table>
       <tr><th>Dataset</th><th class="n">Run</th><th class="n">Mediana ms</th><th class="n">90° perc. ms</th><th class="n">Run p90 &gt; 100</th><th class="n">Scansioni perse</th></tr>
       <tr><td>CODa 2/3/18</td><td class="n">9</td><td class="n">49–52 (una 26)</td><td class="n">50–53 (2_w2: 100)</td><td class="n"><b>0/9</b></td><td class="n">max 0,3%</td></tr>
       <tr><td>Laboratorio</td><td class="n">6</td><td class="n">50–54</td><td class="n">61–65</td><td class="n"><b>0/6</b></td><td class="n">max 0,2%</td></tr>
+      <tr><td>DOALS (solo LiDAR)</td><td class="n">8</td><td class="n">49–52 (una 29)</td><td class="n">51–53</td><td class="n"><b>0/8</b></td><td class="n">0</td></tr>
+      <tr><td>JRDB</td><td class="n">6</td><td class="n">8–17</td><td class="n">17–33</td><td class="n"><b>0/6</b></td><td class="n">max 0,2%</td></tr>
       <tr><td>KITTI (7 dense + 0006)</td><td class="n">8</td><td class="n">75–150 (0020: 425)</td><td class="n">75–200 (0020: 650)</td><td class="n">7/8</td><td class="n">0, tranne 0020 6,6%</td></tr>
     </table></div>
-    <p class="note">SINS sta nel tempo reale su CODa e laboratorio anche sul PC dell'utente. KITTI no: il limite è il
+    <p class="note">SINS sta nel tempo reale su CODa, laboratorio, DOALS e JRDB anche sul PC dell'utente (tutte le run con macchina libera). KITTI no: il limite è il
       raggruppamento dei punti (DBSCAN) sulle scansioni dense del LiDAR a 64 linee, non il tracker; sulla 0020 la ripetizione
-      dà lo stesso risultato. DOALS e JRDB non ancora misurati qui.</p>
+      dà lo stesso risultato. Prossimo passo: la latenza dei metodi di confronto su questo stesso PC.</p>
     <h3>paper-v2 (29/11): paper-v1 + niente attesa camere (NW) + abbinamento a gruppi (C7)</h3>
     <p class="note">Tutte le run finali rifatte sul PC del laboratorio, stesse regole e ripetizioni di paper-v1. Latenza mediana,
       run con 90° percentile oltre 100 ms, e accuratezza, v1 → v2.</p>

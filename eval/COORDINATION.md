@@ -32,7 +32,7 @@ Single source of truth for who does what. Every session updates **its own rows**
 | T1 | laptop | build the CenterPoint env (unimt-noetic) | — | disk OK 1/12 | **done 1/12** (20.6 GB, GPU OK) |
 | T2 | laptop | latency on GPU: CenterPoint + SimpleTrack, EMMC, DFM, EagerMOT; Dynablox, M-detector, LV-DOT (CPU/GPU as they run); SINS per-stage cost | NAS mounted on laptop | latency = laptop (user 30/11) | after T1 + NAS |
 | T4 | laptop + Dell | Docker images of SINS and every baseline saved to NAS datasets_SINS/docker_images/ (tar.gz + md5, INDEX.txt / INDEX_dell.txt, README) | laptop: after T3 | user asked 1/12 | **Dell done 1/12** (9 images, 36 GB, incl. baselines-em:sins_em for EMMC/DFM/EagerMOT, + derived/baselines_ext/replication_dell/); laptop queued after T3 |
-| T3 | laptop | SINS latency DOALS + JRDB | NAS mounted on laptop | yes | after NAS |
+| T3 | laptop | SINS latency DOALS + JRDB (chain_latency_laptop_dj.sh) | NAS mounted on laptop | yes | **done 1/12**: DOALS median 49-52 ms, p90 51-53, 0/8 over 100; JRDB median 8-17, p90 17-33, 0/6; all quiet |
 | P1 | paper | text: velocity contribution, Exp 8, ablation section, KITTI DFM result | results above | — | ongoing |
 | U1 | user | ForeLab multi-person recording date | — | — | open |
 | U2 | user | Exp 8 protocol: simulation / real robot / both | — | — | open |

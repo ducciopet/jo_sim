@@ -1,0 +1,510 @@
+11:46:20 start
++ mkdir -p bags/final_scratch/doals bags/doals/runs eval/results/latency_laptop/doals
++ [ -e bags/final_scratch/doals/hauptgebaeude_1 ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/hauptgebaeude_1 ] && { [ -e bags/final_scratch/doals/hauptgebaeude_1 ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/hauptgebaeude_1 bags/final_scratch/doals/; } || echo '[TBD] convert doals hauptgebaeude_1 into bags/final_scratch/doals, then rsync -a bags/final_scratch/doals/hauptgebaeude_1 /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/'
++ [ -e bags/doals/hauptgebaeude_1 ] && [ ! -L bags/doals/hauptgebaeude_1 ] && echo 'keeping local bags/doals/hauptgebaeude_1' || ln -sfn ../final_scratch/doals/hauptgebaeude_1 bags/doals/hauptgebaeude_1
++ [ -e bags/final_scratch/doals/hauptgebaeude_1_odom ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/hauptgebaeude_1_odom ] && { [ -e bags/final_scratch/doals/hauptgebaeude_1_odom ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/hauptgebaeude_1_odom bags/final_scratch/doals/; } || echo '[TBD] convert doals hauptgebaeude_1 into bags/final_scratch/doals, then rsync -a bags/final_scratch/doals/hauptgebaeude_1_odom /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/'
++ [ -e bags/doals/hauptgebaeude_1_odom ] && [ ! -L bags/doals/hauptgebaeude_1_odom ] && echo 'keeping local bags/doals/hauptgebaeude_1_odom' || ln -sfn ../final_scratch/doals/hauptgebaeude_1_odom bags/doals/hauptgebaeude_1_odom
++ [ -e bags/final_scratch/doals/hauptgebaeude_1_doals_gt.json ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/hauptgebaeude_1_doals_gt.json ] && { [ -e bags/final_scratch/doals/hauptgebaeude_1_doals_gt.json ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/hauptgebaeude_1_doals_gt.json bags/final_scratch/doals/; } || echo '[TBD] convert doals hauptgebaeude_1 into bags/final_scratch/doals, then rsync -a bags/final_scratch/doals/hauptgebaeude_1_doals_gt.json /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/'
++ [ -e bags/doals/hauptgebaeude_1_doals_gt.json ] && [ ! -L bags/doals/hauptgebaeude_1_doals_gt.json ] && echo 'keeping local bags/doals/hauptgebaeude_1_doals_gt.json' || ln -sfn ../final_scratch/doals/hauptgebaeude_1_doals_gt.json bags/doals/hauptgebaeude_1_doals_gt.json
++ docker exec -u ros jo_sim_sins bash -c "TAG=LT2 DOALS_ENV=doals_v2 bash /home/ros/bags/replay/run_doals.sh hauptgebaeude_1" > /dev/null 2>&1
++ python3 eval/scripts/final/make_manifest.py --run bags/doals/runs/LT2_v2_doals_hauptgebaeude_1 --input bags/final_scratch/doals/hauptgebaeude_1 --profile doals_v2 --load-start 1.22 --gate quiet --load-log bags/final_scratch/doals/LT2_v2_doals_hauptgebaeude_1_load.txt --quiet-p90 104
+Exception ignored in: <_io.TextIOWrapper name='<stdout>' mode='w' encoding='utf-8'>
+BrokenPipeError: [Errno 32] Broken pipe
+{"profile": "doals_v2", "input_scans": 1079, "dropped_pct": {"/sins/dbscan_detector/fused/detections3d": 0.0, "/sins/tracker/tracks": 0.0, "/perception/tracked_dynamic_obstacles": 0.0}, "rerun_needed": false}
++ mv bags/doals/runs/LT2_v2_doals_hauptgebaeude_1 bags/doals/runs/LT2_v2_doals_hauptgebaeude_1_logs bags/final_scratch/doals/
++ mv bags/final_scratch/doals/LT2_v2_doals_hauptgebaeude_1_load.txt bags/final_scratch/doals/LT2_v2_doals_hauptgebaeude_1/load.txt 2>/dev/null || true
++ rm -f bags/doals/runs/LT2_v2_doals_hauptgebaeude_1.done
++ mkdir -p eval/results/latency_laptop/doals/doals_d
++ python3 eval/doals_eval.py --run bags/final_scratch/doals/LT2_v2_doals_hauptgebaeude_1 --bag bags/final_scratch/doals/hauptgebaeude_1 --odom bags/final_scratch/doals/hauptgebaeude_1_odom --gt bags/final_scratch/doals/hauptgebaeude_1_doals_gt.json --states dynamic --out eval/results/latency_laptop/doals/doals_d/LT2_hauptgebaeude_1.json > /dev/null 2>&1 || echo 'SCORE FAILED doals LT2_v2_doals_hauptgebaeude_1'
++ mkdir -p eval/results/latency_laptop/doals/doals_dpd
++ python3 eval/doals_eval.py --run bags/final_scratch/doals/LT2_v2_doals_hauptgebaeude_1 --bag bags/final_scratch/doals/hauptgebaeude_1 --odom bags/final_scratch/doals/hauptgebaeude_1_odom --gt bags/final_scratch/doals/hauptgebaeude_1_doals_gt.json --states dynamic potentially_dynamic --out eval/results/latency_laptop/doals/doals_dpd/LT2_hauptgebaeude_1.json > /dev/null 2>&1 || echo 'SCORE FAILED doals LT2_v2_doals_hauptgebaeude_1'
++ mkdir -p /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/hauptgebaeude_1_r1
++ rsync -a bags/final_scratch/doals/LT2_v2_doals_hauptgebaeude_1 bags/final_scratch/doals/LT2_v2_doals_hauptgebaeude_1_logs /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/hauptgebaeude_1_r1/
++ [ -z "$(rsync -rnc --out-format=%n bags/final_scratch/doals/LT2_v2_doals_hauptgebaeude_1 bags/final_scratch/doals/LT2_v2_doals_hauptgebaeude_1_logs /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/hauptgebaeude_1_r1/)" ] || { echo 'NAS verify FAILED LT2_v2_doals_hauptgebaeude_1'; exit 1; }
++ cp bags/final_scratch/doals/LT2_v2_doals_hauptgebaeude_1/manifest.json /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/hauptgebaeude_1_r1/manifest.json
++ rm -rf bags/final_scratch/doals/LT2_v2_doals_hauptgebaeude_1 bags/final_scratch/doals/LT2_v2_doals_hauptgebaeude_1_logs
++ python3 -c "import json,sys; sys.exit(0 if json.load(open('/mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/hauptgebaeude_1_r1/manifest.json'))['rerun_needed'] else 1)" && echo 'hauptgebaeude_1 1' >> bags/final_scratch/doals/requeue.txt || true
++ rm -rf bags/final_scratch/doals/hauptgebaeude_1
++ [ -L bags/doals/hauptgebaeude_1 ] && rm -f bags/doals/hauptgebaeude_1 || true
++ rm -rf bags/final_scratch/doals/hauptgebaeude_1_odom
++ [ -L bags/doals/hauptgebaeude_1_odom ] && rm -f bags/doals/hauptgebaeude_1_odom || true
++ rm -rf bags/final_scratch/doals/hauptgebaeude_1_doals_gt.json
++ [ -L bags/doals/hauptgebaeude_1_doals_gt.json ] && rm -f bags/doals/hauptgebaeude_1_doals_gt.json || true
++ mkdir -p bags/final_scratch/doals bags/doals/runs eval/results/latency_laptop/doals
++ [ -e bags/final_scratch/doals/hauptgebaeude_2 ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/hauptgebaeude_2 ] && { [ -e bags/final_scratch/doals/hauptgebaeude_2 ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/hauptgebaeude_2 bags/final_scratch/doals/; } || echo '[TBD] convert doals hauptgebaeude_2 into bags/final_scratch/doals, then rsync -a bags/final_scratch/doals/hauptgebaeude_2 /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/'
++ [ -e bags/doals/hauptgebaeude_2 ] && [ ! -L bags/doals/hauptgebaeude_2 ] && echo 'keeping local bags/doals/hauptgebaeude_2' || ln -sfn ../final_scratch/doals/hauptgebaeude_2 bags/doals/hauptgebaeude_2
++ [ -e bags/final_scratch/doals/hauptgebaeude_2_odom ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/hauptgebaeude_2_odom ] && { [ -e bags/final_scratch/doals/hauptgebaeude_2_odom ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/hauptgebaeude_2_odom bags/final_scratch/doals/; } || echo '[TBD] convert doals hauptgebaeude_2 into bags/final_scratch/doals, then rsync -a bags/final_scratch/doals/hauptgebaeude_2_odom /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/'
++ [ -e bags/doals/hauptgebaeude_2_odom ] && [ ! -L bags/doals/hauptgebaeude_2_odom ] && echo 'keeping local bags/doals/hauptgebaeude_2_odom' || ln -sfn ../final_scratch/doals/hauptgebaeude_2_odom bags/doals/hauptgebaeude_2_odom
++ [ -e bags/final_scratch/doals/hauptgebaeude_2_doals_gt.json ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/hauptgebaeude_2_doals_gt.json ] && { [ -e bags/final_scratch/doals/hauptgebaeude_2_doals_gt.json ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/hauptgebaeude_2_doals_gt.json bags/final_scratch/doals/; } || echo '[TBD] convert doals hauptgebaeude_2 into bags/final_scratch/doals, then rsync -a bags/final_scratch/doals/hauptgebaeude_2_doals_gt.json /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/'
++ [ -e bags/doals/hauptgebaeude_2_doals_gt.json ] && [ ! -L bags/doals/hauptgebaeude_2_doals_gt.json ] && echo 'keeping local bags/doals/hauptgebaeude_2_doals_gt.json' || ln -sfn ../final_scratch/doals/hauptgebaeude_2_doals_gt.json bags/doals/hauptgebaeude_2_doals_gt.json
++ docker exec -u ros jo_sim_sins bash -c "TAG=LT2 DOALS_ENV=doals_v2 bash /home/ros/bags/replay/run_doals.sh hauptgebaeude_2" > /dev/null 2>&1
++ python3 eval/scripts/final/make_manifest.py --run bags/doals/runs/LT2_v2_doals_hauptgebaeude_2 --input bags/final_scratch/doals/hauptgebaeude_2 --profile doals_v2 --load-start 1.09 --gate quiet --load-log bags/final_scratch/doals/LT2_v2_doals_hauptgebaeude_2_load.txt --quiet-p90 104
+{"profile": "doals_v2", "input_scans": 1488, "dropped_pct": {"/sins/dbscan_detector/fused/detections3d": 0.0, "/sins/tracker/tracks": 0.0, "/perception/tracked_dynamic_obstacles": 0.0}, "rerun_needed": false}
++ mv bags/doals/runs/LT2_v2_doals_hauptgebaeude_2 bags/doals/runs/LT2_v2_doals_hauptgebaeude_2_logs bags/final_scratch/doals/
++ mv bags/final_scratch/doals/LT2_v2_doals_hauptgebaeude_2_load.txt bags/final_scratch/doals/LT2_v2_doals_hauptgebaeude_2/load.txt 2>/dev/null || true
++ rm -f bags/doals/runs/LT2_v2_doals_hauptgebaeude_2.done
++ mkdir -p eval/results/latency_laptop/doals/doals_d
++ python3 eval/doals_eval.py --run bags/final_scratch/doals/LT2_v2_doals_hauptgebaeude_2 --bag bags/final_scratch/doals/hauptgebaeude_2 --odom bags/final_scratch/doals/hauptgebaeude_2_odom --gt bags/final_scratch/doals/hauptgebaeude_2_doals_gt.json --states dynamic --out eval/results/latency_laptop/doals/doals_d/LT2_hauptgebaeude_2.json > /dev/null 2>&1 || echo 'SCORE FAILED doals LT2_v2_doals_hauptgebaeude_2'
++ mkdir -p eval/results/latency_laptop/doals/doals_dpd
++ python3 eval/doals_eval.py --run bags/final_scratch/doals/LT2_v2_doals_hauptgebaeude_2 --bag bags/final_scratch/doals/hauptgebaeude_2 --odom bags/final_scratch/doals/hauptgebaeude_2_odom --gt bags/final_scratch/doals/hauptgebaeude_2_doals_gt.json --states dynamic potentially_dynamic --out eval/results/latency_laptop/doals/doals_dpd/LT2_hauptgebaeude_2.json > /dev/null 2>&1 || echo 'SCORE FAILED doals LT2_v2_doals_hauptgebaeude_2'
++ mkdir -p /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/hauptgebaeude_2_r1
++ rsync -a bags/final_scratch/doals/LT2_v2_doals_hauptgebaeude_2 bags/final_scratch/doals/LT2_v2_doals_hauptgebaeude_2_logs /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/hauptgebaeude_2_r1/
++ [ -z "$(rsync -rnc --out-format=%n bags/final_scratch/doals/LT2_v2_doals_hauptgebaeude_2 bags/final_scratch/doals/LT2_v2_doals_hauptgebaeude_2_logs /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/hauptgebaeude_2_r1/)" ] || { echo 'NAS verify FAILED LT2_v2_doals_hauptgebaeude_2'; exit 1; }
++ cp bags/final_scratch/doals/LT2_v2_doals_hauptgebaeude_2/manifest.json /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/hauptgebaeude_2_r1/manifest.json
++ rm -rf bags/final_scratch/doals/LT2_v2_doals_hauptgebaeude_2 bags/final_scratch/doals/LT2_v2_doals_hauptgebaeude_2_logs
++ python3 -c "import json,sys; sys.exit(0 if json.load(open('/mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/hauptgebaeude_2_r1/manifest.json'))['rerun_needed'] else 1)" && echo 'hauptgebaeude_2 1' >> bags/final_scratch/doals/requeue.txt || true
++ rm -rf bags/final_scratch/doals/hauptgebaeude_2
++ [ -L bags/doals/hauptgebaeude_2 ] && rm -f bags/doals/hauptgebaeude_2 || true
++ rm -rf bags/final_scratch/doals/hauptgebaeude_2_odom
++ [ -L bags/doals/hauptgebaeude_2_odom ] && rm -f bags/doals/hauptgebaeude_2_odom || true
++ rm -rf bags/final_scratch/doals/hauptgebaeude_2_doals_gt.json
++ [ -L bags/doals/hauptgebaeude_2_doals_gt.json ] && rm -f bags/doals/hauptgebaeude_2_doals_gt.json || true
++ mkdir -p bags/final_scratch/doals bags/doals/runs eval/results/latency_laptop/doals
++ [ -e bags/final_scratch/doals/niederdorf_1 ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/niederdorf_1 ] && { [ -e bags/final_scratch/doals/niederdorf_1 ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/niederdorf_1 bags/final_scratch/doals/; } || echo '[TBD] convert doals niederdorf_1 into bags/final_scratch/doals, then rsync -a bags/final_scratch/doals/niederdorf_1 /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/'
++ [ -e bags/doals/niederdorf_1 ] && [ ! -L bags/doals/niederdorf_1 ] && echo 'keeping local bags/doals/niederdorf_1' || ln -sfn ../final_scratch/doals/niederdorf_1 bags/doals/niederdorf_1
++ [ -e bags/final_scratch/doals/niederdorf_1_odom ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/niederdorf_1_odom ] && { [ -e bags/final_scratch/doals/niederdorf_1_odom ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/niederdorf_1_odom bags/final_scratch/doals/; } || echo '[TBD] convert doals niederdorf_1 into bags/final_scratch/doals, then rsync -a bags/final_scratch/doals/niederdorf_1_odom /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/'
++ [ -e bags/doals/niederdorf_1_odom ] && [ ! -L bags/doals/niederdorf_1_odom ] && echo 'keeping local bags/doals/niederdorf_1_odom' || ln -sfn ../final_scratch/doals/niederdorf_1_odom bags/doals/niederdorf_1_odom
++ [ -e bags/final_scratch/doals/niederdorf_1_doals_gt.json ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/niederdorf_1_doals_gt.json ] && { [ -e bags/final_scratch/doals/niederdorf_1_doals_gt.json ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/niederdorf_1_doals_gt.json bags/final_scratch/doals/; } || echo '[TBD] convert doals niederdorf_1 into bags/final_scratch/doals, then rsync -a bags/final_scratch/doals/niederdorf_1_doals_gt.json /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/'
++ [ -e bags/doals/niederdorf_1_doals_gt.json ] && [ ! -L bags/doals/niederdorf_1_doals_gt.json ] && echo 'keeping local bags/doals/niederdorf_1_doals_gt.json' || ln -sfn ../final_scratch/doals/niederdorf_1_doals_gt.json bags/doals/niederdorf_1_doals_gt.json
++ docker exec -u ros jo_sim_sins bash -c "TAG=LT2 DOALS_ENV=doals_v2 bash /home/ros/bags/replay/run_doals.sh niederdorf_1" > /dev/null 2>&1
++ python3 eval/scripts/final/make_manifest.py --run bags/doals/runs/LT2_v2_doals_niederdorf_1 --input bags/final_scratch/doals/niederdorf_1 --profile doals_v2 --load-start 2.33 --gate quiet --load-log bags/final_scratch/doals/LT2_v2_doals_niederdorf_1_load.txt --quiet-p90 104
+{"profile": "doals_v2", "input_scans": 1768, "dropped_pct": {"/sins/dbscan_detector/fused/detections3d": 0.0, "/sins/tracker/tracks": 0.0, "/perception/tracked_dynamic_obstacles": 0.0}, "rerun_needed": false}
++ mv bags/doals/runs/LT2_v2_doals_niederdorf_1 bags/doals/runs/LT2_v2_doals_niederdorf_1_logs bags/final_scratch/doals/
++ mv bags/final_scratch/doals/LT2_v2_doals_niederdorf_1_load.txt bags/final_scratch/doals/LT2_v2_doals_niederdorf_1/load.txt 2>/dev/null || true
++ rm -f bags/doals/runs/LT2_v2_doals_niederdorf_1.done
++ mkdir -p eval/results/latency_laptop/doals/doals_d
++ python3 eval/doals_eval.py --run bags/final_scratch/doals/LT2_v2_doals_niederdorf_1 --bag bags/final_scratch/doals/niederdorf_1 --odom bags/final_scratch/doals/niederdorf_1_odom --gt bags/final_scratch/doals/niederdorf_1_doals_gt.json --states dynamic --out eval/results/latency_laptop/doals/doals_d/LT2_niederdorf_1.json > /dev/null 2>&1 || echo 'SCORE FAILED doals LT2_v2_doals_niederdorf_1'
++ mkdir -p eval/results/latency_laptop/doals/doals_dpd
++ python3 eval/doals_eval.py --run bags/final_scratch/doals/LT2_v2_doals_niederdorf_1 --bag bags/final_scratch/doals/niederdorf_1 --odom bags/final_scratch/doals/niederdorf_1_odom --gt bags/final_scratch/doals/niederdorf_1_doals_gt.json --states dynamic potentially_dynamic --out eval/results/latency_laptop/doals/doals_dpd/LT2_niederdorf_1.json > /dev/null 2>&1 || echo 'SCORE FAILED doals LT2_v2_doals_niederdorf_1'
++ mkdir -p /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/niederdorf_1_r1
++ rsync -a bags/final_scratch/doals/LT2_v2_doals_niederdorf_1 bags/final_scratch/doals/LT2_v2_doals_niederdorf_1_logs /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/niederdorf_1_r1/
++ [ -z "$(rsync -rnc --out-format=%n bags/final_scratch/doals/LT2_v2_doals_niederdorf_1 bags/final_scratch/doals/LT2_v2_doals_niederdorf_1_logs /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/niederdorf_1_r1/)" ] || { echo 'NAS verify FAILED LT2_v2_doals_niederdorf_1'; exit 1; }
++ cp bags/final_scratch/doals/LT2_v2_doals_niederdorf_1/manifest.json /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/niederdorf_1_r1/manifest.json
++ rm -rf bags/final_scratch/doals/LT2_v2_doals_niederdorf_1 bags/final_scratch/doals/LT2_v2_doals_niederdorf_1_logs
++ python3 -c "import json,sys; sys.exit(0 if json.load(open('/mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/niederdorf_1_r1/manifest.json'))['rerun_needed'] else 1)" && echo 'niederdorf_1 1' >> bags/final_scratch/doals/requeue.txt || true
++ rm -rf bags/final_scratch/doals/niederdorf_1
++ [ -L bags/doals/niederdorf_1 ] && rm -f bags/doals/niederdorf_1 || true
++ rm -rf bags/final_scratch/doals/niederdorf_1_odom
++ [ -L bags/doals/niederdorf_1_odom ] && rm -f bags/doals/niederdorf_1_odom || true
++ rm -rf bags/final_scratch/doals/niederdorf_1_doals_gt.json
++ [ -L bags/doals/niederdorf_1_doals_gt.json ] && rm -f bags/doals/niederdorf_1_doals_gt.json || true
++ mkdir -p bags/final_scratch/doals bags/doals/runs eval/results/latency_laptop/doals
++ [ -e bags/final_scratch/doals/niederdorf_2 ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/niederdorf_2 ] && { [ -e bags/final_scratch/doals/niederdorf_2 ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/niederdorf_2 bags/final_scratch/doals/; } || echo '[TBD] convert doals niederdorf_2 into bags/final_scratch/doals, then rsync -a bags/final_scratch/doals/niederdorf_2 /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/'
++ [ -e bags/doals/niederdorf_2 ] && [ ! -L bags/doals/niederdorf_2 ] && echo 'keeping local bags/doals/niederdorf_2' || ln -sfn ../final_scratch/doals/niederdorf_2 bags/doals/niederdorf_2
++ [ -e bags/final_scratch/doals/niederdorf_2_odom ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/niederdorf_2_odom ] && { [ -e bags/final_scratch/doals/niederdorf_2_odom ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/niederdorf_2_odom bags/final_scratch/doals/; } || echo '[TBD] convert doals niederdorf_2 into bags/final_scratch/doals, then rsync -a bags/final_scratch/doals/niederdorf_2_odom /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/'
++ [ -e bags/doals/niederdorf_2_odom ] && [ ! -L bags/doals/niederdorf_2_odom ] && echo 'keeping local bags/doals/niederdorf_2_odom' || ln -sfn ../final_scratch/doals/niederdorf_2_odom bags/doals/niederdorf_2_odom
++ [ -e bags/final_scratch/doals/niederdorf_2_doals_gt.json ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/niederdorf_2_doals_gt.json ] && { [ -e bags/final_scratch/doals/niederdorf_2_doals_gt.json ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/niederdorf_2_doals_gt.json bags/final_scratch/doals/; } || echo '[TBD] convert doals niederdorf_2 into bags/final_scratch/doals, then rsync -a bags/final_scratch/doals/niederdorf_2_doals_gt.json /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/'
++ [ -e bags/doals/niederdorf_2_doals_gt.json ] && [ ! -L bags/doals/niederdorf_2_doals_gt.json ] && echo 'keeping local bags/doals/niederdorf_2_doals_gt.json' || ln -sfn ../final_scratch/doals/niederdorf_2_doals_gt.json bags/doals/niederdorf_2_doals_gt.json
++ docker exec -u ros jo_sim_sins bash -c "TAG=LT2 DOALS_ENV=doals_v2 bash /home/ros/bags/replay/run_doals.sh niederdorf_2" > /dev/null 2>&1
++ python3 eval/scripts/final/make_manifest.py --run bags/doals/runs/LT2_v2_doals_niederdorf_2 --input bags/final_scratch/doals/niederdorf_2 --profile doals_v2 --load-start 0.96 --gate quiet --load-log bags/final_scratch/doals/LT2_v2_doals_niederdorf_2_load.txt --quiet-p90 104
+{"profile": "doals_v2", "input_scans": 1668, "dropped_pct": {"/sins/dbscan_detector/fused/detections3d": 0.0, "/sins/tracker/tracks": 0.0, "/perception/tracked_dynamic_obstacles": 0.0}, "rerun_needed": false}
++ mv bags/doals/runs/LT2_v2_doals_niederdorf_2 bags/doals/runs/LT2_v2_doals_niederdorf_2_logs bags/final_scratch/doals/
++ mv bags/final_scratch/doals/LT2_v2_doals_niederdorf_2_load.txt bags/final_scratch/doals/LT2_v2_doals_niederdorf_2/load.txt 2>/dev/null || true
++ rm -f bags/doals/runs/LT2_v2_doals_niederdorf_2.done
++ mkdir -p eval/results/latency_laptop/doals/doals_d
++ python3 eval/doals_eval.py --run bags/final_scratch/doals/LT2_v2_doals_niederdorf_2 --bag bags/final_scratch/doals/niederdorf_2 --odom bags/final_scratch/doals/niederdorf_2_odom --gt bags/final_scratch/doals/niederdorf_2_doals_gt.json --states dynamic --out eval/results/latency_laptop/doals/doals_d/LT2_niederdorf_2.json > /dev/null 2>&1 || echo 'SCORE FAILED doals LT2_v2_doals_niederdorf_2'
++ mkdir -p eval/results/latency_laptop/doals/doals_dpd
++ python3 eval/doals_eval.py --run bags/final_scratch/doals/LT2_v2_doals_niederdorf_2 --bag bags/final_scratch/doals/niederdorf_2 --odom bags/final_scratch/doals/niederdorf_2_odom --gt bags/final_scratch/doals/niederdorf_2_doals_gt.json --states dynamic potentially_dynamic --out eval/results/latency_laptop/doals/doals_dpd/LT2_niederdorf_2.json > /dev/null 2>&1 || echo 'SCORE FAILED doals LT2_v2_doals_niederdorf_2'
++ mkdir -p /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/niederdorf_2_r1
++ rsync -a bags/final_scratch/doals/LT2_v2_doals_niederdorf_2 bags/final_scratch/doals/LT2_v2_doals_niederdorf_2_logs /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/niederdorf_2_r1/
++ [ -z "$(rsync -rnc --out-format=%n bags/final_scratch/doals/LT2_v2_doals_niederdorf_2 bags/final_scratch/doals/LT2_v2_doals_niederdorf_2_logs /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/niederdorf_2_r1/)" ] || { echo 'NAS verify FAILED LT2_v2_doals_niederdorf_2'; exit 1; }
++ cp bags/final_scratch/doals/LT2_v2_doals_niederdorf_2/manifest.json /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/niederdorf_2_r1/manifest.json
++ rm -rf bags/final_scratch/doals/LT2_v2_doals_niederdorf_2 bags/final_scratch/doals/LT2_v2_doals_niederdorf_2_logs
++ python3 -c "import json,sys; sys.exit(0 if json.load(open('/mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/niederdorf_2_r1/manifest.json'))['rerun_needed'] else 1)" && echo 'niederdorf_2 1' >> bags/final_scratch/doals/requeue.txt || true
++ rm -rf bags/final_scratch/doals/niederdorf_2
++ [ -L bags/doals/niederdorf_2 ] && rm -f bags/doals/niederdorf_2 || true
++ rm -rf bags/final_scratch/doals/niederdorf_2_odom
++ [ -L bags/doals/niederdorf_2_odom ] && rm -f bags/doals/niederdorf_2_odom || true
++ rm -rf bags/final_scratch/doals/niederdorf_2_doals_gt.json
++ [ -L bags/doals/niederdorf_2_doals_gt.json ] && rm -f bags/doals/niederdorf_2_doals_gt.json || true
++ mkdir -p bags/final_scratch/doals bags/doals/runs eval/results/latency_laptop/doals
++ [ -e bags/final_scratch/doals/station_1 ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/station_1 ] && { [ -e bags/final_scratch/doals/station_1 ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/station_1 bags/final_scratch/doals/; } || echo '[TBD] convert doals station_1 into bags/final_scratch/doals, then rsync -a bags/final_scratch/doals/station_1 /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/'
++ [ -e bags/doals/station_1 ] && [ ! -L bags/doals/station_1 ] && echo 'keeping local bags/doals/station_1' || ln -sfn ../final_scratch/doals/station_1 bags/doals/station_1
++ [ -e bags/final_scratch/doals/station_1_odom ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/station_1_odom ] && { [ -e bags/final_scratch/doals/station_1_odom ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/station_1_odom bags/final_scratch/doals/; } || echo '[TBD] convert doals station_1 into bags/final_scratch/doals, then rsync -a bags/final_scratch/doals/station_1_odom /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/'
++ [ -e bags/doals/station_1_odom ] && [ ! -L bags/doals/station_1_odom ] && echo 'keeping local bags/doals/station_1_odom' || ln -sfn ../final_scratch/doals/station_1_odom bags/doals/station_1_odom
++ [ -e bags/final_scratch/doals/station_1_doals_gt.json ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/station_1_doals_gt.json ] && { [ -e bags/final_scratch/doals/station_1_doals_gt.json ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/station_1_doals_gt.json bags/final_scratch/doals/; } || echo '[TBD] convert doals station_1 into bags/final_scratch/doals, then rsync -a bags/final_scratch/doals/station_1_doals_gt.json /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/'
++ [ -e bags/doals/station_1_doals_gt.json ] && [ ! -L bags/doals/station_1_doals_gt.json ] && echo 'keeping local bags/doals/station_1_doals_gt.json' || ln -sfn ../final_scratch/doals/station_1_doals_gt.json bags/doals/station_1_doals_gt.json
++ docker exec -u ros jo_sim_sins bash -c "TAG=LT2 DOALS_ENV=doals_v2 bash /home/ros/bags/replay/run_doals.sh station_1" > /dev/null 2>&1
++ python3 eval/scripts/final/make_manifest.py --run bags/doals/runs/LT2_v2_doals_station_1 --input bags/final_scratch/doals/station_1 --profile doals_v2 --load-start 0.49 --gate quiet --load-log bags/final_scratch/doals/LT2_v2_doals_station_1_load.txt --quiet-p90 104
+Exception ignored in: <_io.TextIOWrapper name='<stdout>' mode='w' encoding='utf-8'>
+BrokenPipeError: [Errno 32] Broken pipe
+{"profile": "doals_v2", "input_scans": 2008, "dropped_pct": {"/sins/dbscan_detector/fused/detections3d": 0.0, "/sins/tracker/tracks": 0.0, "/perception/tracked_dynamic_obstacles": 0.0}, "rerun_needed": false}
++ mv bags/doals/runs/LT2_v2_doals_station_1 bags/doals/runs/LT2_v2_doals_station_1_logs bags/final_scratch/doals/
++ mv bags/final_scratch/doals/LT2_v2_doals_station_1_load.txt bags/final_scratch/doals/LT2_v2_doals_station_1/load.txt 2>/dev/null || true
++ rm -f bags/doals/runs/LT2_v2_doals_station_1.done
++ mkdir -p eval/results/latency_laptop/doals/doals_d
++ python3 eval/doals_eval.py --run bags/final_scratch/doals/LT2_v2_doals_station_1 --bag bags/final_scratch/doals/station_1 --odom bags/final_scratch/doals/station_1_odom --gt bags/final_scratch/doals/station_1_doals_gt.json --states dynamic --out eval/results/latency_laptop/doals/doals_d/LT2_station_1.json > /dev/null 2>&1 || echo 'SCORE FAILED doals LT2_v2_doals_station_1'
++ mkdir -p eval/results/latency_laptop/doals/doals_dpd
++ python3 eval/doals_eval.py --run bags/final_scratch/doals/LT2_v2_doals_station_1 --bag bags/final_scratch/doals/station_1 --odom bags/final_scratch/doals/station_1_odom --gt bags/final_scratch/doals/station_1_doals_gt.json --states dynamic potentially_dynamic --out eval/results/latency_laptop/doals/doals_dpd/LT2_station_1.json > /dev/null 2>&1 || echo 'SCORE FAILED doals LT2_v2_doals_station_1'
++ mkdir -p /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/station_1_r1
++ rsync -a bags/final_scratch/doals/LT2_v2_doals_station_1 bags/final_scratch/doals/LT2_v2_doals_station_1_logs /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/station_1_r1/
++ [ -z "$(rsync -rnc --out-format=%n bags/final_scratch/doals/LT2_v2_doals_station_1 bags/final_scratch/doals/LT2_v2_doals_station_1_logs /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/station_1_r1/)" ] || { echo 'NAS verify FAILED LT2_v2_doals_station_1'; exit 1; }
++ cp bags/final_scratch/doals/LT2_v2_doals_station_1/manifest.json /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/station_1_r1/manifest.json
++ rm -rf bags/final_scratch/doals/LT2_v2_doals_station_1 bags/final_scratch/doals/LT2_v2_doals_station_1_logs
++ python3 -c "import json,sys; sys.exit(0 if json.load(open('/mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/station_1_r1/manifest.json'))['rerun_needed'] else 1)" && echo 'station_1 1' >> bags/final_scratch/doals/requeue.txt || true
++ rm -rf bags/final_scratch/doals/station_1
++ [ -L bags/doals/station_1 ] && rm -f bags/doals/station_1 || true
++ rm -rf bags/final_scratch/doals/station_1_odom
++ [ -L bags/doals/station_1_odom ] && rm -f bags/doals/station_1_odom || true
++ rm -rf bags/final_scratch/doals/station_1_doals_gt.json
++ [ -L bags/doals/station_1_doals_gt.json ] && rm -f bags/doals/station_1_doals_gt.json || true
++ mkdir -p bags/final_scratch/doals bags/doals/runs eval/results/latency_laptop/doals
++ [ -e bags/final_scratch/doals/station_2 ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/station_2 ] && { [ -e bags/final_scratch/doals/station_2 ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/station_2 bags/final_scratch/doals/; } || echo '[TBD] convert doals station_2 into bags/final_scratch/doals, then rsync -a bags/final_scratch/doals/station_2 /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/'
++ [ -e bags/doals/station_2 ] && [ ! -L bags/doals/station_2 ] && echo 'keeping local bags/doals/station_2' || ln -sfn ../final_scratch/doals/station_2 bags/doals/station_2
++ [ -e bags/final_scratch/doals/station_2_odom ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/station_2_odom ] && { [ -e bags/final_scratch/doals/station_2_odom ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/station_2_odom bags/final_scratch/doals/; } || echo '[TBD] convert doals station_2 into bags/final_scratch/doals, then rsync -a bags/final_scratch/doals/station_2_odom /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/'
++ [ -e bags/doals/station_2_odom ] && [ ! -L bags/doals/station_2_odom ] && echo 'keeping local bags/doals/station_2_odom' || ln -sfn ../final_scratch/doals/station_2_odom bags/doals/station_2_odom
++ [ -e bags/final_scratch/doals/station_2_doals_gt.json ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/station_2_doals_gt.json ] && { [ -e bags/final_scratch/doals/station_2_doals_gt.json ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/station_2_doals_gt.json bags/final_scratch/doals/; } || echo '[TBD] convert doals station_2 into bags/final_scratch/doals, then rsync -a bags/final_scratch/doals/station_2_doals_gt.json /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/'
++ [ -e bags/doals/station_2_doals_gt.json ] && [ ! -L bags/doals/station_2_doals_gt.json ] && echo 'keeping local bags/doals/station_2_doals_gt.json' || ln -sfn ../final_scratch/doals/station_2_doals_gt.json bags/doals/station_2_doals_gt.json
++ docker exec -u ros jo_sim_sins bash -c "TAG=LT2 DOALS_ENV=doals_v2 bash /home/ros/bags/replay/run_doals.sh station_2" > /dev/null 2>&1
++ python3 eval/scripts/final/make_manifest.py --run bags/doals/runs/LT2_v2_doals_station_2 --input bags/final_scratch/doals/station_2 --profile doals_v2 --load-start 0.68 --gate quiet --load-log bags/final_scratch/doals/LT2_v2_doals_station_2_load.txt --quiet-p90 104
+{"profile": "doals_v2", "input_scans": 1758, "dropped_pct": {"/sins/dbscan_detector/fused/detections3d": 0.0, "/sins/tracker/tracks": 0.0, "/perception/tracked_dynamic_obstacles": 0.0}, "rerun_needed": false}
++ mv bags/doals/runs/LT2_v2_doals_station_2 bags/doals/runs/LT2_v2_doals_station_2_logs bags/final_scratch/doals/
++ mv bags/final_scratch/doals/LT2_v2_doals_station_2_load.txt bags/final_scratch/doals/LT2_v2_doals_station_2/load.txt 2>/dev/null || true
++ rm -f bags/doals/runs/LT2_v2_doals_station_2.done
++ mkdir -p eval/results/latency_laptop/doals/doals_d
++ python3 eval/doals_eval.py --run bags/final_scratch/doals/LT2_v2_doals_station_2 --bag bags/final_scratch/doals/station_2 --odom bags/final_scratch/doals/station_2_odom --gt bags/final_scratch/doals/station_2_doals_gt.json --states dynamic --out eval/results/latency_laptop/doals/doals_d/LT2_station_2.json > /dev/null 2>&1 || echo 'SCORE FAILED doals LT2_v2_doals_station_2'
++ mkdir -p eval/results/latency_laptop/doals/doals_dpd
++ python3 eval/doals_eval.py --run bags/final_scratch/doals/LT2_v2_doals_station_2 --bag bags/final_scratch/doals/station_2 --odom bags/final_scratch/doals/station_2_odom --gt bags/final_scratch/doals/station_2_doals_gt.json --states dynamic potentially_dynamic --out eval/results/latency_laptop/doals/doals_dpd/LT2_station_2.json > /dev/null 2>&1 || echo 'SCORE FAILED doals LT2_v2_doals_station_2'
++ mkdir -p /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/station_2_r1
++ rsync -a bags/final_scratch/doals/LT2_v2_doals_station_2 bags/final_scratch/doals/LT2_v2_doals_station_2_logs /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/station_2_r1/
++ [ -z "$(rsync -rnc --out-format=%n bags/final_scratch/doals/LT2_v2_doals_station_2 bags/final_scratch/doals/LT2_v2_doals_station_2_logs /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/station_2_r1/)" ] || { echo 'NAS verify FAILED LT2_v2_doals_station_2'; exit 1; }
++ cp bags/final_scratch/doals/LT2_v2_doals_station_2/manifest.json /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/station_2_r1/manifest.json
++ rm -rf bags/final_scratch/doals/LT2_v2_doals_station_2 bags/final_scratch/doals/LT2_v2_doals_station_2_logs
++ python3 -c "import json,sys; sys.exit(0 if json.load(open('/mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/station_2_r1/manifest.json'))['rerun_needed'] else 1)" && echo 'station_2 1' >> bags/final_scratch/doals/requeue.txt || true
++ rm -rf bags/final_scratch/doals/station_2
++ [ -L bags/doals/station_2 ] && rm -f bags/doals/station_2 || true
++ rm -rf bags/final_scratch/doals/station_2_odom
++ [ -L bags/doals/station_2_odom ] && rm -f bags/doals/station_2_odom || true
++ rm -rf bags/final_scratch/doals/station_2_doals_gt.json
++ [ -L bags/doals/station_2_doals_gt.json ] && rm -f bags/doals/station_2_doals_gt.json || true
++ mkdir -p bags/final_scratch/doals bags/doals/runs eval/results/latency_laptop/doals
++ [ -e bags/final_scratch/doals/shopville_1 ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/shopville_1 ] && { [ -e bags/final_scratch/doals/shopville_1 ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/shopville_1 bags/final_scratch/doals/; } || echo '[TBD] convert doals shopville_1 into bags/final_scratch/doals, then rsync -a bags/final_scratch/doals/shopville_1 /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/'
++ [ -e bags/doals/shopville_1 ] && [ ! -L bags/doals/shopville_1 ] && echo 'keeping local bags/doals/shopville_1' || ln -sfn ../final_scratch/doals/shopville_1 bags/doals/shopville_1
++ [ -e bags/final_scratch/doals/shopville_1_odom ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/shopville_1_odom ] && { [ -e bags/final_scratch/doals/shopville_1_odom ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/shopville_1_odom bags/final_scratch/doals/; } || echo '[TBD] convert doals shopville_1 into bags/final_scratch/doals, then rsync -a bags/final_scratch/doals/shopville_1_odom /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/'
++ [ -e bags/doals/shopville_1_odom ] && [ ! -L bags/doals/shopville_1_odom ] && echo 'keeping local bags/doals/shopville_1_odom' || ln -sfn ../final_scratch/doals/shopville_1_odom bags/doals/shopville_1_odom
++ [ -e bags/final_scratch/doals/shopville_1_doals_gt.json ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/shopville_1_doals_gt.json ] && { [ -e bags/final_scratch/doals/shopville_1_doals_gt.json ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/shopville_1_doals_gt.json bags/final_scratch/doals/; } || echo '[TBD] convert doals shopville_1 into bags/final_scratch/doals, then rsync -a bags/final_scratch/doals/shopville_1_doals_gt.json /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/'
++ [ -e bags/doals/shopville_1_doals_gt.json ] && [ ! -L bags/doals/shopville_1_doals_gt.json ] && echo 'keeping local bags/doals/shopville_1_doals_gt.json' || ln -sfn ../final_scratch/doals/shopville_1_doals_gt.json bags/doals/shopville_1_doals_gt.json
++ docker exec -u ros jo_sim_sins bash -c "TAG=LT2 DOALS_ENV=doals_v2 bash /home/ros/bags/replay/run_doals.sh shopville_1" > /dev/null 2>&1
++ python3 eval/scripts/final/make_manifest.py --run bags/doals/runs/LT2_v2_doals_shopville_1 --input bags/final_scratch/doals/shopville_1 --profile doals_v2 --load-start 0.58 --gate quiet --load-log bags/final_scratch/doals/LT2_v2_doals_shopville_1_load.txt --quiet-p90 104
+Exception ignored in: <_io.TextIOWrapper name='<stdout>' mode='w' encoding='utf-8'>
+BrokenPipeError: [Errno 32] Broken pipe
+{"profile": "doals_v2", "input_scans": 1068, "dropped_pct": {"/sins/dbscan_detector/fused/detections3d": 0.0, "/sins/tracker/tracks": 0.0, "/perception/tracked_dynamic_obstacles": 0.0}, "rerun_needed": false}
++ mv bags/doals/runs/LT2_v2_doals_shopville_1 bags/doals/runs/LT2_v2_doals_shopville_1_logs bags/final_scratch/doals/
++ mv bags/final_scratch/doals/LT2_v2_doals_shopville_1_load.txt bags/final_scratch/doals/LT2_v2_doals_shopville_1/load.txt 2>/dev/null || true
++ rm -f bags/doals/runs/LT2_v2_doals_shopville_1.done
++ mkdir -p eval/results/latency_laptop/doals/doals_d
++ python3 eval/doals_eval.py --run bags/final_scratch/doals/LT2_v2_doals_shopville_1 --bag bags/final_scratch/doals/shopville_1 --odom bags/final_scratch/doals/shopville_1_odom --gt bags/final_scratch/doals/shopville_1_doals_gt.json --states dynamic --out eval/results/latency_laptop/doals/doals_d/LT2_shopville_1.json > /dev/null 2>&1 || echo 'SCORE FAILED doals LT2_v2_doals_shopville_1'
++ mkdir -p eval/results/latency_laptop/doals/doals_dpd
++ python3 eval/doals_eval.py --run bags/final_scratch/doals/LT2_v2_doals_shopville_1 --bag bags/final_scratch/doals/shopville_1 --odom bags/final_scratch/doals/shopville_1_odom --gt bags/final_scratch/doals/shopville_1_doals_gt.json --states dynamic potentially_dynamic --out eval/results/latency_laptop/doals/doals_dpd/LT2_shopville_1.json > /dev/null 2>&1 || echo 'SCORE FAILED doals LT2_v2_doals_shopville_1'
++ mkdir -p /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/shopville_1_r1
++ rsync -a bags/final_scratch/doals/LT2_v2_doals_shopville_1 bags/final_scratch/doals/LT2_v2_doals_shopville_1_logs /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/shopville_1_r1/
++ [ -z "$(rsync -rnc --out-format=%n bags/final_scratch/doals/LT2_v2_doals_shopville_1 bags/final_scratch/doals/LT2_v2_doals_shopville_1_logs /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/shopville_1_r1/)" ] || { echo 'NAS verify FAILED LT2_v2_doals_shopville_1'; exit 1; }
++ cp bags/final_scratch/doals/LT2_v2_doals_shopville_1/manifest.json /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/shopville_1_r1/manifest.json
++ rm -rf bags/final_scratch/doals/LT2_v2_doals_shopville_1 bags/final_scratch/doals/LT2_v2_doals_shopville_1_logs
++ python3 -c "import json,sys; sys.exit(0 if json.load(open('/mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/shopville_1_r1/manifest.json'))['rerun_needed'] else 1)" && echo 'shopville_1 1' >> bags/final_scratch/doals/requeue.txt || true
++ rm -rf bags/final_scratch/doals/shopville_1
++ [ -L bags/doals/shopville_1 ] && rm -f bags/doals/shopville_1 || true
++ rm -rf bags/final_scratch/doals/shopville_1_odom
++ [ -L bags/doals/shopville_1_odom ] && rm -f bags/doals/shopville_1_odom || true
++ rm -rf bags/final_scratch/doals/shopville_1_doals_gt.json
++ [ -L bags/doals/shopville_1_doals_gt.json ] && rm -f bags/doals/shopville_1_doals_gt.json || true
++ mkdir -p bags/final_scratch/doals bags/doals/runs eval/results/latency_laptop/doals
++ [ -e bags/final_scratch/doals/shopville_2 ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/shopville_2 ] && { [ -e bags/final_scratch/doals/shopville_2 ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/shopville_2 bags/final_scratch/doals/; } || echo '[TBD] convert doals shopville_2 into bags/final_scratch/doals, then rsync -a bags/final_scratch/doals/shopville_2 /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/'
++ [ -e bags/doals/shopville_2 ] && [ ! -L bags/doals/shopville_2 ] && echo 'keeping local bags/doals/shopville_2' || ln -sfn ../final_scratch/doals/shopville_2 bags/doals/shopville_2
++ [ -e bags/final_scratch/doals/shopville_2_odom ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/shopville_2_odom ] && { [ -e bags/final_scratch/doals/shopville_2_odom ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/shopville_2_odom bags/final_scratch/doals/; } || echo '[TBD] convert doals shopville_2 into bags/final_scratch/doals, then rsync -a bags/final_scratch/doals/shopville_2_odom /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/'
++ [ -e bags/doals/shopville_2_odom ] && [ ! -L bags/doals/shopville_2_odom ] && echo 'keeping local bags/doals/shopville_2_odom' || ln -sfn ../final_scratch/doals/shopville_2_odom bags/doals/shopville_2_odom
++ [ -e bags/final_scratch/doals/shopville_2_doals_gt.json ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/shopville_2_doals_gt.json ] && { [ -e bags/final_scratch/doals/shopville_2_doals_gt.json ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/shopville_2_doals_gt.json bags/final_scratch/doals/; } || echo '[TBD] convert doals shopville_2 into bags/final_scratch/doals, then rsync -a bags/final_scratch/doals/shopville_2_doals_gt.json /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/doals/'
++ [ -e bags/doals/shopville_2_doals_gt.json ] && [ ! -L bags/doals/shopville_2_doals_gt.json ] && echo 'keeping local bags/doals/shopville_2_doals_gt.json' || ln -sfn ../final_scratch/doals/shopville_2_doals_gt.json bags/doals/shopville_2_doals_gt.json
++ docker exec -u ros jo_sim_sins bash -c "TAG=LT2 DOALS_ENV=doals_v2 bash /home/ros/bags/replay/run_doals.sh shopville_2" > /dev/null 2>&1
++ python3 eval/scripts/final/make_manifest.py --run bags/doals/runs/LT2_v2_doals_shopville_2 --input bags/final_scratch/doals/shopville_2 --profile doals_v2 --load-start 0.67 --gate quiet --load-log bags/final_scratch/doals/LT2_v2_doals_shopville_2_load.txt --quiet-p90 104
+{"profile": "doals_v2", "input_scans": 1988, "dropped_pct": {"/sins/dbscan_detector/fused/detections3d": 0.0, "/sins/tracker/tracks": 0.0, "/perception/tracked_dynamic_obstacles": 0.0}, "rerun_needed": false}
++ mv bags/doals/runs/LT2_v2_doals_shopville_2 bags/doals/runs/LT2_v2_doals_shopville_2_logs bags/final_scratch/doals/
++ mv bags/final_scratch/doals/LT2_v2_doals_shopville_2_load.txt bags/final_scratch/doals/LT2_v2_doals_shopville_2/load.txt 2>/dev/null || true
++ rm -f bags/doals/runs/LT2_v2_doals_shopville_2.done
++ mkdir -p eval/results/latency_laptop/doals/doals_d
++ python3 eval/doals_eval.py --run bags/final_scratch/doals/LT2_v2_doals_shopville_2 --bag bags/final_scratch/doals/shopville_2 --odom bags/final_scratch/doals/shopville_2_odom --gt bags/final_scratch/doals/shopville_2_doals_gt.json --states dynamic --out eval/results/latency_laptop/doals/doals_d/LT2_shopville_2.json > /dev/null 2>&1 || echo 'SCORE FAILED doals LT2_v2_doals_shopville_2'
++ mkdir -p eval/results/latency_laptop/doals/doals_dpd
++ python3 eval/doals_eval.py --run bags/final_scratch/doals/LT2_v2_doals_shopville_2 --bag bags/final_scratch/doals/shopville_2 --odom bags/final_scratch/doals/shopville_2_odom --gt bags/final_scratch/doals/shopville_2_doals_gt.json --states dynamic potentially_dynamic --out eval/results/latency_laptop/doals/doals_dpd/LT2_shopville_2.json > /dev/null 2>&1 || echo 'SCORE FAILED doals LT2_v2_doals_shopville_2'
++ mkdir -p /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/shopville_2_r1
++ rsync -a bags/final_scratch/doals/LT2_v2_doals_shopville_2 bags/final_scratch/doals/LT2_v2_doals_shopville_2_logs /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/shopville_2_r1/
++ [ -z "$(rsync -rnc --out-format=%n bags/final_scratch/doals/LT2_v2_doals_shopville_2 bags/final_scratch/doals/LT2_v2_doals_shopville_2_logs /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/shopville_2_r1/)" ] || { echo 'NAS verify FAILED LT2_v2_doals_shopville_2'; exit 1; }
++ cp bags/final_scratch/doals/LT2_v2_doals_shopville_2/manifest.json /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/shopville_2_r1/manifest.json
++ rm -rf bags/final_scratch/doals/LT2_v2_doals_shopville_2 bags/final_scratch/doals/LT2_v2_doals_shopville_2_logs
++ python3 -c "import json,sys; sys.exit(0 if json.load(open('/mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/doals/shopville_2_r1/manifest.json'))['rerun_needed'] else 1)" && echo 'shopville_2 1' >> bags/final_scratch/doals/requeue.txt || true
++ rm -rf bags/final_scratch/doals/shopville_2
++ [ -L bags/doals/shopville_2 ] && rm -f bags/doals/shopville_2 || true
++ rm -rf bags/final_scratch/doals/shopville_2_odom
++ [ -L bags/doals/shopville_2_odom ] && rm -f bags/doals/shopville_2_odom || true
++ rm -rf bags/final_scratch/doals/shopville_2_doals_gt.json
++ [ -L bags/doals/shopville_2_doals_gt.json ] && rm -f bags/doals/shopville_2_doals_gt.json || true
+12:39:44 doals done
+12:39:44 doals done
++ mkdir -p bags/final_scratch/jrdb bags/jrdb/runs eval/results/latency_laptop/jrdb
++ [ -e bags/final_scratch/jrdb/forbes ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/forbes ] && { [ -e bags/final_scratch/jrdb/forbes ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/forbes bags/final_scratch/jrdb/; } || echo '[TBD] convert jrdb forbes into bags/final_scratch/jrdb, then rsync -a bags/final_scratch/jrdb/forbes /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/'
++ [ -e bags/jrdb/forbes ] && [ ! -L bags/jrdb/forbes ] && echo 'keeping local bags/jrdb/forbes' || ln -sfn ../final_scratch/jrdb/forbes bags/jrdb/forbes
+keeping local bags/jrdb/forbes
++ [ -e bags/final_scratch/jrdb/forbes_odom ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/forbes_odom ] && { [ -e bags/final_scratch/jrdb/forbes_odom ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/forbes_odom bags/final_scratch/jrdb/; } || echo '[TBD] convert jrdb forbes into bags/final_scratch/jrdb, then rsync -a bags/final_scratch/jrdb/forbes_odom /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/'
++ [ -e bags/jrdb/forbes_odom ] && [ ! -L bags/jrdb/forbes_odom ] && echo 'keeping local bags/jrdb/forbes_odom' || ln -sfn ../final_scratch/jrdb/forbes_odom bags/jrdb/forbes_odom
+keeping local bags/jrdb/forbes_odom
++ [ -e bags/final_scratch/jrdb/forbes_gt.csv ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/forbes_gt.csv ] && { [ -e bags/final_scratch/jrdb/forbes_gt.csv ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/forbes_gt.csv bags/final_scratch/jrdb/; } || echo '[TBD] convert jrdb forbes into bags/final_scratch/jrdb, then rsync -a bags/final_scratch/jrdb/forbes_gt.csv /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/'
++ [ -e bags/jrdb/forbes_gt.csv ] && [ ! -L bags/jrdb/forbes_gt.csv ] && echo 'keeping local bags/jrdb/forbes_gt.csv' || ln -sfn ../final_scratch/jrdb/forbes_gt.csv bags/jrdb/forbes_gt.csv
+keeping local bags/jrdb/forbes_gt.csv
++ [ -e bags/final_scratch/jrdb/forbes_gt.json ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/forbes_gt.json ] && { [ -e bags/final_scratch/jrdb/forbes_gt.json ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/forbes_gt.json bags/final_scratch/jrdb/; } || echo '[TBD] convert jrdb forbes into bags/final_scratch/jrdb, then rsync -a bags/final_scratch/jrdb/forbes_gt.json /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/'
++ [ -e bags/jrdb/forbes_gt.json ] && [ ! -L bags/jrdb/forbes_gt.json ] && echo 'keeping local bags/jrdb/forbes_gt.json' || ln -sfn ../final_scratch/jrdb/forbes_gt.json bags/jrdb/forbes_gt.json
+keeping local bags/jrdb/forbes_gt.json
++ [ -e bags/final_scratch/jrdb/forbes_pano.csv ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/forbes_pano.csv ] && { [ -e bags/final_scratch/jrdb/forbes_pano.csv ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/forbes_pano.csv bags/final_scratch/jrdb/; } || echo '[TBD] convert jrdb forbes into bags/final_scratch/jrdb, then rsync -a bags/final_scratch/jrdb/forbes_pano.csv /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/'
++ [ -e bags/jrdb/forbes_pano.csv ] && [ ! -L bags/jrdb/forbes_pano.csv ] && echo 'keeping local bags/jrdb/forbes_pano.csv' || ln -sfn ../final_scratch/jrdb/forbes_pano.csv bags/jrdb/forbes_pano.csv
+keeping local bags/jrdb/forbes_pano.csv
++ docker exec -u ros jo_sim_sins bash -c "JRDB_ENV=jrdb_v2 TAG=LT2 bash /home/ros/bags/replay/run_jrdb.sh forbes" > /dev/null 2>&1
++ python3 eval/scripts/final/make_manifest.py --run bags/jrdb/runs/LT2_v2_jrdb_forbes --input bags/final_scratch/jrdb/forbes --profile jrdb_v2 --load-start 0.63 --gate quiet --load-log bags/final_scratch/jrdb/LT2_v2_jrdb_forbes_load.txt --quiet-p90 42
+{"profile": "jrdb_v2", "input_scans": 1446, "dropped_pct": {"/sins/dbscan_detector/fused/detections3d": 0.07, "/sins/tracker/tracks": 0.07, "/perception/tracked_dynamic_obstacles": 0.07}, "rerun_needed": false}
++ mv bags/jrdb/runs/LT2_v2_jrdb_forbes bags/jrdb/runs/LT2_v2_jrdb_forbes_logs bags/final_scratch/jrdb/
++ mv bags/final_scratch/jrdb/LT2_v2_jrdb_forbes_load.txt bags/final_scratch/jrdb/LT2_v2_jrdb_forbes/load.txt 2>/dev/null || true
++ rm -f bags/jrdb/runs/LT2_v2_jrdb_forbes.done
++ mkdir -p eval/results/latency_laptop/jrdb/e3
++ python3 eval/coda_eval.py --ignore-undefined --run bags/final_scratch/jrdb/LT2_v2_jrdb_forbes --gt bags/final_scratch/jrdb/forbes_gt.csv --odom bags/final_scratch/jrdb/forbes_odom --range 15 --extra-ignore bags/final_scratch/jrdb/forbes_pano.csv --out eval/results/latency_laptop/jrdb/e3/LT2_forbes.json > /dev/null 2>&1 || echo 'SCORE FAILED: --ignore-undefined --run bags/final_scratch/jrdb/LT2_v2_jrdb_forbes --gt bags/final_scratch/jrdb/forbes_gt.csv --odom bags/final_scratch/jrdb/forbes_odom --range 15 --extra-ignore bags/final_scratch/jrdb/forbes_pano.csv --out eval/results/latency_laptop/jrdb/e3/LT2_forbes.json'
++ mkdir -p eval/results/latency_laptop/jrdb/state
++ python3 eval/coda_eval.py --ignore-undefined --state-buffer 0.5 --run bags/final_scratch/jrdb/LT2_v2_jrdb_forbes --gt bags/final_scratch/jrdb/forbes_gt.csv --odom bags/final_scratch/jrdb/forbes_odom --range 15 --extra-ignore bags/final_scratch/jrdb/forbes_pano.csv --out eval/results/latency_laptop/jrdb/state/LT2_forbes.json > /dev/null 2>&1 || echo 'SCORE FAILED: --ignore-undefined --state-buffer 0.5 --run bags/final_scratch/jrdb/LT2_v2_jrdb_forbes --gt bags/final_scratch/jrdb/forbes_gt.csv --odom bags/final_scratch/jrdb/forbes_odom --range 15 --extra-ignore bags/final_scratch/jrdb/forbes_pano.csv --out eval/results/latency_laptop/jrdb/state/LT2_forbes.json'
++ mkdir -p eval/results/latency_laptop/jrdb/persistence
++ python3 eval/scripts/analysis/persistence.py --run bags/final_scratch/jrdb/LT2_v2_jrdb_forbes --gt bags/final_scratch/jrdb/forbes_gt.csv --odom bags/final_scratch/jrdb/forbes_odom --range 15 --out eval/results/latency_laptop/jrdb/persistence/LT2_forbes.json > /dev/null 2>&1 || echo 'SCORE FAILED persistence LT2_v2_jrdb_forbes'
++ mkdir -p /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/jrdb/forbes_r1
++ rsync -a bags/final_scratch/jrdb/LT2_v2_jrdb_forbes bags/final_scratch/jrdb/LT2_v2_jrdb_forbes_logs /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/jrdb/forbes_r1/
++ [ -z "$(rsync -rnc --out-format=%n bags/final_scratch/jrdb/LT2_v2_jrdb_forbes bags/final_scratch/jrdb/LT2_v2_jrdb_forbes_logs /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/jrdb/forbes_r1/)" ] || { echo 'NAS verify FAILED LT2_v2_jrdb_forbes'; exit 1; }
++ cp bags/final_scratch/jrdb/LT2_v2_jrdb_forbes/manifest.json /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/jrdb/forbes_r1/manifest.json
++ rm -rf bags/final_scratch/jrdb/LT2_v2_jrdb_forbes bags/final_scratch/jrdb/LT2_v2_jrdb_forbes_logs
++ python3 -c "import json,sys; sys.exit(0 if json.load(open('/mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/jrdb/forbes_r1/manifest.json'))['rerun_needed'] else 1)" && echo 'forbes 1' >> bags/final_scratch/jrdb/requeue.txt || true
++ rm -rf bags/final_scratch/jrdb/forbes
++ [ -L bags/jrdb/forbes ] && rm -f bags/jrdb/forbes || true
++ rm -rf bags/final_scratch/jrdb/forbes_odom
++ [ -L bags/jrdb/forbes_odom ] && rm -f bags/jrdb/forbes_odom || true
++ rm -rf bags/final_scratch/jrdb/forbes_gt.csv
++ [ -L bags/jrdb/forbes_gt.csv ] && rm -f bags/jrdb/forbes_gt.csv || true
++ rm -rf bags/final_scratch/jrdb/forbes_gt.json
++ [ -L bags/jrdb/forbes_gt.json ] && rm -f bags/jrdb/forbes_gt.json || true
++ rm -rf bags/final_scratch/jrdb/forbes_pano.csv
++ [ -L bags/jrdb/forbes_pano.csv ] && rm -f bags/jrdb/forbes_pano.csv || true
++ mkdir -p bags/final_scratch/jrdb bags/jrdb/runs eval/results/latency_laptop/jrdb
++ [ -e bags/final_scratch/jrdb/huangb ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/huangb ] && { [ -e bags/final_scratch/jrdb/huangb ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/huangb bags/final_scratch/jrdb/; } || echo '[TBD] convert jrdb huangb into bags/final_scratch/jrdb, then rsync -a bags/final_scratch/jrdb/huangb /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/'
++ [ -e bags/jrdb/huangb ] && [ ! -L bags/jrdb/huangb ] && echo 'keeping local bags/jrdb/huangb' || ln -sfn ../final_scratch/jrdb/huangb bags/jrdb/huangb
+keeping local bags/jrdb/huangb
++ [ -e bags/final_scratch/jrdb/huangb_odom ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/huangb_odom ] && { [ -e bags/final_scratch/jrdb/huangb_odom ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/huangb_odom bags/final_scratch/jrdb/; } || echo '[TBD] convert jrdb huangb into bags/final_scratch/jrdb, then rsync -a bags/final_scratch/jrdb/huangb_odom /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/'
++ [ -e bags/jrdb/huangb_odom ] && [ ! -L bags/jrdb/huangb_odom ] && echo 'keeping local bags/jrdb/huangb_odom' || ln -sfn ../final_scratch/jrdb/huangb_odom bags/jrdb/huangb_odom
+keeping local bags/jrdb/huangb_odom
++ [ -e bags/final_scratch/jrdb/huangb_gt.csv ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/huangb_gt.csv ] && { [ -e bags/final_scratch/jrdb/huangb_gt.csv ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/huangb_gt.csv bags/final_scratch/jrdb/; } || echo '[TBD] convert jrdb huangb into bags/final_scratch/jrdb, then rsync -a bags/final_scratch/jrdb/huangb_gt.csv /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/'
++ [ -e bags/jrdb/huangb_gt.csv ] && [ ! -L bags/jrdb/huangb_gt.csv ] && echo 'keeping local bags/jrdb/huangb_gt.csv' || ln -sfn ../final_scratch/jrdb/huangb_gt.csv bags/jrdb/huangb_gt.csv
+keeping local bags/jrdb/huangb_gt.csv
++ [ -e bags/final_scratch/jrdb/huangb_gt.json ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/huangb_gt.json ] && { [ -e bags/final_scratch/jrdb/huangb_gt.json ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/huangb_gt.json bags/final_scratch/jrdb/; } || echo '[TBD] convert jrdb huangb into bags/final_scratch/jrdb, then rsync -a bags/final_scratch/jrdb/huangb_gt.json /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/'
++ [ -e bags/jrdb/huangb_gt.json ] && [ ! -L bags/jrdb/huangb_gt.json ] && echo 'keeping local bags/jrdb/huangb_gt.json' || ln -sfn ../final_scratch/jrdb/huangb_gt.json bags/jrdb/huangb_gt.json
+keeping local bags/jrdb/huangb_gt.json
++ [ -e bags/final_scratch/jrdb/huangb_pano.csv ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/huangb_pano.csv ] && { [ -e bags/final_scratch/jrdb/huangb_pano.csv ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/huangb_pano.csv bags/final_scratch/jrdb/; } || echo '[TBD] convert jrdb huangb into bags/final_scratch/jrdb, then rsync -a bags/final_scratch/jrdb/huangb_pano.csv /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/'
++ [ -e bags/jrdb/huangb_pano.csv ] && [ ! -L bags/jrdb/huangb_pano.csv ] && echo 'keeping local bags/jrdb/huangb_pano.csv' || ln -sfn ../final_scratch/jrdb/huangb_pano.csv bags/jrdb/huangb_pano.csv
+keeping local bags/jrdb/huangb_pano.csv
++ docker exec -u ros jo_sim_sins bash -c "JRDB_ENV=jrdb_v2 TAG=LT2 bash /home/ros/bags/replay/run_jrdb.sh huangb" > /dev/null 2>&1
++ python3 eval/scripts/final/make_manifest.py --run bags/jrdb/runs/LT2_v2_jrdb_huangb --input bags/final_scratch/jrdb/huangb --profile jrdb_v2 --load-start 0.95 --gate quiet --load-log bags/final_scratch/jrdb/LT2_v2_jrdb_huangb_load.txt --quiet-p90 42
+{"profile": "jrdb_v2", "input_scans": 1154, "dropped_pct": {"/sins/dbscan_detector/fused/detections3d": 0.09, "/sins/tracker/tracks": 0.09, "/perception/tracked_dynamic_obstacles": 0.09}, "rerun_needed": false}
++ mv bags/jrdb/runs/LT2_v2_jrdb_huangb bags/jrdb/runs/LT2_v2_jrdb_huangb_logs bags/final_scratch/jrdb/
++ mv bags/final_scratch/jrdb/LT2_v2_jrdb_huangb_load.txt bags/final_scratch/jrdb/LT2_v2_jrdb_huangb/load.txt 2>/dev/null || true
++ rm -f bags/jrdb/runs/LT2_v2_jrdb_huangb.done
++ mkdir -p eval/results/latency_laptop/jrdb/e3
++ python3 eval/coda_eval.py --ignore-undefined --run bags/final_scratch/jrdb/LT2_v2_jrdb_huangb --gt bags/final_scratch/jrdb/huangb_gt.csv --odom bags/final_scratch/jrdb/huangb_odom --range 15 --extra-ignore bags/final_scratch/jrdb/huangb_pano.csv --out eval/results/latency_laptop/jrdb/e3/LT2_huangb.json > /dev/null 2>&1 || echo 'SCORE FAILED: --ignore-undefined --run bags/final_scratch/jrdb/LT2_v2_jrdb_huangb --gt bags/final_scratch/jrdb/huangb_gt.csv --odom bags/final_scratch/jrdb/huangb_odom --range 15 --extra-ignore bags/final_scratch/jrdb/huangb_pano.csv --out eval/results/latency_laptop/jrdb/e3/LT2_huangb.json'
++ mkdir -p eval/results/latency_laptop/jrdb/state
++ python3 eval/coda_eval.py --ignore-undefined --state-buffer 0.5 --run bags/final_scratch/jrdb/LT2_v2_jrdb_huangb --gt bags/final_scratch/jrdb/huangb_gt.csv --odom bags/final_scratch/jrdb/huangb_odom --range 15 --extra-ignore bags/final_scratch/jrdb/huangb_pano.csv --out eval/results/latency_laptop/jrdb/state/LT2_huangb.json > /dev/null 2>&1 || echo 'SCORE FAILED: --ignore-undefined --state-buffer 0.5 --run bags/final_scratch/jrdb/LT2_v2_jrdb_huangb --gt bags/final_scratch/jrdb/huangb_gt.csv --odom bags/final_scratch/jrdb/huangb_odom --range 15 --extra-ignore bags/final_scratch/jrdb/huangb_pano.csv --out eval/results/latency_laptop/jrdb/state/LT2_huangb.json'
++ mkdir -p eval/results/latency_laptop/jrdb/persistence
++ python3 eval/scripts/analysis/persistence.py --run bags/final_scratch/jrdb/LT2_v2_jrdb_huangb --gt bags/final_scratch/jrdb/huangb_gt.csv --odom bags/final_scratch/jrdb/huangb_odom --range 15 --out eval/results/latency_laptop/jrdb/persistence/LT2_huangb.json > /dev/null 2>&1 || echo 'SCORE FAILED persistence LT2_v2_jrdb_huangb'
++ mkdir -p /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/jrdb/huangb_r1
++ rsync -a bags/final_scratch/jrdb/LT2_v2_jrdb_huangb bags/final_scratch/jrdb/LT2_v2_jrdb_huangb_logs /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/jrdb/huangb_r1/
++ [ -z "$(rsync -rnc --out-format=%n bags/final_scratch/jrdb/LT2_v2_jrdb_huangb bags/final_scratch/jrdb/LT2_v2_jrdb_huangb_logs /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/jrdb/huangb_r1/)" ] || { echo 'NAS verify FAILED LT2_v2_jrdb_huangb'; exit 1; }
++ cp bags/final_scratch/jrdb/LT2_v2_jrdb_huangb/manifest.json /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/jrdb/huangb_r1/manifest.json
++ rm -rf bags/final_scratch/jrdb/LT2_v2_jrdb_huangb bags/final_scratch/jrdb/LT2_v2_jrdb_huangb_logs
++ python3 -c "import json,sys; sys.exit(0 if json.load(open('/mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/jrdb/huangb_r1/manifest.json'))['rerun_needed'] else 1)" && echo 'huangb 1' >> bags/final_scratch/jrdb/requeue.txt || true
++ rm -rf bags/final_scratch/jrdb/huangb
++ [ -L bags/jrdb/huangb ] && rm -f bags/jrdb/huangb || true
++ rm -rf bags/final_scratch/jrdb/huangb_odom
++ [ -L bags/jrdb/huangb_odom ] && rm -f bags/jrdb/huangb_odom || true
++ rm -rf bags/final_scratch/jrdb/huangb_gt.csv
++ [ -L bags/jrdb/huangb_gt.csv ] && rm -f bags/jrdb/huangb_gt.csv || true
++ rm -rf bags/final_scratch/jrdb/huangb_gt.json
++ [ -L bags/jrdb/huangb_gt.json ] && rm -f bags/jrdb/huangb_gt.json || true
++ rm -rf bags/final_scratch/jrdb/huangb_pano.csv
++ [ -L bags/jrdb/huangb_pano.csv ] && rm -f bags/jrdb/huangb_pano.csv || true
++ mkdir -p bags/final_scratch/jrdb bags/jrdb/runs eval/results/latency_laptop/jrdb
++ [ -e bags/final_scratch/jrdb/packard2 ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/packard2 ] && { [ -e bags/final_scratch/jrdb/packard2 ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/packard2 bags/final_scratch/jrdb/; } || echo '[TBD] convert jrdb packard2 into bags/final_scratch/jrdb, then rsync -a bags/final_scratch/jrdb/packard2 /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/'
++ [ -e bags/jrdb/packard2 ] && [ ! -L bags/jrdb/packard2 ] && echo 'keeping local bags/jrdb/packard2' || ln -sfn ../final_scratch/jrdb/packard2 bags/jrdb/packard2
+keeping local bags/jrdb/packard2
++ [ -e bags/final_scratch/jrdb/packard2_odom ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/packard2_odom ] && { [ -e bags/final_scratch/jrdb/packard2_odom ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/packard2_odom bags/final_scratch/jrdb/; } || echo '[TBD] convert jrdb packard2 into bags/final_scratch/jrdb, then rsync -a bags/final_scratch/jrdb/packard2_odom /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/'
++ [ -e bags/jrdb/packard2_odom ] && [ ! -L bags/jrdb/packard2_odom ] && echo 'keeping local bags/jrdb/packard2_odom' || ln -sfn ../final_scratch/jrdb/packard2_odom bags/jrdb/packard2_odom
+keeping local bags/jrdb/packard2_odom
++ [ -e bags/final_scratch/jrdb/packard2_gt.csv ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/packard2_gt.csv ] && { [ -e bags/final_scratch/jrdb/packard2_gt.csv ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/packard2_gt.csv bags/final_scratch/jrdb/; } || echo '[TBD] convert jrdb packard2 into bags/final_scratch/jrdb, then rsync -a bags/final_scratch/jrdb/packard2_gt.csv /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/'
++ [ -e bags/jrdb/packard2_gt.csv ] && [ ! -L bags/jrdb/packard2_gt.csv ] && echo 'keeping local bags/jrdb/packard2_gt.csv' || ln -sfn ../final_scratch/jrdb/packard2_gt.csv bags/jrdb/packard2_gt.csv
+keeping local bags/jrdb/packard2_gt.csv
++ [ -e bags/final_scratch/jrdb/packard2_gt.json ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/packard2_gt.json ] && { [ -e bags/final_scratch/jrdb/packard2_gt.json ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/packard2_gt.json bags/final_scratch/jrdb/; } || echo '[TBD] convert jrdb packard2 into bags/final_scratch/jrdb, then rsync -a bags/final_scratch/jrdb/packard2_gt.json /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/'
++ [ -e bags/jrdb/packard2_gt.json ] && [ ! -L bags/jrdb/packard2_gt.json ] && echo 'keeping local bags/jrdb/packard2_gt.json' || ln -sfn ../final_scratch/jrdb/packard2_gt.json bags/jrdb/packard2_gt.json
+keeping local bags/jrdb/packard2_gt.json
++ [ -e bags/final_scratch/jrdb/packard2_pano.csv ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/packard2_pano.csv ] && { [ -e bags/final_scratch/jrdb/packard2_pano.csv ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/packard2_pano.csv bags/final_scratch/jrdb/; } || echo '[TBD] convert jrdb packard2 into bags/final_scratch/jrdb, then rsync -a bags/final_scratch/jrdb/packard2_pano.csv /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/'
++ [ -e bags/jrdb/packard2_pano.csv ] && [ ! -L bags/jrdb/packard2_pano.csv ] && echo 'keeping local bags/jrdb/packard2_pano.csv' || ln -sfn ../final_scratch/jrdb/packard2_pano.csv bags/jrdb/packard2_pano.csv
+keeping local bags/jrdb/packard2_pano.csv
++ docker exec -u ros jo_sim_sins bash -c "JRDB_ENV=jrdb_v2 TAG=LT2 bash /home/ros/bags/replay/run_jrdb.sh packard2" > /dev/null 2>&1
++ python3 eval/scripts/final/make_manifest.py --run bags/jrdb/runs/LT2_v2_jrdb_packard2 --input bags/final_scratch/jrdb/packard2 --profile jrdb_v2 --load-start 1.09 --gate quiet --load-log bags/final_scratch/jrdb/LT2_v2_jrdb_packard2_load.txt --quiet-p90 42
+{"profile": "jrdb_v2", "input_scans": 1371, "dropped_pct": {"/sins/dbscan_detector/fused/detections3d": 0.07, "/sins/tracker/tracks": 0.07, "/perception/tracked_dynamic_obstacles": 0.07}, "rerun_needed": false}
++ mv bags/jrdb/runs/LT2_v2_jrdb_packard2 bags/jrdb/runs/LT2_v2_jrdb_packard2_logs bags/final_scratch/jrdb/
++ mv bags/final_scratch/jrdb/LT2_v2_jrdb_packard2_load.txt bags/final_scratch/jrdb/LT2_v2_jrdb_packard2/load.txt 2>/dev/null || true
++ rm -f bags/jrdb/runs/LT2_v2_jrdb_packard2.done
++ mkdir -p eval/results/latency_laptop/jrdb/e3
++ python3 eval/coda_eval.py --ignore-undefined --run bags/final_scratch/jrdb/LT2_v2_jrdb_packard2 --gt bags/final_scratch/jrdb/packard2_gt.csv --odom bags/final_scratch/jrdb/packard2_odom --range 15 --extra-ignore bags/final_scratch/jrdb/packard2_pano.csv --out eval/results/latency_laptop/jrdb/e3/LT2_packard2.json > /dev/null 2>&1 || echo 'SCORE FAILED: --ignore-undefined --run bags/final_scratch/jrdb/LT2_v2_jrdb_packard2 --gt bags/final_scratch/jrdb/packard2_gt.csv --odom bags/final_scratch/jrdb/packard2_odom --range 15 --extra-ignore bags/final_scratch/jrdb/packard2_pano.csv --out eval/results/latency_laptop/jrdb/e3/LT2_packard2.json'
++ mkdir -p eval/results/latency_laptop/jrdb/state
++ python3 eval/coda_eval.py --ignore-undefined --state-buffer 0.5 --run bags/final_scratch/jrdb/LT2_v2_jrdb_packard2 --gt bags/final_scratch/jrdb/packard2_gt.csv --odom bags/final_scratch/jrdb/packard2_odom --range 15 --extra-ignore bags/final_scratch/jrdb/packard2_pano.csv --out eval/results/latency_laptop/jrdb/state/LT2_packard2.json > /dev/null 2>&1 || echo 'SCORE FAILED: --ignore-undefined --state-buffer 0.5 --run bags/final_scratch/jrdb/LT2_v2_jrdb_packard2 --gt bags/final_scratch/jrdb/packard2_gt.csv --odom bags/final_scratch/jrdb/packard2_odom --range 15 --extra-ignore bags/final_scratch/jrdb/packard2_pano.csv --out eval/results/latency_laptop/jrdb/state/LT2_packard2.json'
++ mkdir -p eval/results/latency_laptop/jrdb/persistence
++ python3 eval/scripts/analysis/persistence.py --run bags/final_scratch/jrdb/LT2_v2_jrdb_packard2 --gt bags/final_scratch/jrdb/packard2_gt.csv --odom bags/final_scratch/jrdb/packard2_odom --range 15 --out eval/results/latency_laptop/jrdb/persistence/LT2_packard2.json > /dev/null 2>&1 || echo 'SCORE FAILED persistence LT2_v2_jrdb_packard2'
++ mkdir -p /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/jrdb/packard2_r1
++ rsync -a bags/final_scratch/jrdb/LT2_v2_jrdb_packard2 bags/final_scratch/jrdb/LT2_v2_jrdb_packard2_logs /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/jrdb/packard2_r1/
++ [ -z "$(rsync -rnc --out-format=%n bags/final_scratch/jrdb/LT2_v2_jrdb_packard2 bags/final_scratch/jrdb/LT2_v2_jrdb_packard2_logs /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/jrdb/packard2_r1/)" ] || { echo 'NAS verify FAILED LT2_v2_jrdb_packard2'; exit 1; }
++ cp bags/final_scratch/jrdb/LT2_v2_jrdb_packard2/manifest.json /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/jrdb/packard2_r1/manifest.json
++ rm -rf bags/final_scratch/jrdb/LT2_v2_jrdb_packard2 bags/final_scratch/jrdb/LT2_v2_jrdb_packard2_logs
++ python3 -c "import json,sys; sys.exit(0 if json.load(open('/mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/jrdb/packard2_r1/manifest.json'))['rerun_needed'] else 1)" && echo 'packard2 1' >> bags/final_scratch/jrdb/requeue.txt || true
++ rm -rf bags/final_scratch/jrdb/packard2
++ [ -L bags/jrdb/packard2 ] && rm -f bags/jrdb/packard2 || true
++ rm -rf bags/final_scratch/jrdb/packard2_odom
++ [ -L bags/jrdb/packard2_odom ] && rm -f bags/jrdb/packard2_odom || true
++ rm -rf bags/final_scratch/jrdb/packard2_gt.csv
++ [ -L bags/jrdb/packard2_gt.csv ] && rm -f bags/jrdb/packard2_gt.csv || true
++ rm -rf bags/final_scratch/jrdb/packard2_gt.json
++ [ -L bags/jrdb/packard2_gt.json ] && rm -f bags/jrdb/packard2_gt.json || true
++ rm -rf bags/final_scratch/jrdb/packard2_pano.csv
++ [ -L bags/jrdb/packard2_pano.csv ] && rm -f bags/jrdb/packard2_pano.csv || true
++ mkdir -p bags/final_scratch/jrdb bags/jrdb/runs eval/results/latency_laptop/jrdb
++ [ -e bags/final_scratch/jrdb/tressider2 ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/tressider2 ] && { [ -e bags/final_scratch/jrdb/tressider2 ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/tressider2 bags/final_scratch/jrdb/; } || echo '[TBD] convert jrdb tressider2 into bags/final_scratch/jrdb, then rsync -a bags/final_scratch/jrdb/tressider2 /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/'
++ [ -e bags/jrdb/tressider2 ] && [ ! -L bags/jrdb/tressider2 ] && echo 'keeping local bags/jrdb/tressider2' || ln -sfn ../final_scratch/jrdb/tressider2 bags/jrdb/tressider2
+keeping local bags/jrdb/tressider2
++ [ -e bags/final_scratch/jrdb/tressider2_odom ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/tressider2_odom ] && { [ -e bags/final_scratch/jrdb/tressider2_odom ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/tressider2_odom bags/final_scratch/jrdb/; } || echo '[TBD] convert jrdb tressider2 into bags/final_scratch/jrdb, then rsync -a bags/final_scratch/jrdb/tressider2_odom /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/'
++ [ -e bags/jrdb/tressider2_odom ] && [ ! -L bags/jrdb/tressider2_odom ] && echo 'keeping local bags/jrdb/tressider2_odom' || ln -sfn ../final_scratch/jrdb/tressider2_odom bags/jrdb/tressider2_odom
+keeping local bags/jrdb/tressider2_odom
++ [ -e bags/final_scratch/jrdb/tressider2_gt.csv ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/tressider2_gt.csv ] && { [ -e bags/final_scratch/jrdb/tressider2_gt.csv ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/tressider2_gt.csv bags/final_scratch/jrdb/; } || echo '[TBD] convert jrdb tressider2 into bags/final_scratch/jrdb, then rsync -a bags/final_scratch/jrdb/tressider2_gt.csv /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/'
++ [ -e bags/jrdb/tressider2_gt.csv ] && [ ! -L bags/jrdb/tressider2_gt.csv ] && echo 'keeping local bags/jrdb/tressider2_gt.csv' || ln -sfn ../final_scratch/jrdb/tressider2_gt.csv bags/jrdb/tressider2_gt.csv
+keeping local bags/jrdb/tressider2_gt.csv
++ [ -e bags/final_scratch/jrdb/tressider2_gt.json ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/tressider2_gt.json ] && { [ -e bags/final_scratch/jrdb/tressider2_gt.json ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/tressider2_gt.json bags/final_scratch/jrdb/; } || echo '[TBD] convert jrdb tressider2 into bags/final_scratch/jrdb, then rsync -a bags/final_scratch/jrdb/tressider2_gt.json /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/'
++ [ -e bags/jrdb/tressider2_gt.json ] && [ ! -L bags/jrdb/tressider2_gt.json ] && echo 'keeping local bags/jrdb/tressider2_gt.json' || ln -sfn ../final_scratch/jrdb/tressider2_gt.json bags/jrdb/tressider2_gt.json
+keeping local bags/jrdb/tressider2_gt.json
++ [ -e bags/final_scratch/jrdb/tressider2_pano.csv ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/tressider2_pano.csv ] && { [ -e bags/final_scratch/jrdb/tressider2_pano.csv ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/tressider2_pano.csv bags/final_scratch/jrdb/; } || echo '[TBD] convert jrdb tressider2 into bags/final_scratch/jrdb, then rsync -a bags/final_scratch/jrdb/tressider2_pano.csv /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/'
++ [ -e bags/jrdb/tressider2_pano.csv ] && [ ! -L bags/jrdb/tressider2_pano.csv ] && echo 'keeping local bags/jrdb/tressider2_pano.csv' || ln -sfn ../final_scratch/jrdb/tressider2_pano.csv bags/jrdb/tressider2_pano.csv
+keeping local bags/jrdb/tressider2_pano.csv
++ docker exec -u ros jo_sim_sins bash -c "JRDB_ENV=jrdb_v2 TAG=LT2 bash /home/ros/bags/replay/run_jrdb.sh tressider2" > /dev/null 2>&1
++ python3 eval/scripts/final/make_manifest.py --run bags/jrdb/runs/LT2_v2_jrdb_tressider2 --input bags/final_scratch/jrdb/tressider2 --profile jrdb_v2 --load-start 0.68 --gate quiet --load-log bags/final_scratch/jrdb/LT2_v2_jrdb_tressider2_load.txt --quiet-p90 42
+{"profile": "jrdb_v2", "input_scans": 1440, "dropped_pct": {"/sins/dbscan_detector/fused/detections3d": 0.07, "/sins/tracker/tracks": 0.07, "/perception/tracked_dynamic_obstacles": 0.07}, "rerun_needed": false}
++ mv bags/jrdb/runs/LT2_v2_jrdb_tressider2 bags/jrdb/runs/LT2_v2_jrdb_tressider2_logs bags/final_scratch/jrdb/
++ mv bags/final_scratch/jrdb/LT2_v2_jrdb_tressider2_load.txt bags/final_scratch/jrdb/LT2_v2_jrdb_tressider2/load.txt 2>/dev/null || true
++ rm -f bags/jrdb/runs/LT2_v2_jrdb_tressider2.done
++ mkdir -p eval/results/latency_laptop/jrdb/e3
++ python3 eval/coda_eval.py --ignore-undefined --run bags/final_scratch/jrdb/LT2_v2_jrdb_tressider2 --gt bags/final_scratch/jrdb/tressider2_gt.csv --odom bags/final_scratch/jrdb/tressider2_odom --range 15 --extra-ignore bags/final_scratch/jrdb/tressider2_pano.csv --out eval/results/latency_laptop/jrdb/e3/LT2_tressider2.json > /dev/null 2>&1 || echo 'SCORE FAILED: --ignore-undefined --run bags/final_scratch/jrdb/LT2_v2_jrdb_tressider2 --gt bags/final_scratch/jrdb/tressider2_gt.csv --odom bags/final_scratch/jrdb/tressider2_odom --range 15 --extra-ignore bags/final_scratch/jrdb/tressider2_pano.csv --out eval/results/latency_laptop/jrdb/e3/LT2_tressider2.json'
++ mkdir -p eval/results/latency_laptop/jrdb/state
++ python3 eval/coda_eval.py --ignore-undefined --state-buffer 0.5 --run bags/final_scratch/jrdb/LT2_v2_jrdb_tressider2 --gt bags/final_scratch/jrdb/tressider2_gt.csv --odom bags/final_scratch/jrdb/tressider2_odom --range 15 --extra-ignore bags/final_scratch/jrdb/tressider2_pano.csv --out eval/results/latency_laptop/jrdb/state/LT2_tressider2.json > /dev/null 2>&1 || echo 'SCORE FAILED: --ignore-undefined --state-buffer 0.5 --run bags/final_scratch/jrdb/LT2_v2_jrdb_tressider2 --gt bags/final_scratch/jrdb/tressider2_gt.csv --odom bags/final_scratch/jrdb/tressider2_odom --range 15 --extra-ignore bags/final_scratch/jrdb/tressider2_pano.csv --out eval/results/latency_laptop/jrdb/state/LT2_tressider2.json'
++ mkdir -p eval/results/latency_laptop/jrdb/persistence
++ python3 eval/scripts/analysis/persistence.py --run bags/final_scratch/jrdb/LT2_v2_jrdb_tressider2 --gt bags/final_scratch/jrdb/tressider2_gt.csv --odom bags/final_scratch/jrdb/tressider2_odom --range 15 --out eval/results/latency_laptop/jrdb/persistence/LT2_tressider2.json > /dev/null 2>&1 || echo 'SCORE FAILED persistence LT2_v2_jrdb_tressider2'
++ mkdir -p /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/jrdb/tressider2_r1
++ rsync -a bags/final_scratch/jrdb/LT2_v2_jrdb_tressider2 bags/final_scratch/jrdb/LT2_v2_jrdb_tressider2_logs /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/jrdb/tressider2_r1/
++ [ -z "$(rsync -rnc --out-format=%n bags/final_scratch/jrdb/LT2_v2_jrdb_tressider2 bags/final_scratch/jrdb/LT2_v2_jrdb_tressider2_logs /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/jrdb/tressider2_r1/)" ] || { echo 'NAS verify FAILED LT2_v2_jrdb_tressider2'; exit 1; }
++ cp bags/final_scratch/jrdb/LT2_v2_jrdb_tressider2/manifest.json /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/jrdb/tressider2_r1/manifest.json
++ rm -rf bags/final_scratch/jrdb/LT2_v2_jrdb_tressider2 bags/final_scratch/jrdb/LT2_v2_jrdb_tressider2_logs
++ python3 -c "import json,sys; sys.exit(0 if json.load(open('/mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/jrdb/tressider2_r1/manifest.json'))['rerun_needed'] else 1)" && echo 'tressider2 1' >> bags/final_scratch/jrdb/requeue.txt || true
++ rm -rf bags/final_scratch/jrdb/tressider2
++ [ -L bags/jrdb/tressider2 ] && rm -f bags/jrdb/tressider2 || true
++ rm -rf bags/final_scratch/jrdb/tressider2_odom
++ [ -L bags/jrdb/tressider2_odom ] && rm -f bags/jrdb/tressider2_odom || true
++ rm -rf bags/final_scratch/jrdb/tressider2_gt.csv
++ [ -L bags/jrdb/tressider2_gt.csv ] && rm -f bags/jrdb/tressider2_gt.csv || true
++ rm -rf bags/final_scratch/jrdb/tressider2_gt.json
++ [ -L bags/jrdb/tressider2_gt.json ] && rm -f bags/jrdb/tressider2_gt.json || true
++ rm -rf bags/final_scratch/jrdb/tressider2_pano.csv
++ [ -L bags/jrdb/tressider2_pano.csv ] && rm -f bags/jrdb/tressider2_pano.csv || true
++ mkdir -p bags/final_scratch/jrdb bags/jrdb/runs eval/results/latency_laptop/jrdb
++ [ -e bags/final_scratch/jrdb/clark0 ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/clark0 ] && { [ -e bags/final_scratch/jrdb/clark0 ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/clark0 bags/final_scratch/jrdb/; } || echo '[TBD] convert jrdb clark0 into bags/final_scratch/jrdb, then rsync -a bags/final_scratch/jrdb/clark0 /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/'
++ [ -e bags/jrdb/clark0 ] && [ ! -L bags/jrdb/clark0 ] && echo 'keeping local bags/jrdb/clark0' || ln -sfn ../final_scratch/jrdb/clark0 bags/jrdb/clark0
+keeping local bags/jrdb/clark0
++ [ -e bags/final_scratch/jrdb/clark0_odom ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/clark0_odom ] && { [ -e bags/final_scratch/jrdb/clark0_odom ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/clark0_odom bags/final_scratch/jrdb/; } || echo '[TBD] convert jrdb clark0 into bags/final_scratch/jrdb, then rsync -a bags/final_scratch/jrdb/clark0_odom /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/'
++ [ -e bags/jrdb/clark0_odom ] && [ ! -L bags/jrdb/clark0_odom ] && echo 'keeping local bags/jrdb/clark0_odom' || ln -sfn ../final_scratch/jrdb/clark0_odom bags/jrdb/clark0_odom
+keeping local bags/jrdb/clark0_odom
++ [ -e bags/final_scratch/jrdb/clark0_gt.csv ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/clark0_gt.csv ] && { [ -e bags/final_scratch/jrdb/clark0_gt.csv ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/clark0_gt.csv bags/final_scratch/jrdb/; } || echo '[TBD] convert jrdb clark0 into bags/final_scratch/jrdb, then rsync -a bags/final_scratch/jrdb/clark0_gt.csv /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/'
++ [ -e bags/jrdb/clark0_gt.csv ] && [ ! -L bags/jrdb/clark0_gt.csv ] && echo 'keeping local bags/jrdb/clark0_gt.csv' || ln -sfn ../final_scratch/jrdb/clark0_gt.csv bags/jrdb/clark0_gt.csv
+keeping local bags/jrdb/clark0_gt.csv
++ [ -e bags/final_scratch/jrdb/clark0_gt.json ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/clark0_gt.json ] && { [ -e bags/final_scratch/jrdb/clark0_gt.json ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/clark0_gt.json bags/final_scratch/jrdb/; } || echo '[TBD] convert jrdb clark0 into bags/final_scratch/jrdb, then rsync -a bags/final_scratch/jrdb/clark0_gt.json /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/'
++ [ -e bags/jrdb/clark0_gt.json ] && [ ! -L bags/jrdb/clark0_gt.json ] && echo 'keeping local bags/jrdb/clark0_gt.json' || ln -sfn ../final_scratch/jrdb/clark0_gt.json bags/jrdb/clark0_gt.json
+keeping local bags/jrdb/clark0_gt.json
++ [ -e bags/final_scratch/jrdb/clark0_pano.csv ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/clark0_pano.csv ] && { [ -e bags/final_scratch/jrdb/clark0_pano.csv ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/clark0_pano.csv bags/final_scratch/jrdb/; } || echo '[TBD] convert jrdb clark0 into bags/final_scratch/jrdb, then rsync -a bags/final_scratch/jrdb/clark0_pano.csv /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/'
++ [ -e bags/jrdb/clark0_pano.csv ] && [ ! -L bags/jrdb/clark0_pano.csv ] && echo 'keeping local bags/jrdb/clark0_pano.csv' || ln -sfn ../final_scratch/jrdb/clark0_pano.csv bags/jrdb/clark0_pano.csv
+keeping local bags/jrdb/clark0_pano.csv
++ docker exec -u ros jo_sim_sins bash -c "JRDB_ENV=jrdb_v2 TAG=LT2 bash /home/ros/bags/replay/run_jrdb.sh clark0" > /dev/null 2>&1
++ python3 eval/scripts/final/make_manifest.py --run bags/jrdb/runs/LT2_v2_jrdb_clark0 --input bags/final_scratch/jrdb/clark0 --profile jrdb_v2 --load-start 0.75 --gate quiet --load-log bags/final_scratch/jrdb/LT2_v2_jrdb_clark0_load.txt --quiet-p90 42
+{"profile": "jrdb_v2", "input_scans": 578, "dropped_pct": {"/sins/dbscan_detector/fused/detections3d": 0.17, "/sins/tracker/tracks": 0.17, "/perception/tracked_dynamic_obstacles": 0.17}, "rerun_needed": false}
++ mv bags/jrdb/runs/LT2_v2_jrdb_clark0 bags/jrdb/runs/LT2_v2_jrdb_clark0_logs bags/final_scratch/jrdb/
++ mv bags/final_scratch/jrdb/LT2_v2_jrdb_clark0_load.txt bags/final_scratch/jrdb/LT2_v2_jrdb_clark0/load.txt 2>/dev/null || true
++ rm -f bags/jrdb/runs/LT2_v2_jrdb_clark0.done
++ mkdir -p eval/results/latency_laptop/jrdb/e3
++ python3 eval/coda_eval.py --ignore-undefined --run bags/final_scratch/jrdb/LT2_v2_jrdb_clark0 --gt bags/final_scratch/jrdb/clark0_gt.csv --odom bags/final_scratch/jrdb/clark0_odom --range 15 --extra-ignore bags/final_scratch/jrdb/clark0_pano.csv --out eval/results/latency_laptop/jrdb/e3/LT2_clark0.json > /dev/null 2>&1 || echo 'SCORE FAILED: --ignore-undefined --run bags/final_scratch/jrdb/LT2_v2_jrdb_clark0 --gt bags/final_scratch/jrdb/clark0_gt.csv --odom bags/final_scratch/jrdb/clark0_odom --range 15 --extra-ignore bags/final_scratch/jrdb/clark0_pano.csv --out eval/results/latency_laptop/jrdb/e3/LT2_clark0.json'
+Exception ignored in: <_io.TextIOWrapper name='<stdout>' mode='w' encoding='utf-8'>
+BrokenPipeError: [Errno 32] Broken pipe
++ mkdir -p eval/results/latency_laptop/jrdb/state
++ python3 eval/coda_eval.py --ignore-undefined --state-buffer 0.5 --run bags/final_scratch/jrdb/LT2_v2_jrdb_clark0 --gt bags/final_scratch/jrdb/clark0_gt.csv --odom bags/final_scratch/jrdb/clark0_odom --range 15 --extra-ignore bags/final_scratch/jrdb/clark0_pano.csv --out eval/results/latency_laptop/jrdb/state/LT2_clark0.json > /dev/null 2>&1 || echo 'SCORE FAILED: --ignore-undefined --state-buffer 0.5 --run bags/final_scratch/jrdb/LT2_v2_jrdb_clark0 --gt bags/final_scratch/jrdb/clark0_gt.csv --odom bags/final_scratch/jrdb/clark0_odom --range 15 --extra-ignore bags/final_scratch/jrdb/clark0_pano.csv --out eval/results/latency_laptop/jrdb/state/LT2_clark0.json'
++ mkdir -p eval/results/latency_laptop/jrdb/persistence
++ python3 eval/scripts/analysis/persistence.py --run bags/final_scratch/jrdb/LT2_v2_jrdb_clark0 --gt bags/final_scratch/jrdb/clark0_gt.csv --odom bags/final_scratch/jrdb/clark0_odom --range 15 --out eval/results/latency_laptop/jrdb/persistence/LT2_clark0.json > /dev/null 2>&1 || echo 'SCORE FAILED persistence LT2_v2_jrdb_clark0'
++ mkdir -p /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/jrdb/clark0_r1
++ rsync -a bags/final_scratch/jrdb/LT2_v2_jrdb_clark0 bags/final_scratch/jrdb/LT2_v2_jrdb_clark0_logs /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/jrdb/clark0_r1/
++ [ -z "$(rsync -rnc --out-format=%n bags/final_scratch/jrdb/LT2_v2_jrdb_clark0 bags/final_scratch/jrdb/LT2_v2_jrdb_clark0_logs /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/jrdb/clark0_r1/)" ] || { echo 'NAS verify FAILED LT2_v2_jrdb_clark0'; exit 1; }
++ cp bags/final_scratch/jrdb/LT2_v2_jrdb_clark0/manifest.json /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/jrdb/clark0_r1/manifest.json
++ rm -rf bags/final_scratch/jrdb/LT2_v2_jrdb_clark0 bags/final_scratch/jrdb/LT2_v2_jrdb_clark0_logs
++ python3 -c "import json,sys; sys.exit(0 if json.load(open('/mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/jrdb/clark0_r1/manifest.json'))['rerun_needed'] else 1)" && echo 'clark0 1' >> bags/final_scratch/jrdb/requeue.txt || true
++ rm -rf bags/final_scratch/jrdb/clark0
++ [ -L bags/jrdb/clark0 ] && rm -f bags/jrdb/clark0 || true
++ rm -rf bags/final_scratch/jrdb/clark0_odom
++ [ -L bags/jrdb/clark0_odom ] && rm -f bags/jrdb/clark0_odom || true
++ rm -rf bags/final_scratch/jrdb/clark0_gt.csv
++ [ -L bags/jrdb/clark0_gt.csv ] && rm -f bags/jrdb/clark0_gt.csv || true
++ rm -rf bags/final_scratch/jrdb/clark0_gt.json
++ [ -L bags/jrdb/clark0_gt.json ] && rm -f bags/jrdb/clark0_gt.json || true
++ rm -rf bags/final_scratch/jrdb/clark0_pano.csv
++ [ -L bags/jrdb/clark0_pano.csv ] && rm -f bags/jrdb/clark0_pano.csv || true
++ mkdir -p bags/final_scratch/jrdb bags/jrdb/runs eval/results/latency_laptop/jrdb
++ [ -e bags/final_scratch/jrdb/clark1 ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/clark1 ] && { [ -e bags/final_scratch/jrdb/clark1 ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/clark1 bags/final_scratch/jrdb/; } || echo '[TBD] convert jrdb clark1 into bags/final_scratch/jrdb, then rsync -a bags/final_scratch/jrdb/clark1 /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/'
++ [ -e bags/jrdb/clark1 ] && [ ! -L bags/jrdb/clark1 ] && echo 'keeping local bags/jrdb/clark1' || ln -sfn ../final_scratch/jrdb/clark1 bags/jrdb/clark1
+keeping local bags/jrdb/clark1
++ [ -e bags/final_scratch/jrdb/clark1_odom ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/clark1_odom ] && { [ -e bags/final_scratch/jrdb/clark1_odom ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/clark1_odom bags/final_scratch/jrdb/; } || echo '[TBD] convert jrdb clark1 into bags/final_scratch/jrdb, then rsync -a bags/final_scratch/jrdb/clark1_odom /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/'
++ [ -e bags/jrdb/clark1_odom ] && [ ! -L bags/jrdb/clark1_odom ] && echo 'keeping local bags/jrdb/clark1_odom' || ln -sfn ../final_scratch/jrdb/clark1_odom bags/jrdb/clark1_odom
+keeping local bags/jrdb/clark1_odom
++ [ -e bags/final_scratch/jrdb/clark1_gt.csv ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/clark1_gt.csv ] && { [ -e bags/final_scratch/jrdb/clark1_gt.csv ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/clark1_gt.csv bags/final_scratch/jrdb/; } || echo '[TBD] convert jrdb clark1 into bags/final_scratch/jrdb, then rsync -a bags/final_scratch/jrdb/clark1_gt.csv /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/'
++ [ -e bags/jrdb/clark1_gt.csv ] && [ ! -L bags/jrdb/clark1_gt.csv ] && echo 'keeping local bags/jrdb/clark1_gt.csv' || ln -sfn ../final_scratch/jrdb/clark1_gt.csv bags/jrdb/clark1_gt.csv
+keeping local bags/jrdb/clark1_gt.csv
++ [ -e bags/final_scratch/jrdb/clark1_gt.json ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/clark1_gt.json ] && { [ -e bags/final_scratch/jrdb/clark1_gt.json ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/clark1_gt.json bags/final_scratch/jrdb/; } || echo '[TBD] convert jrdb clark1 into bags/final_scratch/jrdb, then rsync -a bags/final_scratch/jrdb/clark1_gt.json /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/'
++ [ -e bags/jrdb/clark1_gt.json ] && [ ! -L bags/jrdb/clark1_gt.json ] && echo 'keeping local bags/jrdb/clark1_gt.json' || ln -sfn ../final_scratch/jrdb/clark1_gt.json bags/jrdb/clark1_gt.json
+keeping local bags/jrdb/clark1_gt.json
++ [ -e bags/final_scratch/jrdb/clark1_pano.csv ] || [ -e /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/clark1_pano.csv ] && { [ -e bags/final_scratch/jrdb/clark1_pano.csv ] || rsync -a /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/clark1_pano.csv bags/final_scratch/jrdb/; } || echo '[TBD] convert jrdb clark1 into bags/final_scratch/jrdb, then rsync -a bags/final_scratch/jrdb/clark1_pano.csv /mnt/nas-imperatore/datasets_SINS/derived/final_inputs/jrdb/'
++ [ -e bags/jrdb/clark1_pano.csv ] && [ ! -L bags/jrdb/clark1_pano.csv ] && echo 'keeping local bags/jrdb/clark1_pano.csv' || ln -sfn ../final_scratch/jrdb/clark1_pano.csv bags/jrdb/clark1_pano.csv
+keeping local bags/jrdb/clark1_pano.csv
++ docker exec -u ros jo_sim_sins bash -c "JRDB_ENV=jrdb_v2 TAG=LT2 bash /home/ros/bags/replay/run_jrdb.sh clark1" > /dev/null 2>&1
++ python3 eval/scripts/final/make_manifest.py --run bags/jrdb/runs/LT2_v2_jrdb_clark1 --input bags/final_scratch/jrdb/clark1 --profile jrdb_v2 --load-start 1.09 --gate quiet --load-log bags/final_scratch/jrdb/LT2_v2_jrdb_clark1_load.txt --quiet-p90 42
+{"profile": "jrdb_v2", "input_scans": 1439, "dropped_pct": {"/sins/dbscan_detector/fused/detections3d": 0.07, "/sins/tracker/tracks": 0.07, "/perception/tracked_dynamic_obstacles": 0.07}, "rerun_needed": false}
++ mv bags/jrdb/runs/LT2_v2_jrdb_clark1 bags/jrdb/runs/LT2_v2_jrdb_clark1_logs bags/final_scratch/jrdb/
++ mv bags/final_scratch/jrdb/LT2_v2_jrdb_clark1_load.txt bags/final_scratch/jrdb/LT2_v2_jrdb_clark1/load.txt 2>/dev/null || true
++ rm -f bags/jrdb/runs/LT2_v2_jrdb_clark1.done
++ mkdir -p eval/results/latency_laptop/jrdb/e3
++ python3 eval/coda_eval.py --ignore-undefined --run bags/final_scratch/jrdb/LT2_v2_jrdb_clark1 --gt bags/final_scratch/jrdb/clark1_gt.csv --odom bags/final_scratch/jrdb/clark1_odom --range 15 --extra-ignore bags/final_scratch/jrdb/clark1_pano.csv --out eval/results/latency_laptop/jrdb/e3/LT2_clark1.json > /dev/null 2>&1 || echo 'SCORE FAILED: --ignore-undefined --run bags/final_scratch/jrdb/LT2_v2_jrdb_clark1 --gt bags/final_scratch/jrdb/clark1_gt.csv --odom bags/final_scratch/jrdb/clark1_odom --range 15 --extra-ignore bags/final_scratch/jrdb/clark1_pano.csv --out eval/results/latency_laptop/jrdb/e3/LT2_clark1.json'
++ mkdir -p eval/results/latency_laptop/jrdb/state
++ python3 eval/coda_eval.py --ignore-undefined --state-buffer 0.5 --run bags/final_scratch/jrdb/LT2_v2_jrdb_clark1 --gt bags/final_scratch/jrdb/clark1_gt.csv --odom bags/final_scratch/jrdb/clark1_odom --range 15 --extra-ignore bags/final_scratch/jrdb/clark1_pano.csv --out eval/results/latency_laptop/jrdb/state/LT2_clark1.json > /dev/null 2>&1 || echo 'SCORE FAILED: --ignore-undefined --state-buffer 0.5 --run bags/final_scratch/jrdb/LT2_v2_jrdb_clark1 --gt bags/final_scratch/jrdb/clark1_gt.csv --odom bags/final_scratch/jrdb/clark1_odom --range 15 --extra-ignore bags/final_scratch/jrdb/clark1_pano.csv --out eval/results/latency_laptop/jrdb/state/LT2_clark1.json'
++ mkdir -p eval/results/latency_laptop/jrdb/persistence
++ python3 eval/scripts/analysis/persistence.py --run bags/final_scratch/jrdb/LT2_v2_jrdb_clark1 --gt bags/final_scratch/jrdb/clark1_gt.csv --odom bags/final_scratch/jrdb/clark1_odom --range 15 --out eval/results/latency_laptop/jrdb/persistence/LT2_clark1.json > /dev/null 2>&1 || echo 'SCORE FAILED persistence LT2_v2_jrdb_clark1'
++ mkdir -p /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/jrdb/clark1_r1
++ rsync -a bags/final_scratch/jrdb/LT2_v2_jrdb_clark1 bags/final_scratch/jrdb/LT2_v2_jrdb_clark1_logs /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/jrdb/clark1_r1/
++ [ -z "$(rsync -rnc --out-format=%n bags/final_scratch/jrdb/LT2_v2_jrdb_clark1 bags/final_scratch/jrdb/LT2_v2_jrdb_clark1_logs /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/jrdb/clark1_r1/)" ] || { echo 'NAS verify FAILED LT2_v2_jrdb_clark1'; exit 1; }
++ cp bags/final_scratch/jrdb/LT2_v2_jrdb_clark1/manifest.json /mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/jrdb/clark1_r1/manifest.json
++ rm -rf bags/final_scratch/jrdb/LT2_v2_jrdb_clark1 bags/final_scratch/jrdb/LT2_v2_jrdb_clark1_logs
++ python3 -c "import json,sys; sys.exit(0 if json.load(open('/mnt/nas-imperatore/datasets_SINS/derived/sins_latency_laptop/jrdb/clark1_r1/manifest.json'))['rerun_needed'] else 1)" && echo 'clark1 1' >> bags/final_scratch/jrdb/requeue.txt || true
++ rm -rf bags/final_scratch/jrdb/clark1
++ [ -L bags/jrdb/clark1 ] && rm -f bags/jrdb/clark1 || true
++ rm -rf bags/final_scratch/jrdb/clark1_odom
++ [ -L bags/jrdb/clark1_odom ] && rm -f bags/jrdb/clark1_odom || true
++ rm -rf bags/final_scratch/jrdb/clark1_gt.csv
++ [ -L bags/jrdb/clark1_gt.csv ] && rm -f bags/jrdb/clark1_gt.csv || true
++ rm -rf bags/final_scratch/jrdb/clark1_gt.json
++ [ -L bags/jrdb/clark1_gt.json ] && rm -f bags/jrdb/clark1_gt.json || true
++ rm -rf bags/final_scratch/jrdb/clark1_pano.csv
++ [ -L bags/jrdb/clark1_pano.csv ] && rm -f bags/jrdb/clark1_pano.csv || true
+13:06:08 jrdb done
+13:06:08 jrdb done
+13:06:08 ALL DONE
