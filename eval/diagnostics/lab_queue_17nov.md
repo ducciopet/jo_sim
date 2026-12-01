@@ -1557,3 +1557,17 @@ Pending: YOLO 2D on KITTI for EMMC/DFM (needs the user's OK).
   21 seqs, 8004 images, 52k boxes, ~6 min on the 4060. Image stamp == LiDAR stamp on every frame.
 - NAS derived/baselines_ext/crossdomain/yolo2d_kitti/<seq>.csv + README.md + MD5SUMS.txt (verified). Script eval/scripts/analysis/yolo2d_kitti_offline.py.
 - Also on the user's OK: the 126 local KITTI baseline bags deleted after re-verifying the NAS md5 (logs dirs kept).
+
+## 65. KITTI cross-domain EMMC / DFM scored (01/12)
+Dell, CODa-trained, 1 rep; 3D = ST dets > 0.3, 2D = yolo2d_kitti (64). Pooled e3 MOTA (recall / prec), next to 63:
+| range | SINS v2 x3 | DFM | EMMC | ST | Dynablox x3 | M-det x3 |
+|---|---|---|---|---|---|---|
+| 40 m | -4.5 (44.5/48.4) | **33.5** (43.2/82.8) | -28.0 (49.8/39.3) | -24.1 | -23.5 | -150.2 |
+| 25 m | 13.5 | **50.0** (64.4/82.8) | -41.3 | -35.8 | -34.9 | -196.1 |
+| 20 m | 24.6 (68.0/62.3) | **63.5** (80.9/83.4) | -47.1 (90.2/39.9) | -46.2 | -47.1 | -242.8 |
+Per-seq MOTA wins of SINS vs DFM 1, 1, 3 /21; vs EMMC 9, 11, 12.
+bootstrap_claims (reps averaged per seq, cluster = window = seq, 21 clusters, mode full): SINS WORSE than DFM at every range
+(diff -38.0 [-55.5, -25.7] at 40 m; -36.5 at 25; -38.9 at 20); comparable to EMMC, ST, Dynablox (CIs include 0); better than M-det.
+DFM = best method not trained on KITTI. Caveats: 91 motorbike + 52 dog 2D boxes not passed (class map "motorcycle");
+Dell input check: pedestrian 3D centres in a 2D person box only 37% (cars 97%).
+Out: eval/results/final_v2/kitti_baselines/{summary.json, score.log, bootstrap_claims.txt}.
