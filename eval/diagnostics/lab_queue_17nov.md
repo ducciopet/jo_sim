@@ -1571,3 +1571,18 @@ bootstrap_claims (reps averaged per seq, cluster = window = seq, 21 clusters, mo
 DFM = best method not trained on KITTI. Caveats: 91 motorbike + 52 dog 2D boxes not passed (class map "motorcycle");
 Dell input check: pedestrian 3D centres in a 2D person box only 37% (cars 97%).
 Out: eval/results/final_v2/kitti_baselines/{summary.json, score.log, bootstrap_claims.txt}.
+
+## 66. L5 ablation on paper-v2 started; L4 lab velocity (01/12, user "Confermo l'ablation" in this session)
+Ablation (eval/scripts/final/chain_ablation_v2.sh): finals' harness, gate, requeue, scoring, 3 reps; sins paper-v2 (220a266), profiles = v2 + ONE switch.
+- Arms (tag A2<x>): P persist (track_ablate_persistence), S semdecay (non-YOLO class clearing off), L leafconn (connected leaves off),
+  D disocc (min cos 1.01), A anchor (radius -1), M mergebus (merge off + pre-fix box limits; lab: its own indoor 3x3x2.5 / 12 m3),
+  G ground grid (lab only), O LiDAR-only (no camera, no YOLO = "DBSCAN + KF" with SINS's tracker), Z ZED only, T stereo only (CODa 0/10).
+- Sets: lab 6 seqs (all arms), CODa dev 0/10/16 + unseen 2/3/18 (P S L D A M O), CODa 0/10 windows (Z, T). ~1.3 days + gate waits.
+- Out: NAS derived/sins_ablation_v2/<arm>/<ds>, eval/results/ablation_v2/<arm>/<ds>. New folders only.
+- Harness erratum (dated 01/12, defaults unchanged = finals' commands, dry-run checked): run_final.sh knobs CODA_RUN, LAB_ADAPTER, LAB_V2;
+  bags/replay/run_coda.sh STEREO_ONLY=1 (default off; snapshot eval/scripts/final/run_coda_replay_snapshot.sh, bags/ is not versioned).
+- Scoring jobs only in gaps: touch bags/final_scratch/ablation.pause (the chain waits between arms).
+L4 lab velocity, derived (0.5 s causal) on the final evaluator's predictions (velocity_lab_baselines.py), speed err median / p90, heading median, still spurious:
+SINS v2 (laptop, 36 runs) 0.086 / 0.214, 6.0 deg, 2.5% (own Kalman 0.101 / 0.223, 7.9 deg); ST 0.096 / 0.246, 8.9, 6.0%; EMMC 0.103 / 0.254, 8.5, 5.3%;
+EagerMOT 0.105 / 0.236, 7.9, 0.8% (matched only 15% of moving rows); DFM 0.129 (8.8% matched); Dynablox 0.134 / 0.355, 11.6, 11.3%;
+LV-DOT and M-detector: per-frame ids, no derived velocity.

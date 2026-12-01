@@ -1,0 +1,13 @@
+# Leave-one-out ablation on paper-v2 (L5, user OK 01/12/2026 in the lab session): arm 'mergebus', the same single switch as the
+# paper-v1 arm coda_abl_mergebus (26/11), flipped from the frozen v2 profile lab_ucar1lccbma_v2. Reported as paired differences vs S2.
+# Lab: the box limits go back to the lab's own pre-fix values (indoor [3, 3, 2.5] / 12 m^3), not CODa's [6, 6, 3.5] / 40.
+base: lab_ucar1lccbma_v2
+files:
+  dbscan_detector.yaml:
+    dbscan_detector_node:
+      yolo_refine_merge_fragments: false
+      max_box_extent:
+      - 3.0
+      - 3.0
+      - 2.5
+      max_box_volume: 12.0

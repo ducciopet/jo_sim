@@ -6,6 +6,9 @@
 # verified). Inputs come from NAS derived/final_inputs/<ds>/ (converted once; converted here and uploaded if missing).
 # Outputs: NAS derived/sins_final/<ds>/<item>_r<k>/ (run bag + logs + manifest.json); JSONs eval/results/final/<ds>/<metric>/.
 # Tags: SF, SFr2, SFr3, ... (TAG=SFA_<fix> for the leave-one-out ablation). Rerun once if dropped > 2% or crash (manifest).
+# 01/12 (L5 ablation, user OK in the lab session): runner knobs, defaults = the finals' commands unchanged. CODA_RUN replaces
+# 'STEREO=1 bash .../run_coda.sh' (sensor arms: ZED only, STEREO_ONLY=1, run_coda_lidaronly.sh); LAB_ADAPTER (default ADAPTER=1, empty = no
+# RealSense adapter) and LAB_V2 (default 'camera_names:=front_camera raw_depth_transport:=raw') for the lab LiDAR-only arm.
 # Street (Marina di Pisa) is NOT a reported dataset any more (user decision 25/11; a CROSSLAB mocap experiment replaces it, not before the freeze).
 # usage: DRY=0 REPS="1 2 3" bash eval/scripts/final/run_final.sh <coda|coda_new|kitti|doals|jrdb|lab> <item ...>   (CODa tuning: REPS="1 2 3 4 5")
 #   items: coda: w1 10_w1 ... (window names); kitti: 0000..0020; doals: hauptgebaeude_1 ...; jrdb: forbes huangb ...
@@ -100,11 +103,11 @@ run_one() { local it=$1 k=$2 sfx=$3   # one rep; sfx "" or "_rerun"
   local LL=$S/${run}_load.txt SAMP=""; [ "$DRY" = 1 ] || { : > $LL; ( while true; do echo "$(date +%s) $(cut -d' ' -f1-2 /proc/loadavg) $($FL)" >> $LL; sleep 25; done ) & SAMP=$!; }
   # 2. run (container), same runners as development
   case $DS in
-    coda|coda_new) do_ "docker exec -u ros jo_sim_sins bash -c \"TAG=$t ENV=$PROF STEREO=1 bash /home/ros/bags/replay/run_coda.sh $it\" > /dev/null 2>&1" ;;
+    coda|coda_new) do_ "docker exec -u ros jo_sim_sins bash -c \"TAG=$t ENV=$PROF ${CODA_RUN:-STEREO=1 bash /home/ros/bags/replay/run_coda.sh} $it\" > /dev/null 2>&1" ;;
     kitti) do_ "docker exec -u ros jo_sim_sins bash -c \"TAG=$t KITTI_ENV=$PROF bash /home/ros/bags/replay/run_kitti.sh $it\" > /dev/null 2>&1" ;;
     doals) do_ "docker exec -u ros jo_sim_sins bash -c \"TAG=$t DOALS_ENV=$PROF bash /home/ros/bags/replay/run_doals.sh $it\" > /dev/null 2>&1" ;;
     jrdb)  do_ "docker exec -u ros jo_sim_sins bash -c \"JRDB_ENV=$PROF TAG=$t bash /home/ros/bags/replay/run_jrdb.sh $it\" > /dev/null 2>&1" ;;
-    lab)   do_ "docker exec -u ros jo_sim_sins bash -c \"EXTRA_TOPICS='/sins/tracker/tracks /sins/dbscan_detector/fused/detections3d /yolo_seg_track/front_camera/detections /tf /tf_static' ADAPTER=1 V2_ARGS='env:=$PROF camera_names:=front_camera raw_depth_transport:=raw' bash /home/ros/bags/replay/run_method.sh v2 /home/ros/bags/lab_qualisys/duccio_test_${it}_0 /home/ros/bags/lab_qualisys/odom_$it /home/ros/bags/lab_qualisys/runs/$run\" > /dev/null 2>&1" ;;
+    lab)   do_ "docker exec -u ros jo_sim_sins bash -c \"EXTRA_TOPICS='/sins/tracker/tracks /sins/dbscan_detector/fused/detections3d /yolo_seg_track/front_camera/detections /tf /tf_static' ${LAB_ADAPTER-ADAPTER=1} V2_ARGS='env:=$PROF ${LAB_V2:-camera_names:=front_camera raw_depth_transport:=raw}' bash /home/ros/bags/replay/run_method.sh v2 /home/ros/bags/lab_qualisys/duccio_test_${it}_0 /home/ros/bags/lab_qualisys/odom_$it /home/ros/bags/lab_qualisys/runs/$run\" > /dev/null 2>&1" ;;
   esac
   [ -n "$SAMP" ] && kill $SAMP 2>/dev/null
   # 3. manifest (dropped scans, load gate + load during the run, latency p90, commits, md5s) while the run is where the container sees it
