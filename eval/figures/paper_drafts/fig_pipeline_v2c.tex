@@ -11,31 +11,31 @@
 \begin{document}
 \begin{tikzpicture}[
   font=\sffamily\small,
-  st/.style={rounded corners=3pt, fill=white, draw=#1!55, line width=0.8pt, align=center, minimum width=26mm, minimum height=12mm, inner sep=2.5pt},
+  st/.style={rounded corners=3pt, fill=white, draw=#1!55, line width=0.8pt, align=center, minimum width=23mm, minimum height=12mm, inner sep=2.5pt},
   inp/.style={rounded corners=6pt, fill=black!6, align=center, minimum width=17mm, minimum height=10mm, inner sep=2.5pt},
   arr/.style={-{Stealth[length=2.2mm,width=1.8mm]}, line width=0.9pt, draw=black!55},
   lane/.style={rounded corners=6pt, fill=#1!7, draw=none},
   lanelabel/.style={font=\sffamily\footnotesize\bfseries, text=#1, anchor=north west},
-  pill/.style={rounded corners=5pt, fill=#1, text=white, font=\sffamily\footnotesize\bfseries, minimum width=22mm, minimum height=5.8mm},
+  pill/.style={rounded corners=5pt, fill=#1, text=white, font=\sffamily\footnotesize\bfseries, minimum width=20mm, minimum height=5.8mm},
   note/.style={font=\sffamily\footnotesize, text=black!62, align=left},
 ]
 % stages
-\node[st=geo] (pre)  at (3.0, 1.3) {Preprocessing};
-\node[st=geo] (clu)  at (6.0, 1.3) {Clustering\\[-1pt]\subt{DBSCAN per sensor}};
-\node[st=geo] (fus)  at (9.0, 1.3) {Fusion};
-\node[st=sem] (seg)  at (3.0,-1.3) {Segmentation\\[-1pt]\subt{YOLO per camera}};
-\node[st=sem] (leaf) at (6.0,-1.3) {Semantic leaves};
-\node[st=sem] (ref)  at (9.0,-1.3) {Refinement};
-\node[st=trk] (trk)  at (12.75,-1.3) {Tracking\\[-1pt]\subt{Kalman, occlusion rays}};
-\node[st=trk] (cls)  at (12.75, 1.3) {Motion state};
+\node[st=geo] (pre)  at (2.65, 1.3) {Preprocessing};
+\node[st=geo] (clu)  at (5.4, 1.3) {Clustering\\[-1pt]\subt{DBSCAN per sensor}};
+\node[st=geo] (fus)  at (8.15, 1.3) {Fusion};
+\node[st=sem] (seg)  at (2.65,-1.3) {Segmentation\\[-1pt]\subt{YOLO per camera}};
+\node[st=sem] (leaf) at (5.4,-1.3) {Semantic leaves};
+\node[st=sem] (ref)  at (8.15,-1.3) {Refinement};
+\node[st=trk] (trk)  at (11.75,-1.3) {Tracking\\[-1pt]\subt{Kalman, occlusion rays}};
+\node[st=trk] (cls)  at (11.75, 1.3) {Motion state};
 % inputs
 \node[inp] (lidar) at (0, 1.3) {LiDAR};
 \node[inp, draw=black!35, dashed, minimum height=12mm] (cam) at (0,-1.3) {Cameras\\[-1pt]\subt{$K\ge 0$}};
 % outputs
-\node[inp, minimum width=19mm] (boxes) at (15.65,1.3) {3D boxes};
-\node[pill=sinsD]  (oD)  at (18.25, 1.95) {\textsc{d}\ \ moving};
-\node[pill=sinsPD] (oPD) at (18.25, 1.30) {\textsc{pd}\ \ still agent};
-\node[pill=sinsS]  (oS)  at (18.25, 0.65) {\textsc{s}\ \ static};
+\node[font=\sffamily\footnotesize, text=black!60, anchor=south] at (14.85,2.3) {3D boxes};
+\node[pill=sinsD]  (oD)  at (14.85, 1.95) {\textsc{d}\ \ moving};
+\node[pill=sinsPD] (oPD) at (14.85, 1.30) {\textsc{pd}\ \ still agent};
+\node[pill=sinsS]  (oS)  at (14.85, 0.65) {\textsc{s}\ \ static};
 % lanes (background)
 \begin{scope}[on background layer]
   \node[lane=geo, fit=(pre)(fus), inner xsep=3mm, inner ysep=5.5mm, yshift=1.5mm] (L1) {};
@@ -56,10 +56,9 @@
 \draw[arr] (fus) -- (ref);
 \draw[arr] (ref) -- (trk);
 \draw[arr] (trk) -- (cls);
-\draw[arr] (cls) -- (boxes);
-\draw[arr] (boxes.east) -- ++(0.3,0) |- (oD.west);
-\draw[arr] (boxes.east) -- (oPD.west);
-\draw[arr] (boxes.east) -- ++(0.3,0) |- (oS.west);
+\draw[arr] (cls.east) -- ++(0.3,0) |- (oD.west);
+\draw[arr] (cls.east) -- (oPD.west);
+\draw[arr] (cls.east) -- ++(0.3,0) |- (oS.west);
 \draw[arr, draw=black!35] (cam.north) -- node[right, note]{depth} (0,0.25) -| ([xshift=-6mm]pre.south);
 \end{tikzpicture}
 \end{document}
