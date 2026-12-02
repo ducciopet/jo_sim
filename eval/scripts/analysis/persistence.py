@@ -68,6 +68,11 @@ def analyse(run, method, gt_csv, odom_bag, a):
     gt = objects(gt)
     raw = pd.read_csv(gt_csv, keep_default_na=False)
     raw = raw[raw['track_id'].astype(int) >= 0]
+    grp_of = {}   # class group per GT agent (2/12, per-class persistence): person / vehicle / other
+    if 'class' in raw.columns:
+        for i, c in raw.groupby('track_id')['class'].agg(lambda x: x.mode().iloc[0]).items():
+            c = str(c).lower()
+            grp_of[int(i)] = 'person' if c in ('pedestrian', 'person') else ('vehicle' if any(k in c for k in ('car', 'truck', 'vehicle', 'bus', 'van')) else ('cyclist' if any(k in c for k in ('bike', 'bicycle', 'scooter', 'motorcycle', 'cyclist')) else 'other'))
     fov = {(int(t), int(i)): str(f) == 'True' for t, i, f in zip(raw['t_ns'], raw['track_id'], raw['in_fov'])}
     if method == 'sins':
         pred, _, _ = load_obstacles(run)
@@ -119,7 +124,7 @@ def analyse(run, method, gt_csv, odom_bag, a):
             pre_id = pre[-1]
             # identity: next match after the event
             nxt = next((x[1][0] for x in seq[k:] if x[1][0] is not None), None)
-            ident.append(dict(event=ev, t=float(t), state_at_event=st,
+            ident.append(dict(event=ev, t=float(t), state_at_event=st, grp=grp_of.get(gid, 'other'),
                               outcome='censored' if nxt is None else ('same' if nxt == pre_id else 'switch')))
             if ev != 'exit':
                 continue
@@ -142,7 +147,7 @@ def analyse(run, method, gt_csv, odom_bag, a):
                         obs = 1
                         dur = last_ok - t
                         break
-                exits.append(dict(mode=mode, still=st == 'potentially_dynamic', time=float(dur), observed=obs))
+                exits.append(dict(mode=mode, still=st == 'potentially_dynamic', time=float(dur), observed=obs, grp=grp_of.get(gid, 'other')))
     return dict(run=str(run), method=method, gt=str(gt_csv), exits=exits, identity=ident)
 
 
@@ -154,6 +159,12 @@ def summarize(exits, ident):
             if ev:
                 s, med = km(ev)
                 out[f'persistence_{mode}_{"still" if still else "moving"}'] = dict(n=len(ev), S=s, median_s=med)
+    for grp in ('person', 'cyclist', 'vehicle'):   # per class group, when the exits carry it (runs analysed after 2/12)
+        for still in (True, False):
+            ev = [(e['time'], e['observed']) for e in exits if e['mode'] == 'any' and e['still'] == still and e.get('grp') == grp]
+            if ev:
+                s, med = km(ev)
+                out[f'persistence_any_{"still" if still else "moving"}_{grp}'] = dict(n=len(ev), S=s, median_s=med)
     for evn in ('exit', 'stop'):
         x = [i for i in ident if i['event'] == evn]
         dec = [i for i in x if i['outcome'] != 'censored']
