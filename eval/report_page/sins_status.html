@@ -99,7 +99,7 @@ footer { font: 13px var(--f-mono); color: var(--ink-2); }
       <div><span class="num">55,6 · 65,7</span><small><b>SINS contro EMMC sui dati mai visti</b> (CODa 2/3/18, MOTA). EMMC,
         addestrato su CODa, è davanti; SINS è alla pari con CenterPoint + SimpleTrack (53,8).</small></div>
       <div><span class="num">26 ms</span><small><b>latenza mediana di SINS</b> su CODa mai viste (paper-v2): nessuna run su 27
-        oltre i 100 ms. In tempo reale anche su laboratorio, DOALS e JRDB; su KITTI solo con la variante del 2/12 (21/21 sequenze), non ancora adottata.</small></div>
+        oltre i 100 ms. In tempo reale anche su laboratorio, DOALS e JRDB; su KITTI con il limite di punti adottato il 2/12 (21/21 sequenze); accuratezza KITTI da valutare.</small></div>
       <div><span class="num">8–9 su 9</span><small><b>finestre mai viste in cui SINS batte</b> ogni metodo non addestrato su
         CODa (CenterPoint nuScenes, DeepFusionMOT, LV-DOT).</small></div>
       <div><span class="num">86–98%</span><small><b>precisione di SINS</b>: quando segnala qualcosa, quasi sempre c'è davvero
@@ -277,7 +277,7 @@ footer { font: 13px var(--f-mono); color: var(--ink-2); }
       <tr><td>DOALS (solo LiDAR)</td><td class="n">8</td><td class="n">49–52 (una 29)</td><td class="n">51–53</td><td class="n"><b>0/8</b></td><td class="n">0</td></tr>
       <tr><td>JRDB</td><td class="n">6</td><td class="n">8–17</td><td class="n">17–33</td><td class="n"><b>0/6</b></td><td class="n">max 0,2%</td></tr>
       <tr><td>KITTI (21 sequenze), paper-v2</td><td class="n">21</td><td class="n">50–150 (0020: 425)</td><td class="n">75–300 (0020: 650)</td><td class="n">15/21</td><td class="n">0, tranne 0020 6,6%</td></tr>
-      <tr><td>KITTI, variante tempo reale (2/12, non ancora adottata)</td><td class="n">21</td><td class="n"><b>50–75</b></td><td class="n"><b>50–100</b></td><td class="n"><b>0/21</b></td><td class="n"><b>0</b></td></tr>
+      <tr><td>KITTI, con limite di 20.000 punti (adottato 2/12)</td><td class="n">21</td><td class="n"><b>50–75</b></td><td class="n"><b>50–100</b></td><td class="n"><b>0/21</b></td><td class="n"><b>0</b></td></tr>
     </table></div>
     <p class="note">SINS sta nel tempo reale su CODa, laboratorio, DOALS e JRDB anche sul PC dell'utente (tutte le run con macchina libera). KITTI
       con paper-v2 no: la preparazione della nuvola (~55 ms) e il DBSCAN (20–102 ms) sulle scansioni dense del LiDAR a 64 linee, non il tracker.
@@ -611,7 +611,8 @@ footer { font: 13px var(--f-mono); color: var(--ink-2); }
         <b>Notte 1–2/12:</b> limite di 20.000 punti + voxel che arriva subito alla misura + griglia del suolo veloce (stesso risultato):
         <b>tutte le 21 sequenze sotto i 100 ms</b> (mediana 50–75, p90 al massimo 100, nessuna scansione persa; paper-v2: 15/21 oltre).
         Il limite di 20.000 punti agirebbe però anche su CODa (14% delle scansioni) e DOALS (86%); JRDB e laboratorio mai.
-        Proposta: limite solo nel profilo KITTI (parametro di densità del sensore), così CODa, DOALS, JRDB e laboratorio non cambiano.
+        <b>Deciso (2/12):</b> il limite è un'opzione generale di SINS, accesa con una regola dichiarata solo dove paper-v2 non sta nel tempo
+        reale sul portatile (qualche run con p90 oltre 100 ms o scansioni perse). Oggi è il caso solo di KITTI: CODa, DOALS, JRDB e laboratorio non cambiano e non vanno rivalutati.
         Prossimi passi: verifica che il nuovo programma con le opzioni spente dia uscite identiche a paper-v2, poi KITTI valutato una volta
         come variante dichiarata. Versione del paper invariata.</p></div>
       <div><span class="tag todo">da decidere</span><p><b>Esperimento di navigazione con la velocità</b> (costmap): simulazione,

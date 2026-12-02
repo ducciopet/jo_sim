@@ -35,3 +35,5 @@ Scans over the 20000-point budget with the other datasets' paper-v2 profiles (`o
 | lab (6) | 3450 | 0 | 13780 |
 
 So a global 20000 budget would change CODa and DOALS (their accuracy would need rerunning). Recommendation: keep 30000 everywhere except the KITTI profile (budget = sensor-density/compute parameter of the HDL-64), and keep leaf jump + flat ground grid on only in KITTI. Before scoring KITTI: one identity check that the f82f5d4 binary with every new switch off gives the same preprocessed clouds as 220a266 on a CODa window (hash-map change applies to both paths; ground-grid equivalence already 0 differing cells on 300 KITTI + 400 CODa scans).
+
+**Decision (user, 2/12):** the 20000-point budget (+ leaf jump + fast ground grid) is a general switch of SINS, applied by one declared rule: turn it on only for a sensor/dataset where the paper-v2 profile is not real time on the latency machine (any run with p90 > 100 ms or drops). On the laptop that is KITTI only (CODa, lab, DOALS, JRDB all 0 runs over), so the other datasets keep paper-v2 and need no re-evaluation.
