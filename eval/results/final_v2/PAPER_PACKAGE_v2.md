@@ -35,6 +35,7 @@ Latency is the time from scan stamp to the recorded tracks (rec − stamp). Valu
 - The tracker is no longer the bottleneck there.
 - On the dense HDL-64 scans, the clustering and preprocessing come before the tracker. **Superseded by the laptop measurements (1/12, the latency machine):** DBSCAN 20-45 ms (0020: 102 ms, above the 100 ms period, so scans queue and drop); stamp->detections 125 ms on 0018, 425 ms on 0020, against 49 ms on CODa; about 60-80 ms on 0018 not attributed yet (K1). The older lab-PC figures (DBSCAN 48-52 ms, detections 150-200 ms old on 0018) came from the loaded shared workstation.
 - A 30 m crop does not help: it keeps ~94% of the points.
+- **Laptop, full KITTI (2/12, 21 seqs, quiet):** paper-v2 median of medians 100 ms, 15/21 runs p90 > 100, 0020 425/650 with 6.6% drops. A declared real-time variant (point budget 20000 instead of 30000 + leaf jump + faster ground grid with cell-identical output; sins branch kitti-rt-leafjump f82f5d4, switches default off) gives **median 50-75, p90 <= 100 on 21/21, no drops**. Its KITTI accuracy is sealed until adoption. The 20000 budget would also act on CODa (13.7% of scans) and DOALS (85.5%), so it is proposed for the KITTI profile only (eval/results/kitti_rt_probe/README.md).
 
 ## Accuracy, v1 → v2 (mean over reps)
 
