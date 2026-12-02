@@ -48,4 +48,7 @@ state moving (D), still agent (PD) or static (S)."
 sees are coloured with that camera's image pixel (nearest frame); the rest light grey (LiDAR only). Camera poses from each bag's /tf_static,
 intrinsics from camera_info; coverage = union of the camera FOVs: lab 25% (D435 colour 90 deg), CODa 23% (stereo + ZED overlap), KITTI 23%,
 JRDB 100%, DOALS LiDAR only. Raw sensor data only (no GT, no SINS output). Frames: lab 1950 at 30%, CODa 0_w1 at 50%, KITTI 0001 at 40%,
-JRDB clark0 at 50%, DOALS hauptgebaeude_1 at 50%. Build: `LABF=0.3 python3 make_fig_sensors_bev.py fig_sensors_bev.pdf` (NAS mounted).
+JRDB tressider2 at 50% (people near the robot; was clark0), DOALS hauptgebaeude_1 at 50%. Build: `LABF=0.3 python3 make_fig_sensors_bev.py fig_sensors_bev.pdf` (NAS mounted).
+Revision 2/12 after the paper session's 190 mm check: pipeline compact (~204 mm natural width, footnotesize subtitles >= 7 pt at 190 mm, notes under
+the lanes, "+ odometry" above LiDAR); BEV: camera points larger and saturated (x1.6), grey points smaller, wedge outline only, scale bar bottom right,
+coverage as an orange subtitle line, one-line legend under the panels, JRDB frame tressider2 (people around the robot).

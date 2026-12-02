@@ -16,7 +16,7 @@ SETS = [  # name, subtitle, bags, base frame candidates, camera topic prefixes, 
     ('Laboratory', 'VLP-16 + D435 (RGB-D)', [F+'lab_qualisys/bags_benchmark/duccio_test_20260519_1950_0'], ['base_link'], ['/front_camera/camera/color'], 8, float(__import__('os').environ.get('LABF', 0.3))),
     ('CODa', 'OS1-128 + stereo pair + ZED', [F+'coda_windows/coda0_w1', F+'coda_windows/coda0_w1_stereo'], ['base_link'], ['/front_camera/camera/color', '/stereo_camera/camera/color'], 22, 0.5),
     ('KITTI', 'HDL-64E + colour camera', [F+'final_inputs/kitti/0001'], ['base_link'], ['/cam2/camera/color'], 30, 0.4),
-    ('JRDB', '2 x VLP-16 + 5 colour cameras', [F+'final_inputs/jrdb/clark0'], ['base_link'], ['/cam0/camera/color', '/cam2/camera/color', '/cam4/camera/color', '/cam6/camera/color', '/cam8/camera/color'], 14, 0.5),
+    ('JRDB', '2 x VLP-16 + 5 colour cameras', [F+'final_inputs/jrdb/'+__import__('os').environ.get('JSEQ', 'tressider2')], ['base_link'], ['/cam0/camera/color', '/cam2/camera/color', '/cam4/camera/color', '/cam6/camera/color', '/cam8/camera/color'], 12, float(__import__('os').environ.get('JF', 0.5))),
     ('DOALS', 'OS1-64, no camera', [F+'final_inputs/doals/hauptgebaeude_1'], ['base_link'], [], 20, 0.5),
 ]
 def qmat(q, t):
@@ -72,32 +72,36 @@ def panel(ax, name, sub, bags, bases, cams, H, frac):
             if I.shape[1] != m.width: s = I.shape[1]/m.width; uu, vv = (u*s).astype(int), (v*s).astype(int)
             else: uu, vv = u.astype(int), v.astype(int)
             c_ = I[np.clip(vv[inb], 0, I.shape[0]-1), np.clip(uu[inb], 0, I.shape[1]-1)] / 255.0
-            col[inb] = np.clip(0.15 + 0.85*c_, 0, 1) * np.array([1.0, 0.93, 0.85])   # real colour, slightly warm so the camera's view stands out
+            m_ = c_.mean(1, keepdims=True); c_ = np.clip(m_ + 1.6*(c_ - m_), 0, 1)   # real pixel colour, saturation x1.6
+            col[inb] = np.clip(0.85*c_, 0, 1)
         seen |= inb
         d = TC[:3, :3] @ np.array([0, 0, 1.0]); yaw = math.degrees(math.atan2(d[1], d[0]))
         h = math.degrees(2*math.atan(m.width/2/fx)); hf.append((yaw, h, TC[:2, 3]))
     o = np.argsort(seen)   # seen points drawn on top
-    sz = np.where(seen[o], 1.6 if H < 10 else 0.7, 0.8 if H < 10 else 0.3)
+    sz = np.where(seen[o], 3.0 if H < 10 else 1.4, 0.6 if H < 10 else 0.22)
     ax.scatter(-Pb[o, 1], Pb[o, 0], s=sz, c=col[o], linewidths=0, rasterized=True)
     grid = np.arange(0, 360, 0.5); cov = np.zeros(len(grid), bool)
     for yaw, h, _ in hf: cov |= np.abs((grid - yaw + 180) % 360 - 180) <= h/2
     for yaw, h, xy in (hf if cov.mean() < 0.99 else []):   # FOV edges (not drawn for a full ring), forward = up (plot x = -y_base, plot y = x_base)
-        ax.add_patch(Wedge((-xy[1], xy[0]), H*1.5, 90+yaw-h/2, 90+yaw+h/2, fc=(0.88, 0.54, 0.0, 0.10), ec=(0.88, 0.54, 0.0, 0.8), lw=0.7))
+        ax.add_patch(Wedge((-xy[1], xy[0]), H*1.5, 90+yaw-h/2, 90+yaw+h/2, fc=(0.88, 0.54, 0.0, 0.035), ec=(0.88, 0.54, 0.0, 0.9), lw=0.8))
     ax.plot(0, 0, marker=(3, 0, 0), ms=7, color='k')
     ax.set_xlim(-H, H); ax.set_ylim(-H, H); ax.set_aspect('equal'); ax.set_xticks([]); ax.set_yticks([])
     for s_ in ax.spines.values(): s_.set_color('0.8')
     sb = 5 if H < 10 else (10 if H < 25 else 20)
-    ax.plot([H*0.92-sb, H*0.92], [H*0.9]*2, color='k', lw=1.5); ax.text(H*0.92-sb/2, H*0.84, f'{sb} m', ha='center', va='top', fontsize=6.5, bbox=dict(fc='white', ec='none', alpha=0.8, pad=0.5))
+    ax.plot([H*0.92-sb, H*0.92], [-H*0.9]*2, color='k', lw=1.5); ax.text(H*0.92-sb/2, -H*0.84, f'{sb} m', ha='center', va='bottom', fontsize=6.5, bbox=dict(fc='white', ec='none', alpha=0.85, pad=0.5))
     grid = np.arange(0, 360, 0.5); cov = np.zeros(len(grid), bool)
     for yaw, h, _ in hf: cov |= np.abs((grid - yaw + 180) % 360 - 180) <= h/2
     cover = cov.mean()*360
-    ax.set_title(f'{name}', fontsize=9, fontweight='bold', pad=12)
-    ax.text(0.5, 1.012, sub, transform=ax.transAxes, ha='center', va='bottom', fontsize=6.5, color='0.35')
-    ax.text(0.03, 0.03, f'cameras see {cover/3.6:.0f}% of 360°' if hf else 'LiDAR only', transform=ax.transAxes, fontsize=6.5, color='0.25',
-            bbox=dict(fc='white', ec='none', alpha=0.8, pad=1))
+    ax.set_title(f'{name}', fontsize=9, fontweight='bold', pad=19)
+    ax.text(0.5, 1.065, sub, transform=ax.transAxes, ha='center', va='bottom', fontsize=6.5, color='0.35')
+    ax.text(0.5, 1.0, (f'cameras see {cover/3.6:.0f}% of 360°' if hf else 'no camera: LiDAR only'), transform=ax.transAxes, ha='center', va='bottom', fontsize=6.5, color=(0.75, 0.42, 0.0))
     return len(Pb), int(seen.sum())
 plt.rcParams['font.family'] = 'sans-serif'
-fig, axs = plt.subplots(1, 5, figsize=(7.48, 1.95))
-for ax, s in zip(axs, SETS): print(s[0], panel(ax, *s))
-plt.subplots_adjust(left=0.005, right=0.995, top=0.82, bottom=0.01, wspace=0.04)
+fig, axs = plt.subplots(1, 5, figsize=(7.48, 2.15))
+ONLY = __import__('os').environ.get('ONLY')
+for ax, s in zip(axs, SETS):
+    if ONLY and s[0] != ONLY: ax.axis('off'); continue
+    print(s[0], panel(ax, *s))
+plt.subplots_adjust(left=0.005, right=0.995, top=0.80, bottom=0.075, wspace=0.04)
+fig.text(0.5, 0.012, 'Coloured: point seen by a camera, in its pixel colour.   Grey: seen by the LiDAR only.   Orange lines: camera field of view.   Triangle: sensor, forward up.', ha='center', va='bottom', fontsize=6.5, color='0.3')
 out = sys.argv[1]; fig.savefig(out, dpi=400); fig.savefig(out.replace('.pdf', '.png'), dpi=200)
