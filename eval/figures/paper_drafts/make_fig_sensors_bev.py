@@ -94,7 +94,7 @@ def panel(ax, name, sub, bags, bases, cams, H, frac):
     cover = cov.mean()*360
     ax.set_title(f'{name}', fontsize=9, fontweight='bold', pad=19)
     ax.text(0.5, 1.065, sub, transform=ax.transAxes, ha='center', va='bottom', fontsize=6.5, color='0.35')
-    ax.text(0.5, 1.0, (f'cameras see {cover/3.6:.0f}% of 360°' if hf else 'no camera: LiDAR only'), transform=ax.transAxes, ha='center', va='bottom', fontsize=6.5, color=(0.75, 0.42, 0.0))
+    ax.text(0.5, 1.0, (rf'cameras see $\mathbf{{{cover/3.6:.0f}\%}}$ of 360°' if hf else 'LiDAR only'), transform=ax.transAxes, ha='center', va='bottom', fontsize=6.5, color='0.35')
     return len(Pb), int(seen.sum())
 plt.rcParams['font.family'] = 'sans-serif'
 fig, axs = plt.subplots(1, 5, figsize=(7.48, 2.15))
