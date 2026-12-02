@@ -18,3 +18,10 @@ of its points, which cuts the agent out of the fused object and gives it a class
 tracker (green) associates the objects over time with a Kalman filter, reasoning on occlusions along the LiDAR rays, and assigns each track a
 motion state: moving (D), still agent (PD) or static (S); the class is kept by the track outside the cameras' view. Optional, not shown:
 LiDAR-camera extrinsic refinement (laboratory only) and a point budget where the profile is not real time."
+
+## Version c (2/12, sensor-agnostic inputs; fixes from the paper session sins-paper-5e)
+`fig_pipeline_v2c.tex`: cameras K >= 0 optional (dashed), depth per camera from an RGB-D sensor, stereo matching, or the LiDAR scan projected
+into a colour-only image; depth clouds enter Preprocessing (ground, voxel) like the LiDAR; motion state = "motion + persistent semantics";
+output = 3D boxes with class and velocity, then D/PD/S; note "K = 0, LiDAR only: no class, PD only after motion".
+Paper session recommendation: this replaces figures/pipeline.tex; fig_sensors is dropped and its unique number (share of the horizon seen by
+the cameras: lab 24%, CODa 21-22%, KITTI 23%, JRDB 100%, DOALS 0) becomes a column of tab:sensors. Caption: add velocity and the projected-scan depth.
