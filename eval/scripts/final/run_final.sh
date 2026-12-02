@@ -117,7 +117,8 @@ run_one() { local it=$1 k=$2 sfx=$3   # one rep; sfx "" or "_rerun"
   do_ "mv $LL $S/$run/load.txt 2>/dev/null || true"
   do_ rm -f $LOCAL/runs/$run.done
   # 4. score (all views of FINAL_RUN_SPEC 3 for this dataset; lab at the end of the dataset)
-  [ $DS = lab ] || score $it $t $run "$sfx"
+  # NOSCORE=1 (2/12): no scoring, e.g. KITTI diagnosis runs whose accuracy must stay unseen
+  [ $DS = lab ] || [ "${NOSCORE:-0}" = 1 ] || score $it $t $run "$sfx"
   # 5. copy to the NAS and verify (checksum dry run, -r only: SMB time/perm differences are not listed, must list nothing)
   do_ mkdir -p $dst
   do_ rsync -a $S/$run $S/${run}_logs $dst/
