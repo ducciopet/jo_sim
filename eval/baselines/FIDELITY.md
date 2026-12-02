@@ -118,6 +118,23 @@ Conseguenza:
   potrebbe usare su CODa, ma resta all'aperto: decisione dell'utente.
 - Riproduzione (fase B): impossibile (dataset non pubblico). C'è solo il bag demo `corridor_demo.bag` (cmu.box.com),
   senza etichette. Fedeltà = config upstream intatta + condizioni del lab vicine a quelle del paper.
+- **Verifica degli estrinseci (2/12, richiesta utente).** Config upstream confrontata riga per riga con
+  `detector_param_jo.yaml`: cambiano solo topic, intrinseci, risoluzione, estrinseci, localization_mode e
+  pavimento/soffitto; ogni soglia dell'algoritmo è upstream. Convenzione LV-DOT: `body_to_*` = posa del sensore nel
+  corpo (p_body = T p_sensore; upstream: asse z della camera = x del corpo).
+  - Lab: estrinseci dall'URDF (base_link → depth/colore/velodyne).
+  - CODa con ZED (seq 0, 10-12; `make_param_coda.py`): T_base_cam = T_base_os1 (fit del suolo della finestra) ·
+    inv(calib_os1_to_cam3), intrinseci cam3 della calibrazione CODa = camera_info della bag (lo skew −9,1 viene perso:
+    ~3 px). Controllo: proiezione LiDAR sull'immagine ZED di coda0_w1 con estrinseci e intrinseci pubblicati,
+    allineata su edifici, portone, ringhiera (`eval/diagnostics/lvdot_extrinsics/coda0_w1_os1_on_zed.png`).
+    Il cy = 360,6 su 540 righe è quello di CODa e proietta correttamente.
+  - CODa solo stereo (16_w1, 2/3/18; Dell, `baselines_ext/lvdot/coda/scripts/make_param_coda_stereo.py`):
+    T_base_cam = T_base_os1 · inv(R0 · calib_os1_to_cam0), camera rettificata, intrinseci da P (fx 765,9), uguali alla
+    camera_info della bag stereo; profondità SGBM alla stessa risoluzione (1224x1024). Asse ottico in avanti, ~10° verso
+    il basso, camera 10 cm sotto l'OS1: coerente. Calibrazione per sequenza (`seq` della finestra).
+  - KITTI, DOALS, JRDB: LV-DOT non gira (nessuna profondità attiva o nessuna depth).
+  - Condizione upstream da dichiarare all'aperto: `depth_max_value` 5 m (default per il chiuso): il ramo depth vede solo
+    entro 5 m.
 
 ### CenterPoint + SimpleTrack (UniMT, He et al. 2025) — appreso
 - Pesi CenterPoint CODa dal repo degli autori (TossherO/ros_packages), config `centerpoint_coda_cfg.py`, nessuna chiave
