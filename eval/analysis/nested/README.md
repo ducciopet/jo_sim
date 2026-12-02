@@ -9,3 +9,17 @@ Scripts: nested_boxes.py (per run, footprint IoV of published /sins/tracker/trac
   in the output 0.8-5.6 per scan (KITTI highest).
 - Code: a nested child merges only with a new source or points within fusion_nest_attach_dist 0.4 m; same-LiDAR DBSCAN clusters are farther than
   eps apart by construction, so same-sensor nested fragments never merge.
+
+## Follow-up after the paper and lab sessions' review (2/12)
+- 167 risk pairs (annotated pedestrian inside an unannotated clutter box): 78 have an inner box classified "person" (most likely the designed
+  refinement cut: the clutter remainder is re-clustered around the person, dbscan_detector_node.cpp ~1698-1730), 89 an unclassified inner box
+  (person with no mask inside clutter: the real swallow risk of a merge).
+- Same-GT-object vehicle pairs by footprint containment: 0.5-0.8: 444 (60%), 0.8-0.9: 79, >= 0.9: 216 (29%). A ">= 0.9 regardless of evidence"
+  rule would touch under a third of the vehicle fragmentation; most fragments overlap partially (Phase 2 candidates need >= 0.8 footprint and
+  >= 0.6 height containment).
+- Lab session: any merge must sit in Phase 2 (before refinement) so a mask still re-splits; the tracker may only veto merges that swallow a
+  confirmed classified or motion-earned PD track; "leaves" split only when a child has evidence; static/class anchors (0.5 m) break if a merge
+  moves a still agent's box; a Phase-2 change invalidates ablation arms M and A (rerun on the new tag).
+- Paper session: refinement rejects cuts keeping < 35% of the object's points (yolo_refine_min_retention), so a person swallowed by a hedge
+  stays swallowed even with a mask; OBB containment includes empty space (notch, shelter); test a range-adaptive point gap (a few ring spacings,
+  > DBSCAN eps 0.18-0.45 m) instead of box containment; A/B metrics: swallow rate, false D on clutter, vehicle IDSW at FOV crossings, rejected cuts.
