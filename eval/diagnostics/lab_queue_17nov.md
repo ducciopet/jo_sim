@@ -1586,3 +1586,16 @@ L4 lab velocity, derived (0.5 s causal) on the final evaluator's predictions (ve
 SINS v2 (laptop, 36 runs) 0.086 / 0.214, 6.0 deg, 2.5% (own Kalman 0.101 / 0.223, 7.9 deg); ST 0.096 / 0.246, 8.9, 6.0%; EMMC 0.103 / 0.254, 8.5, 5.3%;
 EagerMOT 0.105 / 0.236, 7.9, 0.8% (matched only 15% of moving rows); DFM 0.129 (8.8% matched); Dynablox 0.134 / 0.355, 11.6, 11.3%;
 LV-DOT and M-detector: per-frame ids, no derived velocity.
+
+## 67. D1 motofix and D2 ST repeat scored (01-02/12, scoring of existing outputs only, in the gap after ablation arm P)
+- Ablation arm P (lab, 18 runs): no FAILED, no requeue, first manifest profile lab_abl2_persist, drops 0, latency 56/68 ms. Chain paused via
+  bags/final_scratch/ablation.pause for the scoring below, resumed after (arm S lab).
+- D1 (Dell, EMMC/DFM KITTI with the motorbike/dog class-map fix, baselines_ext/crossdomain_motofix): kitti_baselines_score.py with the new
+  knobs KB_XD=crossdomain_motofix KB_OUT=eval/results/final_v2/kitti_baselines_motofix (defaults unchanged); unaffected JSONs copied from
+  kitti_baselines/, only EMMC/DFM rescored. The 3 changed CSVs (EMMC 0013/0015, DFM 0013) differ in 9 rows, score column only:
+  every EMMC/DFM metric identical at 40/25/20 m (pooled and per seq). kitti_baselines/ (6e274a25) stays the reference.
+- D2 (Dell, ST repeat, baselines_ext/crossdomain_rep2/ST): eval/scripts/analysis/crossdomain_rep2_score.py, same scorer and args as run 1,
+  new folders kitti_baselines_rep2/, jrdb_crossdomain_rep2/, doals/crossdomain_st_rep2/, summary final_v2/crossdomain_rep2_summary.json.
+  KITTI MOTA -24.11 both runs at 40 m (also 25/20 m, every seq identical); JRDB MOTA 26.87 -> 26.84 (max |seq diff| 0.06);
+  DOALS IoU scanmean 77.44 both, pooled 76.35 -> 76.36 (max |seq diff| 0.06); lab CSVs byte-identical (Dell). ST's GPU
+  non-determinism does not move any reported number.

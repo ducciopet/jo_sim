@@ -4,10 +4,11 @@ camera-only, --ignore-undefined, range 40 (run_final), 25 m and 20 m (like-for-l
 (HDL-64E ~120k points/scan, like CODa's OS1-128). Baselines publish no state: every output counts as dynamic (MOTA-all).
 Pooled over the 21 seqs per rep (sum of errors / sum of GT), mean (range) over reps, per-seq MOTA.
 usage: kitti_baselines_score.py [--no-score]   -> eval/results/final_v2/kitti_baselines/{e3,e3_r25,e3_r20}/<tag>_<seq>.json, summary.json"""
-import json, sys, subprocess, numpy as np
+import json, os, sys, subprocess, numpy as np
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
-NAS = Path('/mnt/nas-imperatore/datasets_SINS/derived'); IN = NAS / 'final_inputs/kitti'; O = Path('eval/results/final_v2/kitti_baselines')
+NAS = Path('/mnt/nas-imperatore/datasets_SINS/derived'); IN = NAS / 'final_inputs/kitti'; O = Path(os.environ.get('KB_OUT', 'eval/results/final_v2/kitti_baselines'))
+XD = os.environ.get('KB_XD', 'crossdomain')   # D1 01/12: KB_XD=crossdomain_motofix KB_OUT=.../kitti_baselines_motofix (EMMC/DFM class-map fix, Dell)
 B = Path('bags'); SEQ = [f'{i:04d}' for i in range(21)]; PY = str(Path.home() / '.venvs/sins_eval/bin/python')
 def runs():
     J = []
@@ -21,7 +22,7 @@ def runs():
             J.append(('sins', t + ('_rerun' if rr else ''), s, NAS / f'sins_final_v2/kitti/{s}_r{k}{"_rerun" if rr else ""}/{t}_v2_kitti_{s}'))
     for s in SEQ: J.append(('simpletrack', 'ST', s, NAS / f'baselines_ext/crossdomain/ST/kitti/{s}.csv'))   # Dell 30/11, CODa weights, 1 rep
     for m, t in (('eagermot', 'EMMC'), ('deepfusionmot', 'DFM')):   # Dell 01/12, CODa-trained, 2D = yolo2d_kitti, 1 rep
-        for s in SEQ: J.append((m, t, s, NAS / f'baselines_ext/crossdomain/{t}/kitti/{s}.csv'))
+        for s in SEQ: J.append((m, t, s, NAS / f'baselines_ext/{XD}/{t}/kitti/{s}.csv'))
     return J
 def score(j):
     m, t, s, run = j
