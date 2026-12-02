@@ -1,0 +1,82 @@
+%% DRAFT (laptop session, 2/12/2026) of fig:pipeline for paper-v2. Same palette and macros as SINS_paper/figures/pipeline.tex.
+%% Changes vs that figure: refinement may absorb fragments (not "never enlarge"); one YOLO per camera drawn as a stack;
+%% leaves = largest 3D-connected group, box fallback; fusion does not wait for the cameras (late leaves -> next scan);
+%% tracker: Hungarian per component + static anchor; GICP calibration optional (lab only, off on the public datasets);
+%% point budget optional (only where the profile is not real time: KITTI); depth source per setup.
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+\newcommand{\D}{\textup{\textsc{d}}}\newcommand{\PD}{\textup{\textsc{pd}}}\newcommand{\St}{\textup{\textsc{s}}}
+\definecolor{sinsD}{HTML}{D62728}\definecolor{sinsPD}{HTML}{E08A00}\definecolor{sinsS}{HTML}{7F7F7F}
+\definecolor{geo}{HTML}{1F4E79}\definecolor{sem}{HTML}{6A3D9A}
+\begin{document}
+\begin{tikzpicture}[x=1.14cm,
+  font=\sffamily\footnotesize,
+  box/.style={draw=geo, thick, rounded corners=2pt, fill=geo!6, align=center, minimum height=12mm, inner sep=2pt, text width=31mm},
+  sbox/.style={draw=sem, thick, rounded corners=2pt, fill=sem!7, align=center, minimum height=12mm, inner sep=2pt, text width=31mm},
+  obox/.style={draw=black!45, dashed, rounded corners=2pt, fill=white, align=center, minimum height=9mm, inner sep=2pt, text width=22mm},
+  io/.style={draw=black!50, rounded corners=2pt, fill=black!3, align=center, minimum height=9mm, inner sep=2pt, text width=19mm},
+  arr/.style={-{Stealth[length=2mm]}, thick, draw=black!70},
+  sarr/.style={-{Stealth[length=2mm]}, thick, draw=sem},
+  oarr/.style={-{Stealth[length=2mm]}, thick, draw=black!45, dashed},
+  note/.style={font=\sffamily\scriptsize, text=black!60, align=center},
+]
+% ---------- inputs
+\node[io] (odom)  at (0, 2.9)  {Odometry};
+\node[io] (lidar) at (0, 1.3)  {LiDAR scan};
+\node[io] (depth) at (0,-0.6)  {Depth, camera $k$\\{\scriptsize RGB-D $\mid$ stereo $\mid$\\projected scan}};
+\node[io] (rgb)   at (0,-3.0)  {Colour image,\\camera $k$};
+\node[note, anchor=north] at (0,-3.6) {$k=1\dots N$ cameras\\($N=0$: LiDAR only)};
+
+% ---------- geometry chain
+\node[box] (struct) at (3.4, 2.9) {Ground \& walls\\{\scriptsize terrain grid (outdoor)\\floor planes (indoor)}};
+\node[box] (pre)    at (6.6, 1.3) {Preprocessing\\{\scriptsize crop, adaptive voxel}};
+\node[obox, text width=21mm, minimum height=7mm] (budget) at (7.21, 2.9) {\scriptsize point budget\\[-1pt]\scriptsize (only if not real time)};
+\node[box] (dbscan) at (9.8, 1.3) {Per-sensor DBSCAN\\{\scriptsize LiDAR + each depth cloud,\\range-adaptive $\varepsilon$}};
+\node[box] (fusion) at (13.0,1.3) {Hierarchical fusion\\{\scriptsize mutual best match, nesting;\\no wait for the cameras}};
+\node[obox] (calib) at (3.4,-0.6) {\scriptsize GICP extrinsic refinement\\[-1pt]\scriptsize (RGB-D, lab only)};
+
+% ---------- semantic chain (one per camera: stacked)
+\foreach \o in {0.16,0.08} {
+  \draw[draw=sem, fill=sem!4, rounded corners=2pt] ($(3.4,-3.0)+(\o,\o)+(-1.43,-0.62)$) rectangle ($(3.4,-3.0)+(\o,\o)+(1.43,0.62)$);
+  \draw[draw=sem, fill=sem!4, rounded corners=2pt] ($(6.6,-3.0)+(\o,\o)+(-1.43,-0.62)$) rectangle ($(6.6,-3.0)+(\o,\o)+(1.43,0.62)$);}
+\node[sbox] (yolo)   at (3.4,-3.0)  {Instance segmentation\\{\scriptsize YOLO + ByteTrack,\\one per camera}};
+\node[sbox] (leaves) at (6.6,-3.0)  {Semantic leaves\\{\scriptsize mask $\to$ largest 3D-\\connected group; box fallback}};
+\node[sbox] (refine) at (13.0,-3.0) {Semantic refinement\\{\scriptsize cut the agent out, absorb\\fragments in the leaf box}};
+
+% ---------- tracking and state
+\node[box, text width=31mm] (track) at (16.5,-3.0) {Tracking\\{\scriptsize Kalman, Hungarian per\\component, class gates,\\static anchor, occlusion rays}};
+\node[box, text width=31mm] (cls)   at (16.5, 1.3) {Motion-state cascade\\{\scriptsize motion from geometry,\\capability from class or\\past motion, kept outside FOV}};
+\node[align=left, inner sep=1pt, anchor=west] (out) at (18.15,1.3) {%
+  {\color{sinsD}\rule{2.2mm}{2.2mm}}~\D\ \ moving\\[2pt]
+  {\color{sinsPD}\rule{2.2mm}{2.2mm}}~\PD\ \ still agent\\[2pt]
+  {\color{sinsS}\rule{2.2mm}{2.2mm}}~\St\ \ static};
+\node[io, text width=20mm] (down) at (19.4, 2.9) {Costmap,\\mapping};
+
+% ---------- edges
+\draw[arr] (odom) -- (struct);
+\fill[black!70] (1.55,2.9) circle (0.6mm);
+\draw[arr] (1.55,2.9) |- ([yshift=3mm]pre.west);
+\draw[arr] (lidar) -- (pre);
+\draw[arr] (depth.east) -- (1.95,-0.6) |- ([yshift=-3mm]pre.west);
+\draw[arr] (struct.east) -| ([xshift=-7mm]pre.north);
+\draw[oarr] (budget.south) -- ([xshift=7mm]pre.north);
+\draw[oarr] (calib.east) -| ([xshift=-7mm]pre.south);
+\draw[arr] (pre) -- (dbscan);
+\draw[arr] (dbscan) -- (fusion);
+\draw[arr] (fusion) -- (refine);
+\draw[arr] (rgb) -- (yolo);
+\draw[arr] (yolo) -- (leaves);
+\fill[black!70] (0,-1.75) circle (0.6mm);
+\draw[arr] (depth.south) -- (0,-1.75) -| ([xshift=-6mm]leaves.north);
+\draw[sarr] ([xshift=1.6mm]leaves.east) -- node[above, sem, font=\sffamily\scriptsize]{region priors + class + 2D id} (refine);
+\node[note, text=sem, anchor=north, text width=34mm] at (9.85,-3.15) {late leaves ($\le$0.3\,s)\\refine the next scan};
+\draw[arr] (refine) -- (track);
+\draw[arr] (track) -- (cls);
+\draw[arr] (cls) -- (out);
+\draw[arr] (out.north -| down) -- (down.south);
+% legend
+\node[note, anchor=west] at (8.4,-4.6) {\tikz{\draw[oarr](0,0)--(0.5,0);} optional stage (dashed)};
+\end{tikzpicture}
+\end{document}

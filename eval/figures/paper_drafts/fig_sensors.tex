@@ -1,0 +1,61 @@
+%% DRAFT (laptop session, 2/12/2026): sensor setups of the evaluation data, top view (forward = up).
+%% Horizontal camera FOV from the intrinsics in the bags: D435 depth 848 px / fx 437 -> 88 deg; CODa stereo cam0 1224 / 766 -> 77;
+%% ZED left 960 / 570 -> 80 (seq 0, 1, 10-12 only); KITTI cam2 1242 / 721.5 -> 81; JRDB: 5 cameras of the upper cylindrical rig (360).
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\usetikzlibrary{calc}
+\definecolor{lid}{HTML}{1F4E79}\definecolor{cam}{HTML}{E08A00}\definecolor{cam2}{HTML}{6A3D9A}
+\newcommand{\panel}[4]{% x, title, sub, body
+  \node[font=\sffamily\small\bfseries, anchor=south] at (#1,1.75) {#2};
+  \node[font=\sffamily\scriptsize, text=black!60, anchor=south] at (#1,1.45) {#3};
+  \node[font=\sffamily\scriptsize, align=left, anchor=north, text width=33mm] at (#1,-1.65) {#4};}
+\newcommand{\lidar}[2]{\fill[lid!10] (#1,0) circle (1.3); \draw[lid!70, thick] (#1,0) circle (1.3);
+  \node[font=\sffamily\tiny, text=lid] at ($(#1,0)+(-50:1.52)$) {#2};}
+\newcommand{\camfov}[5]{% x, centre angle (deg, 90 = forward), hfov, colour, radius
+  \fill[#4, opacity=0.35] (#1,0) -- ++({#2-#3/2}:#5) arc ({#2-#3/2}:{#2+#3/2}:#5) -- cycle;
+  \draw[#4, thick] (#1,0) -- ++({#2-#3/2}:#5) arc ({#2-#3/2}:{#2+#3/2}:#5) -- cycle;}
+\newcommand{\ego}[1]{\fill[black] ($(#1,0)+(0,0.16)$) -- ($(#1,0)+(-0.1,-0.1)$) -- ($(#1,0)+(0.1,-0.1)$) -- cycle;}
+\begin{document}
+\begin{tikzpicture}[font=\sffamily\scriptsize]
+% ---- laboratory
+\lidar{0}{VLP-16}
+\camfov{0}{90}{88}{cam}{1.15}
+\node[cam!80!black] at (0,1.05) {88$^\circ$};
+\ego{0}
+\panel{0}{Laboratory}{wheeled robot, indoor}{LiDAR: VLP-16, 360$^\circ$\\Camera: RealSense D435\\Depth: RGB-D sensor\\Camera view: 24\% of 360$^\circ$}
+% ---- CODa
+\lidar{3.9}{OS1-128}
+\camfov{3.9}{90}{80}{cam2}{1.2}
+\camfov{3.9}{90}{77}{cam}{1.0}
+\node[cam!80!black] at (3.9,0.75) {77$^\circ$};
+\node[cam2] at ($(3.9,0)+(90:1.38)$) {};
+\node[cam2, anchor=west] at ($(3.9,0)+(47:1.25)$) {80$^\circ$};
+\ego{3.9}
+\panel{3.9}{CODa}{wheeled robot, campus}{LiDAR: OS1-128, 360$^\circ$\\Cameras: stereo pair (77$^\circ$),\\\ \ ZED (80$^\circ$, seq.\ 0, 1, 10--12)\\Depth: stereo matching / ZED\\Camera view: 21--22\%}
+% ---- KITTI
+\lidar{7.8}{HDL-64E}
+\camfov{7.8}{90}{81}{cam}{1.15}
+\node[cam!80!black] at (7.8,1.05) {81$^\circ$};
+\ego{7.8}
+\panel{7.8}{KITTI}{car, road}{LiDAR: HDL-64E, 360$^\circ$\\Camera: colour (cam2)\\Depth: scan projected\\\ \ into the image ($\le$30\,m)\\Camera view: 23\%}
+% ---- JRDB
+\lidar{11.7}{2$\times$VLP-16}
+\foreach \a in {90,162,234,306,18} { \camfov{11.7}{\a}{72}{cam}{1.15} }
+\node[cam!80!black] at (11.7,1.02) {5$\times$72$^\circ$};
+\ego{11.7}
+\panel{11.7}{JRDB}{wheeled robot, crowds}{LiDAR: 2$\times$VLP-16, 360$^\circ$\\Cameras: 5 of the\\\ \ cylindrical rig, 360$^\circ$\\Depth: scan projected\\Camera view: 100\%}
+% ---- DOALS
+\lidar{15.6}{OS1-64}
+\ego{15.6}
+\node[font=\sffamily\scriptsize, text=black!55] at (15.6,0.55) {no camera};
+\panel{15.6}{DOALS}{handheld, indoor/outdoor}{LiDAR: OS1-64, 360$^\circ$\\Camera: none\\SINS runs LiDAR-only:\\\ \ no class, \textsc{pd} only\\\ \ after motion}
+% legend
+\begin{scope}[shift={(3.0,-3.95)}]
+\fill[lid!10] (0,0) circle (0.12); \draw[lid!70, thick] (0,0) circle (0.12); \node[anchor=west] at (0.2,0) {LiDAR, 360$^\circ$};
+\fill[cam, opacity=0.35] (2.4,-0.12) rectangle (2.64,0.12); \draw[cam, thick] (2.4,-0.12) rectangle (2.64,0.12); \node[anchor=west] at (2.7,0) {camera with depth (one YOLO each)};
+\fill[cam2, opacity=0.35] (7.2,-0.12) rectangle (7.44,0.12); \draw[cam2, thick] (7.2,-0.12) rectangle (7.44,0.12); \node[anchor=west] at (7.5,0) {second camera (CODa ZED)};
+\fill[black] (11.0,0.1) -- (10.93,-0.08) -- (11.07,-0.08) -- cycle; \node[anchor=west] at (11.15,0) {sensor, forward = up; not to scale};
+\end{scope}
+\end{tikzpicture}
+\end{document}
