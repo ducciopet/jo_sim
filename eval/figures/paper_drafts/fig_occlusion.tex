@@ -1,0 +1,64 @@
+%% DRAFT (laptop session, 2/12/2026): fig:occlusion, occlusion reasoning along the LiDAR rays, top view (schematic, no data).
+%% (a) disocclusion (eq. disocc: same ray within alpha, farther by > delta_r); (b) occlusion-explained miss.
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,bm}
+\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing,shapes.geometric}
+\definecolor{sinsD}{HTML}{D62728}\definecolor{sinsPD}{HTML}{E08A00}\definecolor{sinsS}{HTML}{7F7F7F}\definecolor{ray}{HTML}{1F4E79}
+\begin{document}
+\begin{tikzpicture}[font=\sffamily\footnotesize,
+  sensor/.style={fill=black, regular polygon, regular polygon sides=3, minimum size=3.2mm, inner sep=0, shape border rotate=-90},
+  rayl/.style={draw=ray!55, line width=0.6pt},
+  mv/.style={-{Stealth[length=2mm]}, line width=0.9pt},
+  lbl/.style={font=\sffamily\footnotesize, align=left},
+  ok/.style={font=\sffamily\footnotesize\bfseries, text=black!75}]
+%% ---------------- (a) disocclusion
+\begin{scope}
+  \coordinate (o) at (0,0);
+  % cone of half-angle alpha around the ray o -> p_m
+  \fill[ray!8] (o) -- (7:5.4) arc (7:-7:5.4) -- cycle;
+  \draw[rayl] (o) -- (0:5.4);
+  % wall
+  \draw[sinsS, line width=2.2pt] (5.0,-1.5) -- (5.0,1.5);
+  \node[lbl, text=sinsS, anchor=south] at (5.0,1.5) {wall};
+  % person: before (dashed) and now (moved away from the ray)
+  \draw[sinsD, dashed, line width=0.8pt] (2.6,0) circle (0.27);
+  \node[lbl, anchor=south] at (2.6,0.3) {$\bm{p}_m$\\[-2pt]{\scriptsize $k$ scans ago}};
+  \fill[sinsD] (3.1,-1.15) circle (0.27);
+  \draw[mv, sinsD] (2.7,-0.3) -- (3.0,-0.85);
+  \node[lbl, text=sinsD, anchor=east] at (2.8,-1.15) {track $m$, moving};
+  % newly visible wall patch
+  \draw[ray, line width=2.6pt] (5.0,-0.32) -- (5.0,0.32);
+  \fill[ray] (4.88,0) circle (0.07);
+  \node[lbl, anchor=west] at (5.15,0) {$\bm{p}_i$ newly visible};
+  % delta_r
+  \draw[decorate, decoration={brace, amplitude=3pt, mirror}] (2.9,-0.08) -- (4.85,-0.08) node[midway, below=2pt, font=\scriptsize] {$> \delta_r$};
+  \node[sensor] at (o) {}; \node[lbl, anchor=east] at (-0.2,0) {$\bm{o}$};
+  \draw[ray!70] (1.3,0) arc (0:7:1.3); \node[font=\scriptsize, text=ray] at (1.5,0.11) {$\alpha$};
+  \node[lbl, anchor=north west, text width=60mm] at (-0.3,-1.75) {same ray, farther than $\bm{p}_m$:\\
+    \textbf{not} motion evidence for the wall patch\\(otherwise it would be labelled \textsc{d})};
+  \node[font=\sffamily\small\bfseries, anchor=north west] at (-0.6,1.95) {(a) Disocclusion};
+\end{scope}
+%% ---------------- (b) occlusion-explained miss
+\begin{scope}[xshift=8.6cm]
+  \coordinate (o) at (0,0);
+  \fill[black!7] (2.1,0.27) -- (5.0,0.62) -- (5.0,-0.62) -- (2.1,-0.27) -- cycle;   % shadow of the occluder
+  \node[font=\scriptsize, text=black!50, anchor=north east] at (5.0,-0.62) {shadow};
+  \draw[rayl] (o) -- (5.0,0);
+  % standing person j, not observed this scan
+  \draw[sinsPD, dashed, line width=0.9pt] (4.2,0) circle (0.27);
+  \node[lbl, text=sinsPD!85!black, anchor=south] at (4.2,0.7) {track $j$, still\\[-2pt]{\scriptsize not observed}};
+  % walking person passing between sensor and j
+  \fill[sinsD] (2.1,0) circle (0.27);
+  \draw[mv, sinsD, dashed] (2.1,-1.25) -- (2.1,-0.35);
+  \draw[mv, sinsD] (2.1,0.35) -- (2.1,1.2);
+  \node[lbl, text=sinsD, anchor=east] at (1.9,-1.0) {occluder, observed};
+  \node[sensor] at (o) {}; \node[lbl, anchor=east] at (-0.2,0) {$\bm{o}$};
+  \node[lbl, anchor=north west, text width=60mm] at (-0.3,-1.75) {miss explained by an observed track on the ray:\\
+    $j$ keeps its miss budget and \textbf{its identity}};
+  \node[font=\sffamily\small\bfseries, anchor=north west] at (-0.6,1.95) {(b) Occlusion-explained miss};
+\end{scope}
+\end{tikzpicture}
+\end{document}
