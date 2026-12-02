@@ -25,20 +25,18 @@
   \node[lbl, text=sinsS, anchor=south] at (5.0,1.5) {wall};
   % person: before (dashed) and now (moved away from the ray)
   \draw[sinsD, dashed, line width=0.8pt] (2.6,0) circle (0.27);
-  \node[lbl, anchor=south] at (2.6,0.3) {$\bm{p}_m$\\[-2pt]{\scriptsize $k$ scans ago}};
+  \node[lbl, anchor=south] at (2.6,0.3) {$\bm{p}_m$ \scriptsize($k$ scans ago)};
   \fill[sinsD] (3.1,-1.15) circle (0.27);
   \draw[mv, sinsD] (2.7,-0.3) -- (3.0,-0.85);
-  \node[lbl, text=sinsD, anchor=east] at (2.8,-1.15) {track $m$, moving};
+  \node[lbl, text=sinsD, anchor=east] at (2.8,-1.15) {track $m$};
   % newly visible wall patch
   \draw[ray, line width=2.6pt] (5.0,-0.32) -- (5.0,0.32);
   \fill[ray] (4.88,0) circle (0.07);
-  \node[lbl, anchor=west] at (5.15,0) {$\bm{p}_i$ newly visible};
+  \node[lbl, anchor=west] at (5.15,0) {$\bm{p}_i$};
   % delta_r
   \draw[decorate, decoration={brace, amplitude=3pt, mirror}] (2.9,-0.08) -- (4.85,-0.08) node[midway, below=2pt, font=\scriptsize] {$> \delta_r$};
   \node[sensor] at (o) {}; \node[lbl, anchor=east] at (-0.2,0) {$\bm{o}$};
   \draw[ray!70] (1.3,0) arc (0:7:1.3); \node[font=\scriptsize, text=ray] at (1.5,0.11) {$\alpha$};
-  \node[lbl, anchor=north west, text width=60mm] at (-0.3,-1.75) {same ray, farther than $\bm{p}_m$:\\
-    \textbf{not} motion evidence for the wall patch,\\and its moving count is reset (else: \textsc{d})};
   \node[font=\sffamily\small\bfseries, anchor=north west] at (-0.6,1.95) {(a) Disocclusion};
 \end{scope}
 %% ---------------- (b) occlusion-explained miss
@@ -49,15 +47,13 @@
   \draw[rayl] (o) -- (5.0,0);
   % standing person j, not observed this scan
   \draw[sinsPD, dashed, line width=0.9pt] (4.2,0) circle (0.27);
-  \node[lbl, text=sinsPD!85!black, anchor=south] at (4.2,0.7) {track $j$, still\\[-2pt]{\scriptsize class or past motion; not observed}};
+  \node[lbl, text=sinsPD!85!black, anchor=south] at (4.2,0.32) {track $j$ (still)};
   % walking person passing between sensor and j
   \fill[sinsD] (2.1,0) circle (0.27);
   \draw[mv, sinsD, dashed] (2.1,-1.25) -- (2.1,-0.35);
   \draw[mv, sinsD] (2.1,0.35) -- (2.1,1.2);
-  \node[lbl, text=sinsD, anchor=east] at (1.9,-1.0) {occluder, observed};
+  \node[lbl, text=sinsD, anchor=east] at (1.9,-1.0) {occluder};
   \node[sensor] at (o) {}; \node[lbl, anchor=east] at (-0.2,0) {$\bm{o}$};
-  \node[lbl, anchor=north west, text width=60mm] at (-0.3,-1.75) {miss explained by an observed track on the ray:\\
-    $j$ keeps its miss budget and \textbf{its identity}};
   \node[font=\sffamily\small\bfseries, anchor=north west] at (-0.6,1.95) {(b) Occlusion-explained miss};
 \end{scope}
 \end{tikzpicture}

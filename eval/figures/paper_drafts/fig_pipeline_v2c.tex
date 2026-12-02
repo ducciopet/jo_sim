@@ -20,19 +20,19 @@
   note/.style={font=\sffamily\footnotesize, text=black!62, align=left},
 ]
 % stages
-\node[st=geo] (pre)  at (3.0, 1.3) {Preprocessing\\[-1pt]\subt{ground, voxel}};
+\node[st=geo] (pre)  at (3.0, 1.3) {Preprocessing};
 \node[st=geo] (clu)  at (6.0, 1.3) {Clustering\\[-1pt]\subt{DBSCAN per sensor}};
-\node[st=geo] (fus)  at (9.0, 1.3) {Fusion\\[-1pt]\subt{one box per object}};
+\node[st=geo] (fus)  at (9.0, 1.3) {Fusion};
 \node[st=sem] (seg)  at (3.0,-1.3) {Segmentation\\[-1pt]\subt{YOLO per camera}};
-\node[st=sem] (leaf) at (6.0,-1.3) {Semantic leaves\\[-1pt]\subt{mask $\to$ 3D points}};
-\node[st=sem] (ref)  at (9.0,-1.3) {Refinement\\[-1pt]\subt{cut out and label}};
+\node[st=sem] (leaf) at (6.0,-1.3) {Semantic leaves};
+\node[st=sem] (ref)  at (9.0,-1.3) {Refinement};
 \node[st=trk] (trk)  at (12.75,-1.3) {Tracking\\[-1pt]\subt{Kalman, occlusion rays}};
-\node[st=trk] (cls)  at (12.75, 1.3) {Motion state\\[-1pt]\subt{motion + semantics}};
+\node[st=trk] (cls)  at (12.75, 1.3) {Motion state};
 % inputs
 \node[inp] (lidar) at (0, 1.3) {LiDAR};
 \node[inp, draw=black!35, dashed, minimum height=12mm] (cam) at (0,-1.3) {Cameras\\[-1pt]\subt{$K\ge 0$}};
 % outputs
-\node[inp, minimum width=19mm] (boxes) at (15.65,1.3) {3D boxes\\[-1pt]\subt{class, velocity}};
+\node[inp, minimum width=19mm] (boxes) at (15.65,1.3) {3D boxes};
 \node[pill=sinsD]  (oD)  at (18.25, 1.95) {\textsc{d}\ \ moving};
 \node[pill=sinsPD] (oPD) at (18.25, 1.30) {\textsc{pd}\ \ still agent};
 \node[pill=sinsS]  (oS)  at (18.25, 0.65) {\textsc{s}\ \ static};
@@ -42,13 +42,9 @@
   \node[lane=sem, fit=(seg)(ref), inner xsep=3mm, inner ysep=5.5mm, yshift=1.5mm] (L2) {};
   \node[lane=trk, fit=(trk)(cls), inner xsep=3mm, inner ysep=5.5mm, yshift=1.5mm] (L3) {};
 \end{scope}
-\node[lanelabel=geo] at ($(L1.north west)+(1.5mm,-1mm)$) {GEOMETRY \textmd{(every scan)}};
-\node[lanelabel=sem] at ($(L2.north west)+(1.5mm,-1mm)$) {SEMANTICS \textmd{(each camera)}};
+\node[lanelabel=geo] at ($(L1.north west)+(1.5mm,-1mm)$) {GEOMETRY};
+\node[lanelabel=sem] at ($(L2.north west)+(1.5mm,-1mm)$) {SEMANTICS};
 \node[lanelabel=trk] at ($(L3.north west)+(1.5mm,-1mm)$) {TRACKING};
-% notes under the lanes
-\node[note, anchor=north west] at ($(L2.south west)+(-1.95,-0.12)$) {%
-  \textbf{Camera depth:} RGB-D sensor, stereo matching, or the LiDAR scan projected into a colour-only image.\\
-  \textbf{$K=0$, LiDAR only:} the semantic lane is skipped; no class, and still agents (\textsc{pd}) are recognised only after they have moved.};
 % flow
 \draw[arr] (lidar) -- (pre);
 \node[note, anchor=south] at ($(lidar.north)+(0,0.02)$) {+ odometry};

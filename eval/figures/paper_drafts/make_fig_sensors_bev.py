@@ -94,14 +94,14 @@ def panel(ax, name, sub, bags, bases, cams, H, frac):
     cover = cov.mean()*360
     ax.set_title(f'{name}', fontsize=9, fontweight='bold', pad=19)
     ax.text(0.5, 1.065, sub, transform=ax.transAxes, ha='center', va='bottom', fontsize=6.5, color='0.35')
-    ax.text(0.5, 1.0, (rf'cameras see $\mathbf{{{cover/3.6:.0f}\%}}$ of 360°' if hf else 'LiDAR only'), transform=ax.transAxes, ha='center', va='bottom', fontsize=6.5, color='0.35')
+    ax.text(0.5, 1.0, (rf'$\mathbf{{{cover/3.6:.0f}\%}}$' if hf else ''), transform=ax.transAxes, ha='center', va='bottom', fontsize=6.5, color='0.35')
     return len(Pb), int(seen.sum())
 plt.rcParams['font.family'] = 'sans-serif'
-fig, axs = plt.subplots(1, 5, figsize=(7.48, 2.15))
+fig, axs = plt.subplots(1, 5, figsize=(7.48, 2.0))
 ONLY = __import__('os').environ.get('ONLY')
 for ax, s in zip(axs, SETS):
     if ONLY and s[0] != ONLY: ax.axis('off'); continue
     print(s[0], panel(ax, *s))
-plt.subplots_adjust(left=0.005, right=0.995, top=0.80, bottom=0.075, wspace=0.04)
-fig.text(0.5, 0.012, 'Coloured: point seen by a camera, in its pixel colour.   Grey: seen by the LiDAR only.   Orange lines: camera field of view.   Triangle: sensor, forward up.', ha='center', va='bottom', fontsize=6.5, color='0.3')
+plt.subplots_adjust(left=0.005, right=0.995, top=0.80, bottom=0.01, wspace=0.04)
+pass  # legend in the caption (user rule 2/12: minimal text in figures)
 out = sys.argv[1]; fig.savefig(out, dpi=400); fig.savefig(out.replace('.pdf', '.png'), dpi=200)
