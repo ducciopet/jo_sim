@@ -20,3 +20,17 @@ Data: the 21 paper-v2 KITTI laptop runs (bags with tracks, detections and odomet
   - Each of the 2 pieces can match only one track, so the other piece spawns a new track (85% of losses have another track at the spot).
   - Inside the image this is masked: the YOLO mask joins the pieces into one object and the class keeps the identity (class match bonus, classified patience).
 - **Box size (the user's question).** The size and YOLO-baseline gates are a minor cause (size 52 + yolo_base_growth 7 of ~450 rejections). The "box change" that matters is the **centroid shift** of a partial view, not a size jump.
+
+## A/B of the two fixes, KITTI GT-free (2/12, laptop, chain_fovexit_ab.sh, sins fovexit-fix 5bd56cb, 1 rep)
+Seqs 0001 0009 0011 0015 0019; arms K0 = paper-v2, KEM = A track_edge_motion, KFP = B track_footprint_assoc_margin 0.15, KEF = A+B.
+Survival of the tracks of a movable class after leaving the camera FOV (Kaplan-Meier, censored at sequence end / 40 m), all classes:
+| arm | n | S(1 s) | S(2 s) | S(5 s) |
+|---|---|---|---|---|
+| K0 | 466 | 0.80 | 0.66 | 0.36 |
+| KEM (A) | 525 | 0.78 | 0.68 | 0.39 |
+| KFP (B) | 508 | 0.91 | 0.85 | 0.63 |
+| KEF (A+B) | 513 | 0.90 | 0.85 | 0.64 |
+Moving persons S(5 s): 0.42 / 0.59 / 0.77 / 0.77; moving cyclists 0.63 / 0.57 / 0.73 / 0.89; vehicles (moving) 0.38 / 0.37 / 0.62 / 0.68.
+Still persons (n 19-28): 0.21 / 0.21 / 0.18 / 0.05 (small n). Still/moving split is by the track's own path, so a longer-lived track is more
+often "moving": only the "all" row is a fair comparison. Latency unchanged (median 75-125 ms, as K0), 0 drops.
+Caveat: survival does not tell a correct track from one held on the wrong object. Decision = CODa dev x3 with GT (running).
