@@ -1,0 +1,61 @@
+%% DRAFT b (laptop session, 2/12/2026): lighter fig:pipeline for paper-v2. Titles + a few words per stage; details in the caption.
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+\definecolor{sinsD}{HTML}{D62728}\definecolor{sinsPD}{HTML}{E08A00}\definecolor{sinsS}{HTML}{7F7F7F}
+\definecolor{geo}{HTML}{1F4E79}\definecolor{sem}{HTML}{6A3D9A}\definecolor{trk}{HTML}{2E6B4F}
+\newcommand{\subt}[1]{{\scriptsize\color{black!55}#1}}
+\begin{document}
+\begin{tikzpicture}[
+  font=\sffamily\small,
+  st/.style={rounded corners=3pt, fill=white, draw=#1!55, line width=0.8pt, align=center, minimum width=27mm, minimum height=12mm, inner sep=3pt},
+  sub/.style={font=\sffamily\scriptsize, text=black!55},
+  inp/.style={rounded corners=6pt, fill=black!6, align=center, minimum width=19mm, minimum height=10mm, inner sep=3pt},
+  arr/.style={-{Stealth[length=2.2mm,width=1.8mm]}, line width=0.9pt, draw=black!55},
+  lane/.style={rounded corners=6pt, fill=#1!7, draw=none},
+  lanelabel/.style={font=\sffamily\scriptsize\bfseries, text=#1, anchor=north west},
+  pill/.style={rounded corners=5pt, fill=#1, text=white, font=\sffamily\scriptsize\bfseries, minimum width=25mm, minimum height=5.6mm},
+]
+% stages
+\node[st=geo] (pre)  at (3.6, 1.3) {Ground removal\\[-1pt]\subt{terrain grid, voxel}};
+\node[st=geo] (clu)  at (6.9, 1.3) {Clustering\\[-1pt]\subt{DBSCAN per sensor}};
+\node[st=geo] (fus)  at (10.2,1.3) {Fusion\\[-1pt]\subt{one box per object}};
+\node[st=sem] (seg)  at (3.6,-1.3) {Segmentation\\[-1pt]\subt{YOLO, one per camera}};
+\node[st=sem] (leaf) at (6.9,-1.3) {Semantic leaves\\[-1pt]\subt{mask $\to$ 3D points}};
+\node[st=sem] (ref)  at (10.2,-1.3) {Refinement\\[-1pt]\subt{cut out and label}};
+\node[st=trk] (trk)  at (14.3,-1.3) {Tracking\\[-1pt]\subt{Kalman, occlusion rays}};
+\node[st=trk] (cls)  at (14.3, 1.3) {Motion state\\[-1pt]\subt{kept outside the view}};
+% inputs
+\node[inp] (lidar) at (0, 1.3) {LiDAR};
+\node[inp] (cam)   at (0,-1.3) {Camera $k$\\[-1pt]\subt{colour + depth}};
+% outputs
+\node[pill=sinsD]  (oD)  at (17.9, 1.95) {\textsc{d}\ \ moving};
+\node[pill=sinsPD] (oPD) at (17.9, 1.30) {\textsc{pd}\ \ still agent};
+\node[pill=sinsS]  (oS)  at (17.9, 0.65) {\textsc{s}\ \ static};
+% lanes (background)
+\begin{scope}[on background layer]
+  \node[lane=geo, fit=(pre)(fus), inner xsep=4mm, inner ysep=5.5mm, yshift=1.5mm] (L1) {};
+  \node[lane=sem, fit=(seg)(ref), inner xsep=4mm, inner ysep=5.5mm, yshift=1.5mm] (L2) {};
+  \node[lane=trk, fit=(trk)(cls), inner xsep=4mm, inner ysep=5.5mm, yshift=1.5mm] (L3) {};
+\end{scope}
+\node[lanelabel=geo] at ($(L1.north west)+(1.5mm,-1mm)$) {GEOMETRY \textmd{(every scan)}};
+\node[lanelabel=sem] at ($(L2.north west)+(1.5mm,-1mm)$) {SEMANTICS \textmd{(each camera, asynchronous)}};
+\node[lanelabel=trk] at ($(L3.north west)+(1.5mm,-1mm)$) {TRACKING};
+% flow
+\draw[arr] (lidar) -- node[above, font=\sffamily\scriptsize, text=black!55]{+ odometry} (pre);
+\draw[arr] (pre) -- (clu);
+\draw[arr] (clu) -- (fus);
+\draw[arr] (cam) -- (seg);
+\draw[arr] (seg) -- (leaf);
+\draw[arr] (leaf) -- (ref);
+\draw[arr] (fus) -- (ref);
+\draw[arr] (ref) -- (trk);
+\draw[arr] (trk) -- (cls);
+\draw[arr] (cls.east) -- ++(0.45,0) |- (oD.west);
+\draw[arr] (cls.east) -- (oPD.west);
+\draw[arr] (cls.east) -- ++(0.45,0) |- (oS.west);
+\draw[arr, draw=black!35] (cam.north) -- node[right, font=\sffamily\scriptsize, text=black!55]{depth cloud} (0,0.25) -| ([xshift=-6mm]clu.south);
+\end{tikzpicture}
+\end{document}
