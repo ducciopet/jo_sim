@@ -42,3 +42,10 @@ from an RGB-D sensor, from stereo matching, or, for a colour-only camera, from t
 semantic lane is skipped. The tracker (green) associates the objects with a Kalman filter, reasoning on occlusions along the LiDAR rays, and
 the motion-state cascade combines the track's motion with its persistent semantic evidence. Output: 3D boxes with class and velocity, in
 state moving (D), still agent (PD) or static (S)."
+
+## fig_sensors_bev (2/12, user: "sopra immagini reali prese dai dataset visti dall'alto")
+`make_fig_sensors_bev.py` -> `fig_sensors_bev.pdf/.png`: one real LiDAR scan per dataset from above, robot frame (forward = up). Points a camera
+sees are coloured with that camera's image pixel (nearest frame); the rest light grey (LiDAR only). Camera poses from each bag's /tf_static,
+intrinsics from camera_info; coverage = union of the camera FOVs: lab 25% (D435 colour 90 deg), CODa 23% (stereo + ZED overlap), KITTI 23%,
+JRDB 100%, DOALS LiDAR only. Raw sensor data only (no GT, no SINS output). Frames: lab 1950 at 30%, CODa 0_w1 at 50%, KITTI 0001 at 40%,
+JRDB clark0 at 50%, DOALS hauptgebaeude_1 at 50%. Build: `LABF=0.3 python3 make_fig_sensors_bev.py fig_sensors_bev.pdf` (NAS mounted).
