@@ -1,64 +1,102 @@
-%% DRAFT (laptop session, 2/12/2026): fig:fusion, hierarchical fusion, top view (schematic, no data).
-%% LiDAR boxes blue, depth boxes green dashed, fused result black. Each panel: inputs -> fused.
+%% DRAFT v2 (laptop session, 2/12/2026): fig:fusion as a 3x3 grid. Columns = cases (a) mutual best match, (b) nesting needs
+%% evidence, (c) over-merged parent. Rows = input (LiDAR points/boxes blue, depth points/boxes green dashed), merge by overlap
+%% alone (grey, red cross), SINS (one fill colour per output object, tick). Minimal text: explanations in the caption.
 \documentclass[tikz,border=3pt]{standalone}
 \usepackage[T1]{fontenc}
 \usepackage{helvet}
 \renewcommand{\familydefault}{\sfdefault}
+\usepackage{pifont}
 \usetikzlibrary{arrows.meta,calc}
-\definecolor{lid}{HTML}{1F4E79}\definecolor{dep}{HTML}{2E8B57}
+\definecolor{lid}{HTML}{1F4E79}\definecolor{dep}{HTML}{2E8B57}\definecolor{oA}{HTML}{F4B183}\definecolor{oB}{HTML}{B4A7D6}\definecolor{bad}{HTML}{C0392B}\definecolor{tie}{HTML}{F2D06B}
 \begin{document}
 \begin{tikzpicture}[font=\sffamily\footnotesize,
-  L/.style={draw=lid, line width=1.2pt},
-  Dp/.style={draw=dep, line width=1.2pt, dash pattern=on 3.5pt off 2pt},
-  Fu/.style={draw=black, line width=1.5pt},
-  go/.style={-{Stealth[length=2.4mm]}, line width=1pt, draw=black!55},
-  ttl/.style={font=\sffamily\small\bfseries, anchor=south west},
-  capt/.style={font=\sffamily\footnotesize, align=center, text width=52mm, anchor=north, text=black!75, execute at begin node=\hyphenpenalty 10000\relax}]
-\newcommand{\blob}[2]{\foreach \dx/\dy in {-0.17/-0.1,0.07/-0.2,0.18/0.05,-0.07/0.16,0.0/0.0,-0.2/0.09,0.14/-0.04,0.05/0.18,-0.1/-0.02} \fill[black!45] (#1+\dx,#2+\dy) circle (0.035);}
-%% (a) mutual best match
-\begin{scope}
-  \node[ttl] at (-0.1,1.55) {(a) Mutual best match};
-  \blob{0.45}{0.75} \blob{1.4}{0.75}
-  \draw[L] (0.13,0.42) rectangle (0.78,1.08);
-  \draw[L] (1.08,0.42) rectangle (1.72,1.08);
-  \draw[Dp] (0.22,0.33) rectangle (1.18,1.17);
-  \draw[go] (2.0,0.75) -- (2.6,0.75);
-  \blob{3.25}{0.75} \blob{4.2}{0.75}
-  \draw[Fu] (2.92,0.36) rectangle (3.62,1.12);
-  \draw[Fu] (3.88,0.42) rectangle (4.52,1.08);
+  L/.style={draw=lid, line width=1.1pt},
+  Dp/.style={draw=dep, line width=1.1pt, dash pattern=on 3pt off 1.8pt},
+  Nv/.style={draw=black!45, line width=1.1pt, fill=black!6},
+  ttl/.style={font=\sffamily\small\bfseries, anchor=south},
+  row/.style={font=\sffamily\footnotesize\itshape, text=black!55, anchor=east, align=right},
+  tag/.style={font=\sffamily\scriptsize, text=black!65}]
+\newcommand{\lp}[2]{\fill[lid] (#1,#2) circle (0.032);}
+\newcommand{\dpp}[2]{\fill[dep] (#1,#2) circle (0.032);}
+\newcommand{\pers}[3]{\foreach \dx/\dy in {-0.13/-0.08,0.05/-0.15,0.13/0.04,-0.05/0.12,0.0/0.0,-0.15/0.07,0.1/-0.03} {\fill[#3] (#1+\dx,#2+\dy) circle (0.032);}}
+\newcommand{\no}[2]{\node[text=bad, font=\large] at (#1,#2) {\ding{55}};}
+\newcommand{\yes}[2]{\node[text=dep!80!black, font=\large] at (#1,#2) {\ding{51}};}
+\def\colA{0} \def\colB{5.3} \def\colC{10.6}
+\def\rI{3.9} \def\rN{1.95} \def\rS{0}
+% column titles and row labels
+\node[ttl] at (\colA+1.4,\rI+1.45) {(a) Mutual best match};
+\node[ttl] at (\colB+1.4,\rI+1.45) {(b) Nesting needs evidence};
+\node[ttl] at (\colC+1.4,\rI+1.45) {(c) Over-merged parent};
+\node[row] at (-0.25,\rI+0.65) {input};
+\node[row] at (-0.25,\rN+0.65) {overlap\\only};
+\node[row] at (-0.25,\rS+0.65) {SINS};
+\foreach \y in {3.55,1.6} \draw[black!12] (-1.3,\y) -- (14.4,\y);
+%% ================= (a)
+\begin{scope}[shift={(\colA,\rI)}]
+  \fill[tie, opacity=0.18] (0.28,0.25) rectangle (1.95,1.1);     % mutual best pair tinted
+  \fill[tie, opacity=0.6] (0.5,0.3) rectangle (1.15,1.0);
+  \pers{0.82}{0.65}{lid} \pers{0.88}{0.7}{dep} \pers{2.1}{0.65}{lid}
+  \draw[L] (0.5,0.3) rectangle (1.15,1.0);
+  \draw[L] (1.78,0.3) rectangle (2.42,1.0);
+  \draw[Dp] (0.28,0.25) rectangle (1.95,1.1);
 \end{scope}
-%% (b) nesting needs evidence
-\begin{scope}[xshift=5.6cm]
-  \node[ttl] at (-0.1,1.55) {(b) Nesting needs evidence};
-  % L-shaped object (wall corner + cart): points along two sides
-  \foreach \x in {0.1,0.25,...,1.6} \fill[black!45] (\x,0.25) circle (0.035);
-  \foreach \y in {0.4,0.55,...,1.3} \fill[black!45] (0.1,\y) circle (0.035);
-  \draw[L] (0.0,0.15) rectangle (1.7,1.4);
-  \draw[Dp] (-0.05,0.12) rectangle (0.55,1.38);          % depth box on the same points: another sensor
-  \blob{1.1}{0.95} \draw[L] (0.82,0.68) rectangle (1.38,1.22);   % object in the empty notch, points apart
-  \draw[go] (1.95,0.75) -- (2.55,0.75);
-  \foreach \x in {2.85,3.0,...,4.35} \fill[black!45] (\x,0.25) circle (0.035);
-  \foreach \y in {0.4,0.55,...,1.3} \fill[black!45] (2.85,\y) circle (0.035);
-  \draw[Fu] (2.74,0.14) rectangle (4.46,1.42);
-  \blob{3.85}{0.95} \draw[Fu] (3.57,0.68) rectangle (4.13,1.22);
+\begin{scope}[shift={(\colA,\rN)}]
+  \draw[Nv] (0.28,0.25) rectangle (2.42,1.1);
+  \pers{0.82}{0.65}{black!40} \pers{2.1}{0.65}{black!40}
+  \no{2.85}{0.68}
 \end{scope}
-%% (c) over-merged parent
-\begin{scope}[xshift=11.1cm]
-  \node[ttl] at (-0.1,1.55) {(c) Over-merged parent};
-  \blob{0.45}{0.75} \blob{1.25}{0.75}
-  \draw[L] (0.1,0.38) rectangle (1.6,1.12);
-  \draw[Dp] (0.18,0.46) rectangle (0.74,1.04);
-  \draw[Dp] (0.98,0.46) rectangle (1.52,1.04);
-  \draw[go] (1.85,0.75) -- (2.45,0.75);
-  \blob{3.1}{0.75} \blob{3.9}{0.75}
-  \draw[Fu] (2.8,0.44) rectangle (3.4,1.06);
-  \draw[Fu] (3.6,0.44) rectangle (4.2,1.06);
+\begin{scope}[shift={(\colA,\rS)}]
+  \fill[oA] (0.5,0.3) rectangle (1.15,1.05); \draw[oA!60!black, line width=1.1pt] (0.5,0.3) rectangle (1.15,1.05);
+  \fill[oB] (1.78,0.3) rectangle (2.42,1.0); \draw[oB!60!black, line width=1.1pt] (1.78,0.3) rectangle (2.42,1.0);
+  \pers{0.82}{0.65}{black!55} \pers{2.1}{0.65}{black!55}
+  \yes{2.85}{0.68}
+\end{scope}
+%% ================= (b)
+\newcommand{\Lshape}[1]{\foreach \x in {0.2,0.35,...,2.15} {\fill[#1] (\x,0.25) circle (0.032);} \foreach \y in {0.4,0.55,...,1.15} {\fill[#1] (0.2,\y) circle (0.032);}}
+\newcommand{\notch}[1]{\foreach \dx/\dy in {-0.13/-0.06,0.05/-0.12,0.13/0.05,-0.05/0.11,0.0/0.0,-0.14/0.07,0.1/-0.02} {\fill[#1] (1.45+\dx,0.78+\dy) circle (0.032);}}
+\begin{scope}[shift={(\colB,\rI)}]
+  \Lshape{lid} \foreach \y in {0.45,0.62,...,1.15} {\fill[dep] (0.32,\y) circle (0.032);}
+  \notch{lid}
+  \draw[L] (0.08,0.13) rectangle (2.27,1.27);
+  \draw[L] (1.2,0.55) rectangle (1.7,1.02);
+  \draw[Dp] (0.05,0.36) rectangle (0.48,1.3);
+\end{scope}
+\begin{scope}[shift={(\colB,\rN)}]
+  \draw[Nv] (0.08,0.13) rectangle (2.27,1.27);
+  \Lshape{black!40} \notch{black!40}
+  \no{2.7}{0.68}
+\end{scope}
+\begin{scope}[shift={(\colB,\rS)}]
+  \fill[oA, opacity=0.55] (0.08,0.13) rectangle (2.27,1.27); \draw[oA!60!black, line width=1.1pt] (0.08,0.13) rectangle (2.27,1.27);
+  \fill[oB] (1.2,0.55) rectangle (1.7,1.02); \draw[oB!60!black, line width=1.1pt] (1.2,0.55) rectangle (1.7,1.02);
+  \Lshape{black!55} \notch{black!55}
+  \yes{2.7}{0.68}
+\end{scope}
+%% ================= (c)
+\begin{scope}[shift={(\colC,\rI)}]
+  \pers{0.75}{0.62}{lid} \pers{1.7}{0.62}{lid} \pers{0.8}{0.68}{dep} \pers{1.75}{0.68}{dep}
+  \draw[L] (0.35,0.25) rectangle (2.1,1.05);
+  \draw[Dp] (0.5,0.38) rectangle (1.05,0.95);
+  \draw[Dp] (1.45,0.38) rectangle (2.0,0.95);
+  \node[tag, anchor=south west] at (0.35,1.05) {parent};
+  \node[tag, anchor=north] at (1.22,0.24) {children};
+\end{scope}
+\begin{scope}[shift={(\colC,\rN)}]
+  \draw[Nv] (0.35,0.25) rectangle (2.1,1.05);
+  \pers{0.75}{0.62}{black!40} \pers{1.7}{0.62}{black!40}
+  \no{2.55}{0.65}
+\end{scope}
+\begin{scope}[shift={(\colC,\rS)}]
+  \fill[oA] (0.5,0.33) rectangle (1.05,0.95); \draw[oA!60!black, line width=1.1pt] (0.5,0.33) rectangle (1.05,0.95);
+  \fill[oB] (1.45,0.33) rectangle (2.0,0.95); \draw[oB!60!black, line width=1.1pt] (1.45,0.33) rectangle (2.0,0.95);
+  \pers{0.75}{0.62}{black!55} \pers{1.7}{0.62}{black!55}
+  \yes{2.55}{0.65}
 \end{scope}
 %% legend
-\begin{scope}[yshift=-0.4cm, xshift=4.4cm]
-  \draw[L] (0,0) -- (0.6,0); \node[anchor=west] at (0.65,0) {LiDAR};
-  \draw[Dp] (1.7,0) -- (2.3,0); \node[anchor=west] at (2.35,0) {depth (camera)};
-  \draw[Fu] (4.7,0) -- (5.3,0); \node[anchor=west] at (5.35,0) {fused};
+\begin{scope}[shift={(2.2,-0.55)}]
+  \fill[lid] (0,0) circle (0.04); \draw[L] (0.15,-0.12) rectangle (0.45,0.12); \node[anchor=west] at (0.5,0) {LiDAR};
+  \fill[dep] (1.75,0) circle (0.04); \draw[Dp] (1.9,-0.12) rectangle (2.2,0.12); \node[anchor=west] at (2.25,0) {depth (camera)};
+  \fill[oA] (4.65,-0.12) rectangle (4.95,0.12); \fill[oB] (5.0,-0.12) rectangle (5.3,0.12); \node[anchor=west] at (5.35,0) {SINS output};
 \end{scope}
 \end{tikzpicture}
 \end{document}
