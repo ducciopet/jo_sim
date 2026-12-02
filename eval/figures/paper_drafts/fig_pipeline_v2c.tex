@@ -19,11 +19,11 @@
   pill/.style={rounded corners=5pt, fill=#1, text=white, font=\sffamily\scriptsize\bfseries, minimum width=25mm, minimum height=5.6mm},
 ]
 % stages
-\node[st=geo] (pre)  at (3.6, 1.3) {Preprocessing\\[-1pt]\subt{ground, voxel}};
+\node[st=geo] (pre)  at (3.6, 1.3) {Preprocessing\\[-1pt]\subt{ground grid / planes, voxel}};
 \node[st=geo] (clu)  at (6.9, 1.3) {Clustering\\[-1pt]\subt{DBSCAN per sensor}};
 \node[st=geo] (fus)  at (10.2,1.3) {Fusion\\[-1pt]\subt{one box per object}};
 \node[st=sem] (seg)  at (3.6,-1.3) {Segmentation\\[-1pt]\subt{YOLO, one per camera}};
-\node[st=sem] (leaf) at (6.9,-1.3) {Semantic leaves\\[-1pt]\subt{mask $\to$ 3D points}};
+\node[st=sem] (leaf) at (6.9,-1.3) {Semantic leaves\\[-1pt]\subt{mask $\to$ depth or LiDAR points}};
 \node[st=sem] (ref)  at (10.2,-1.3) {Refinement\\[-1pt]\subt{cut out and label}};
 \node[st=trk] (trk)  at (14.3,-1.3) {Tracking\\[-1pt]\subt{Kalman, occlusion rays}};
 \node[st=trk] (cls)  at (14.3, 1.3) {Motion state\\[-1pt]\subt{motion + persistent semantics}};

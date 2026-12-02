@@ -25,3 +25,19 @@ into a colour-only image; depth clouds enter Preprocessing (ground, voxel) like 
 output = 3D boxes with class and velocity, then D/PD/S; note "K = 0, LiDAR only: no class, PD only after motion".
 Paper session recommendation: this replaces figures/pipeline.tex; fig_sensors is dropped and its unique number (share of the horizon seen by
 the cameras: lab 24%, CODa 21-22%, KITTI 23%, JRDB 100%, DOALS 0) becomes a column of tab:sensors. Caption: add velocity and the projected-scan depth.
+
+Corrections from the lab session (checked on sins paper-v2 code, 2/12), applied to version c:
+- fusion: never waits for the YOLO leaves (a late leaf, <= 0.3 s, refines the next scan); waits for a camera's depth cloud up to 0.12 s, only
+  for cameras whose median delay is within that (fusion_adaptive_wait). The caption must say this, not "without waiting for the cameras";
+- preprocessing: terrain grid outdoors, floor planes in the lab (static_structures_node);
+- leaves: beyond the depth range the LiDAR points of the latest scan feed the leaf (yolo_leaf_lidar_beyond_depth, lab/CODa/KITTI);
+- LiDAR only: no leaves, no cut-out of over-merged clusters, no class; PD only for a track published dynamic >= 20 ticks (~2 s) that then stops.
+Caption v2 (proposed): "Overview of SINS. Geometry (blue) runs on every LiDAR scan: the LiDAR and each camera's depth cloud are cropped,
+voxelised and freed from the ground (terrain grid; floor planes indoors), clustered separately and fused into one box per object. Semantics
+(purple) runs per camera, one YOLO instance segmentation each: a mask becomes a semantic leaf, the largest 3D-connected group of its depth
+points, or of the LiDAR points beyond the depth range, which cuts the agent out of the fused object and labels it. The fusion never waits for
+the segmentation (a late leaf refines the next scan) and waits for a depth cloud only when it usually arrives in time. A camera's depth comes
+from an RGB-D sensor, from stereo matching, or, for a colour-only camera, from the LiDAR scan projected into the image; with no camera the
+semantic lane is skipped. The tracker (green) associates the objects with a Kalman filter, reasoning on occlusions along the LiDAR rays, and
+the motion-state cascade combines the track's motion with its persistent semantic evidence. Output: 3D boxes with class and velocity, in
+state moving (D), still agent (PD) or static (S)."
