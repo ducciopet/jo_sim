@@ -176,8 +176,8 @@ plt.rcParams.update({'font.family': 'sans-serif', 'font.sans-serif': ['Helvetica
                      'pdf.fonttype': 42})
 LID, DEP, NV = '#1F4E79', '#2E8B57', '#8C8C8C'
 FILLS = ['#F4B183', '#B4A7D6', '#A9D18E', '#9DC3E6', '#FFD966']
-cols = [('(a) mutual best match', A, outA), ('(b) nesting needs evidence', B, outB),
-        ('(c) over-merged parent', C, outC), ('(d) leaf joins the pieces', D, outD)]
+cols = [('(a) mutual match', A, outA), ('(b) nesting + evidence', B, outB),
+        ('(c) over-merged parent', C, outC), ('(d) leaf joins pieces', D, outD)]
 fig, ax = plt.subplots(3, 4, figsize=(190 * mm, 92 * mm), gridspec_kw=dict(width_ratios=[1.1, 1.45, 1.3, 2.0]))
 
 def draw_pts(a, b, size=3.5):
