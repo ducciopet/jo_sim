@@ -144,31 +144,41 @@ def line(p0, p1, n, noise=0.012):
     t = np.linspace(0, 1, n)[:, None]
     return np.asarray(p0) + t * (np.subtract(p1, p0)) + RNG.normal(0, noise, (n, 2))
 
-# (a) two people 0.45 m apart: LiDAR sees two clusters; the depth box of person 1 also touches person 2
-A = [Box(arc(0.0, 0.0, 0.26, 0.16, 12), 'L'), Box(arc(0.95, 0.05, 0.26, 0.16, 12), 'L'),
-     Box(np.vstack([blob(0.0, -0.05, 0.27, 0.12, 40), blob(0.62, -0.08, 0.03, 0.08, 6)]), 'D')]
-# (b) left: an L-shaped LiDAR cluster (a low wall corner) with a person standing in its notch, LiDAR only;
-#     right: a person whose upper body is also seen by the depth camera (a child from another sensor)
-B = [Box(np.vstack([line((-1.2, 0.0), (1.6, 0.0), 36), line((-1.2, 0.05), (-1.2, 1.0), 9)]), 'L'),
-     Box(arc(0.3, 0.75, 0.25, 0.16, 12), 'L'),
-     Box(arc(2.5, 0.55, 0.30, 0.20, 14), 'L'), Box(blob(2.5, 0.49, 0.2, 0.09, 30), 'D')]
-# (c) a person next to a parked bicycle: the LiDAR joins them in one cluster, the depth camera separates them
-cP = np.vstack([arc(-0.5, 0.0, 0.25, 0.16, 12), line((-0.25, -0.05), (0.15, -0.05), 5), line((0.15, -0.05), (1.75, -0.05), 22)])
-C = [Box(cP, 'L'), Box(blob(-0.5, -0.04, 0.2, 0.1, 30), 'D'), Box(blob(1.0, -0.02, 0.7, 0.07, 45), 'D')]
-# (d) a parked car seen from its side: the LiDAR returns of the side are split in three pieces (glass and dark paint leave
-#     gaps), and the rear piece is joined to a pole 0.3 m behind the car. The YOLO leaf (on time) is the box of the depth
-#     points inside the car's mask, so it also covers only the visible side.
-D = [Box(np.vstack([line((0, 0), (1.4, 0), 20), line((0, 0.05), (0, 0.35), 4)]), 'L'),
-     Box(line((1.75, 0.02), (2.9, 0.02), 15), 'L'),
-     Box(np.vstack([line((3.2, 0.0), (4.3, 0.0), 14), line((4.35, 0.0), (4.55, 0.0), 3), blob(4.65, 0.05, 0.07, 0.07, 10)]), 'L')]
-LEAF_PTS = np.vstack([blob(2.15, 0.02, 2.15, 0.07, 120), blob(0.04, 0.2, 0.04, 0.17, 12)])
+def person(cx, cy, n=16):   # LiDAR on a person from above: two rings at slightly different depths on the near side
+    return np.vstack([arc(cx, cy, 0.24, 0.17, n // 2), arc(cx, cy + 0.06, 0.2, 0.13, n // 2)])
+
+# (a) two people 0.35 m apart: LiDAR sees two clusters; the depth box of the left person also reaches the right one
+A = [Box(person(0.0, 0.0), 'L'), Box(person(0.85, 0.02), 'L'),
+     Box(np.vstack([blob(0.0, -0.02, 0.24, 0.16, 45), blob(0.52, -0.06, 0.04, 0.08, 6)]), 'D')]
+# (b) an L-shaped LiDAR cluster (a low wall corner) with a person standing in its corner, LiDAR only. (A depth box inside
+#     a person's box brings a second sensor and is absorbed: in the caption only.)
+B = [Box(np.vstack([line((-1.0, 0.0), (1.0, 0.0), 28), line((-1.0, 0.07), (-1.0, 1.4), 18)]), 'L'),
+     Box(person(-0.3, 0.75), 'L')]
+# (c) two people sitting at the two ends of a low bench: the LiDAR joins people and bench in one cluster; the depth camera
+#     sees the two people (each too small for a mutual match with the whole cluster, IoU < 0.2) as two disjoint boxes, so the
+#     cluster is replaced by them and the bench points go to the nearest person. (If one child were large enough to be
+#     mutually matched to the cluster, the rule would not fire: it is rare by construction.)
+C = [Box(np.vstack([person(-1.05, 0.05), person(1.05, 0.05), line((-0.8, -0.14), (0.8, -0.14), 18), line((-0.8, 0.16), (0.8, 0.16), 16)]), 'L'),
+     Box(blob(-1.05, 0.05, 0.21, 0.15, 35), 'D'), Box(blob(1.05, 0.05, 0.21, 0.15, 35), 'D')]
+# (d) a parked car seen from above: glass returns nothing, so the LiDAR gives three pieces (hood, roof, trunk) between the
+#     windscreen and the rear window; the trunk piece is joined to a pole 0.3 m behind the car. The on-time YOLO leaf is the
+#     box of the depth points inside the car's mask.
+D = [Box(np.vstack([blob(0.5, 0.85, 0.45, 0.75, 40), line((0.0, 0.1), (0.0, 1.6), 8)]), 'L'),
+     Box(blob(2.15, 0.85, 0.6, 0.7, 45), 'L'),
+     Box(np.vstack([blob(3.6, 0.85, 0.35, 0.75, 35), line((3.98, 0.85), (4.12, 0.85), 3), blob(4.3, 0.85, 0.08, 0.08, 10)]), 'L')]
+LEAF_PTS = blob(1.98, 0.85, 1.98, 0.84, 160)
 LEAF = rect(LEAF_PTS)
 
 # ---------------- run the rules ----------------
 outA = phase2(phase1(A)); outB = phase2(phase1(B)); outC = phase2(phase1(C))
 fusD = phase2(phase1(D)); outD, absD = leaf_refine(fusD, LEAF)
 print('a', len(outA), 'b', len(outB), 'c', len(outC), 'd fused', len(fusD), '-> leaf', len(outD), 'absorbed', absD)
-assert len(outA) == 2 and len(outB) == 3 and len(outC) == 2 and len(fusD) == 3 and len(outD) == 2, 'scene does not show the rule'
+assert len(outA) == 2 and len(outB) == 2 and len(outC) == 2 and len(fusD) == 3 and len(outD) == 2, 'scene does not show the rule'
+for name, out in (('a', outA), ('b', outB), ('c', outC), ('d', outD)):   # the outputs of every rule are separate objects
+    for x in range(len(out)):
+        for y in range(x + 1, len(out)):
+            ov = out[x].poly.intersection(out[y].poly).area / min(out[x].poly.area, out[y].poly.area)
+            assert ov < 0.02 or name == 'b', f'{name}: output boxes overlap ({ov:.2f})'
 
 # ---------------- draw ----------------
 mm = 1 / 25.4
@@ -176,43 +186,50 @@ plt.rcParams.update({'font.family': 'sans-serif', 'font.sans-serif': ['Helvetica
                      'pdf.fonttype': 42})
 LID, DEP, NV = '#1F4E79', '#2E8B57', '#8C8C8C'
 FILLS = ['#F4B183', '#B4A7D6', '#A9D18E', '#9DC3E6', '#FFD966']
-cols = [('(a) mutual match', A, outA), ('(b) nesting + evidence', B, outB),
-        ('(c) over-merged parent', C, outC), ('(d) leaf joins pieces', D, outD)]
-fig, ax = plt.subplots(3, 4, figsize=(190 * mm, 92 * mm), gridspec_kw=dict(width_ratios=[1.1, 1.45, 1.3, 2.0]))
+cols = [('(a) mutual match', A, outA), ('(b) nesting', B, outB),
+        ('(c) over-merged', C, outC), ('(d) leaf merge', D, outD)]
+lims = []
+for _, inp, out in cols:
+    P = np.vstack([np.asarray(b.poly.exterior.coords) for b in inp + out] + ([np.asarray(LEAF.exterior.coords)] if inp is D else []))
+    lo, hi = P.min(0), P.max(0); pad = 0.07 * max(hi - lo); lims.append((lo - pad, hi + pad))
+yspan = [h[1] - l[1] for l, h in lims]
+wr = [(h[0] - l[0]) / ys for (l, h), ys in zip(lims, yspan)]
+W, LEFT = 174 * mm, 0.075
+panel_h = (W * (1 - LEFT - 0.005) - 0.05 * W) / sum(wr)
+fig, ax = plt.subplots(3, 4, figsize=(W, 3 * panel_h + 0.42), gridspec_kw=dict(width_ratios=wr))
 
-def draw_pts(a, b, size=3.5):
-    a.scatter(b.pts[:, 0], b.pts[:, 1], s=size if 'L' in b.src else 1.6, c=LID if 'L' in b.src else DEP, lw=0, zorder=3)
+def draw_pts(a, b):
+    a.scatter(b.pts[:, 0], b.pts[:, 1], s=6 if 'L' in b.src else 2.5, c=LID if 'L' in b.src else DEP, lw=0, zorder=3)
 
-def draw_box(a, poly, ec, fc='none', ls='-', lw=0.9, z=2):
-    a.add_patch(MPoly(np.asarray(poly.exterior.coords), closed=True, ec=ec, fc=fc, ls=ls, lw=lw, zorder=z))
+def draw_box(a, poly, ec, fc='none', ls='-', lw=0.9, z=2, alpha=1.0):
+    a.add_patch(MPoly(np.asarray(poly.exterior.coords), closed=True, ec=ec, fc=fc, ls=ls, lw=lw, zorder=z, alpha=alpha))
 
 for c, (title, inp, out) in enumerate(cols):
     a0, a1, a2 = ax[0, c], ax[1, c], ax[2, c]
+    if inp is D:
+        draw_box(a0, LEAF, 'none', fc='#E4D5F2', lw=0, z=1)
+        a0.scatter(LEAF_PTS[:, 0], LEAF_PTS[:, 1], s=2, c='#B28FD6', lw=0, zorder=1.5)
+        draw_box(a0, LEAF, '#7030A0', ls=(0, (1, 1.2)), lw=1.0, z=1.6)
     for b in inp:
-        draw_pts(a0, b); draw_box(a0, b.poly, LID if b.src == {'L'} else DEP, ls='-' if b.src == {'L'} else (0, (3, 1.6)))
-    if c == 3:
-        a0.scatter(LEAF_PTS[:, 0], LEAF_PTS[:, 1], s=1.2, c='#7030A0', lw=0, zorder=2, alpha=0.6)
-        draw_box(a0, LEAF, '#7030A0', ls=(0, (1, 1.2)), lw=1.0, z=4)
-    for k, b in enumerate(naive(inp)):
-        draw_box(a1, b.poly, NV, fc='#EFEFEF'); a1.scatter(b.pts[:, 0], b.pts[:, 1], s=2.5, c=NV, lw=0, zorder=3)
+        draw_pts(a0, b); draw_box(a0, b.poly, LID if b.src == {'L'} else DEP, ls='-' if b.src == {'L'} else (0, (3, 1.6)), z=4)
+    for b in naive(inp):
+        draw_box(a1, b.poly, NV, fc='#EFEFEF'); a1.scatter(b.pts[:, 0], b.pts[:, 1], s=5, c=NV, lw=0, zorder=3)
     for k, b in enumerate(out):
-        draw_box(a2, b.poly, '#555555', fc=FILLS[k % len(FILLS)]); a2.scatter(b.pts[:, 0], b.pts[:, 1], s=2.5, c='#333333', lw=0, zorder=3)
-    allp = np.vstack([np.asarray(b.poly.exterior.coords) for b in inp + out])
-    lo, hi = allp.min(0) - 0.15, allp.max(0) + 0.15
+        draw_box(a2, b.poly, '#555555', fc=FILLS[k % len(FILLS)]); a2.scatter(b.pts[:, 0], b.pts[:, 1], s=5, c='#333333', lw=0, zorder=3)
+    lo, hi = lims[c]
     for a in (a0, a1, a2):
         a.set_xlim(lo[0], hi[0]); a.set_ylim(lo[1], hi[1]); a.set_aspect('equal'); a.axis('off')
 for r, lab in enumerate(['input', 'overlap\nonly', 'SINS']):
-    ax[r, 0].text(-0.08, 0.5, lab, transform=ax[r, 0].transAxes, ha='right', va='center', fontsize=7.5, style='italic', color='#555555')
-# legend
+    ax[r, 0].text(-0.06, 0.5, lab, transform=ax[r, 0].transAxes, ha='right', va='center', fontsize=7.5, style='italic', color='#555555')
 from matplotlib.lines import Line2D
 h = [Line2D([], [], color=LID, marker='o', ms=2.5, lw=0.9, label='LiDAR points / box'),
      Line2D([], [], color=DEP, marker='o', ms=2, lw=0.9, ls=(0, (3, 1.6)), label='depth points / box'),
-     Line2D([], [], color='#7030A0', lw=1.0, ls=(0, (1, 1.2)), label='YOLO leaf points / box'),
-     MPoly([[0, 0]], fc='#F4B183', ec='#555555', lw=0.9, label='output object')]
-fig.legend(handles=h, loc='lower center', ncol=4, frameon=False, fontsize=7.5, bbox_to_anchor=(0.5, -0.01))
-fig.subplots_adjust(left=0.07, right=0.995, top=0.9, bottom=0.08, wspace=0.08, hspace=0.12)
+     Line2D([], [], color='#7030A0', marker='o', ms=2, mfc='#B28FD6', mec='#B28FD6', lw=1.0, ls=(0, (1, 1.2)), label='YOLO leaf points / box')]
+H = fig.get_figheight()
+fig.legend(handles=h, loc='lower center', ncol=3, frameon=False, fontsize=7.5, bbox_to_anchor=(0.5, 0.0))
+fig.subplots_adjust(left=LEFT, right=0.995, top=1 - 0.2 / H, bottom=0.2 / H, wspace=0.05, hspace=0.04)
 for c, (title, _, _) in enumerate(cols):
-    bb = ax[0, c].get_position(); fig.text((bb.x0 + bb.x1) / 2, 0.965, title, ha='center', va='top', fontsize=8, fontweight='bold')
+    bb = ax[0, c].get_position(); fig.text((bb.x0 + bb.x1) / 2, 1 - 0.03 / H, title, ha='center', va='top', fontsize=8, fontweight='bold')
 d = os.path.dirname(os.path.abspath(__file__))
 fig.savefig(os.path.join(d, 'fig_fusion_v3.pdf')); fig.savefig(os.path.join(d, 'fig_fusion_v3.png'), dpi=220)
 print('saved', d)
