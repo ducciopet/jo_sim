@@ -14,3 +14,14 @@
      dev A/B; DOALS has no dev split. State it, or check the CODa LiDAR-only ablation arm if needed.
    - the CODa 2/3/18 test windows were already scored with v2: rerunning them with v3 is fine only because the choice uses dev data only; declare it.
    - latency of the A/B runs is indicative: two light figure renders (2/12 ~16:05 and ~16:25) overlapped a few CODa runs.
+
+## Verdict 3/12 00:40 (fovexit_cmp_coda.txt)
+- EM (edge motion): e3 13/27, pooled MOTA 57.6 -> 57.3, no veto -> **fails 19/27**.
+- FP (footprint assoc): 11/27, MOTA -4.1, **VETO seq 0 (61.7 -> 52.0) and seq 10 (48.4 -> 41.0)**.
+- EF (both): 4/27, MOTA -6.5, VETO seq 0 and 10.
+- Latency identical (median 50 ms, p90 median 73-75, 3/27 p90 > 100 in every arm incl. B0: runs overlapped figure renders).
+- Persistence after exit (gap 0.5): no consistent gain; FP/EF lower identity at exit (0.942 -> 0.894/0.931).
+- **Decision by the pre-declared rule (user 2/12): stay on paper-v2; KITTI parked-car loss after FOV exit is stated as a limit. No paper-v3 from the tracker side.**
+
+## Detection baseline (det_quality, 108 runs = 12 replicas of the same detector)
+eval/results/dev/detq/fovexit/noise_floor.{txt,json}: mean, sd, min-max over replicas. Vehicles fragmented 66.9% (sd 1.0), one_good 16.9% (sd 1.0); persons covered 96.4, swallowed 1.2; bikes noisy (fragmented 9.8-21.0).
