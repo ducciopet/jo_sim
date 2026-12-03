@@ -556,6 +556,19 @@ footer { font: 13px var(--f-mono); color: var(--ink-2); }
       <div><span class="tag done">deciso</span><p><b>Laboratorio</b>: il pavimento resta a piani (con la griglia le persone in
         moto trovate calano in modo costante); dichiarato come opzione per i pavimenti al chiuso. <b>Strada</b>: non
         riportata, sostituita da ForeLab con più persone.</p></div>
+      <div><span class="tag no">scartato 3/12</span><p><b>Auto parcheggiate su KITTI che escono dal campo della camera</b>: nessuna
+        delle due correzioni (moto dei bordi, associazione per impronta) supera la regola su CODa (13/27, 11/27, 4/27; le ultime due
+        peggiorano le sequenze 0 e 10). <b>Resta paper-v2</b>; la perdita delle auto ferme su KITTI dopo l'uscita dal campo è un limite dichiarato.</p></div>
+      <div><span class="tag no">passo 1 · 3/12</span><p><b>Prima la detection</b>: unire i pezzi della stessa maschera YOLO non cambia
+        i veicoli frammentati (66–72%, dentro la variabilità di 12 ripetizioni). Diagnosi: i pezzi in più sono solo LiDAR, quasi tutti
+        dentro l'oggetto vero e affiancati; la foglia YOLO arriva circa 100 ms dopo e finora dava solo la classe.</p></div>
+      <div><span class="tag todo">passo 1b · 3/12</span><p><b>Foglia in ritardo usata se l'oggetto è fermo</b> (70% dei suoi punti
+        ancora presenti nella scansione nuova): i pezzi uniti salgono da 14 a 68 nella prima finestra. 3 ripetizioni finiscono oggi
+        verso le 15:10; si adotta solo se migliora la detection, pedoni e bici compresi.</p></div>
+      <div><span class="tag todo">memoria della forma</span><p>Quando un oggetto fermo esce dal campo della camera, SINS ricorda la sua
+        superficie vista finora e riunisce i pezzi LiDAR che ci cadono sopra in un solo riquadro. Si cancella se l'oggetto si muove o
+        se il LiDAR vede attraverso. Vale per tutte le classi. Parere di 4 agenti; codice pronto, spento di default. Prova (3 ripetizioni
+        contro paper-v2) sul Dell, con il tuo ok nella sessione del Dell. Criterio di stop: falsi positivi su CODa 0 e 10 non sopra paper-v2.</p></div>
     </div>
   </section>
 
@@ -595,15 +608,16 @@ footer { font: 13px var(--f-mono); color: var(--ink-2); }
       <div><span class="tag done">1/12</span><p><b>Confronto fuori dominio completato</b>: su KITTI DeepFusionMOT con i pesi CODa
         batte SINS. Classi: su CODa mai viste nessun riquadro perso; su KITTI 91 moto non passate ai tracker (i cani sono esclusi
         apposta: nessun tracker ha la classe).</p></div>
-      <div><span class="tag todo">Dell · in corso</span><p><b>EMMC e DeepFusionMOT su KITTI con le moto</b>, più verifica che diano
-        sempre lo stesso risultato. Poi, con il tuo ok nella sessione del Dell, le ripetizioni dei confronti fuori dominio.</p></div>
+      <div><span class="tag done">Dell · 1/12</span><p><b>EMMC e DeepFusionMOT su KITTI con le moto</b>: effetto trascurabile,
+        risultati identici a ogni ripetizione. CenterPoint + SimpleTrack varia di pochissimo (al massimo 0,06). Dal 3/12: prova della
+        memoria della forma, solo con il tuo ok nella sessione del Dell (che va anche esentato dalla regola "solo baseline").</p></div>
       <div><span class="tag todo">laboratorio · in corso</span><p><b>Calcoli su run esistenti</b>: velocità di tutti i metodi,
         stato PD v2 su CODa mai viste, analisi dei fallimenti su KITTI, HOTA su CODa, JRDB e laboratorio.</p></div>
-      <div><span class="tag todo">laboratorio · in corso dall'1/12</span><p><b>Ablation</b> (3 ripetizioni, circa 1,3 giorni di macchina più le attese per il carico di altri utenti): un meccanismo spento alla volta (senza YOLO,
-        senza persistenza fuori campo, senza taglio con le maschere, occlusioni, ancora, assorbimento, modello del suolo) e
-        cambio di sensore sulle stesse sequenze (CODa stereo+ZED / una camera / solo LiDAR; laboratorio RGB-D / solo LiDAR).</p></div>
-      <div><span class="tag todo">portatile</span><p><b>Latenza di tutti i metodi sul tuo PC</b> (CenterPoint su GPU compreso) e
-        di SINS su DOALS e JRDB. In corso: spazio su disco liberato spostando vecchie registrazioni sul NAS.</p></div>
+      <div><span class="tag todo">laboratorio · in corso dall'1/12</span><p><b>Ablation</b> (3 ripetizioni): un meccanismo spento
+        alla volta e cambio di sensore. <b>Laboratorio finito (3/12)</b>: fuori dalla variabilità solo l'ancora statica (−2,1) e il solo
+        LiDAR (−36,5). <b>CODa in corso</b>, rallentata dal carico GLIM di altri utenti (circa 300 run mancanti; disco del PC al 99%).</p></div>
+      <div><span class="tag todo">portatile</span><p><b>Latenza sul tuo PC</b>: fatta per SINS su DOALS e JRDB e per CenterPoint,
+        tracker e Dynablox (5 finestre su 9). LV-DOT verificato sulla sua demo (3/12). Mancano Dynablox 4 finestre, M-detector, LV-DOT laboratorio.</p></div>
       <div><span class="tag todo">portatile + laboratorio</span><p><b>KITTI in tempo reale</b> (da provare, 1/12). Il ritardo nasce
         nel rilevatore, non nel tracker: DBSCAN costa 38–102 ms sulle scansioni dense di KITTI (CODa 17–19) e su 0018 restano
         60–80 ms non ancora attribuiti. Prima i tempi per fase, poi una correzione fisica spenta di default (budget di punti per
@@ -613,7 +627,7 @@ footer { font: 13px var(--f-mono); color: var(--ink-2); }
         Il limite di 20.000 punti agirebbe però anche su CODa (14% delle scansioni) e DOALS (86%); JRDB e laboratorio mai.
         <b>Deciso (2/12):</b> il limite è un'opzione generale di SINS, accesa con una regola dichiarata solo dove paper-v2 non sta nel tempo
         reale sul portatile (qualche run con p90 oltre 100 ms o scansioni perse). Oggi è il caso solo di KITTI: CODa, DOALS, JRDB e laboratorio non cambiano e non vanno rivalutati.
-        Prossimi passi: verifica che il nuovo programma con le opzioni spente dia uscite identiche a paper-v2, poi KITTI valutato una volta
+        Verificato (2/12) che con le opzioni spente le uscite sono identiche a paper-v2; resta KITTI valutato una volta
         come variante dichiarata. Versione del paper invariata.</p></div>
       <div><span class="tag todo">da decidere</span><p><b>Esperimento di navigazione con la velocità</b> (costmap): simulazione,
         robot vero o entrambi. <b>ForeLab</b> con più persone: data da fissare.</p></div>
@@ -622,7 +636,7 @@ footer { font: 13px var(--f-mono); color: var(--ink-2); }
     </div>
   </section>
 
-  <footer>Aggiornato l'1/12/2026 · paper-v2: sins 220a266, jo_sim 260d806b · piano in eval/PIPELINE_FINAL.md, specifiche in
+  <footer>Aggiornato il 3/12/2026 · paper-v2: sins 220a266, jo_sim 260d806b · piano in eval/PIPELINE_FINAL.md, specifiche in
     eval/FINAL_RUN_SPEC.md</footer>
 </div>
 
