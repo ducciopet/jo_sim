@@ -1599,3 +1599,19 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
   KITTI MOTA -24.11 both runs at 40 m (also 25/20 m, every seq identical); JRDB MOTA 26.87 -> 26.84 (max |seq diff| 0.06);
   DOALS IoU scanmean 77.44 both, pooled 76.35 -> 76.36 (max |seq diff| 0.06); lab CSVs byte-identical (Dell). ST's GPU
   non-determinism does not move any reported number.
+
+## 68. L5 ablation: lab arms done (01-03/12); CODa arms running
+- 8 lab arms x 6 seqs x 3 reps, chain_ablation_v2.sh: P S L D A M G O all done (03/12 02:58), 144 runs + 2 automatic reruns
+  (S 1952 r1/r2, rerun_needed by the harness; reruns clean). Latency median 51-65 ms, drops <= 0.17%. No FAILED.
+  The P -> S gap lasted 22 h (01/12 14:27 -> 02/12 12:07): the pause file stayed in place until the end of the D1/D2 scoring. That cost
+  time, not data.
+- QUICK LOOK, not the paper numbers: in-place run_own_eval scores, each arm aligned on its own tracks, dyn-speed 0.3, pooled over 6 seqs,
+  mean (range) of 3 reps. Reference: S2/S2r2/S2r3 from the same evaluator = 96.1 (95.4-97.2). The paper's 96.4 uses the final evaluator
+  with alignment_S2.json; the bootstrap vs S2 with the final evaluator comes after the chain (no heavy scoring during runs).
+  P persist -0.4 | S semdecay +0.7 | L leafconn +0.1 | D disocc +0.5 | A anchor -2.1 (1947 -7.5; reps 90.3-97.4) | M mergebus -0.8 |
+  G grid ground +0.7 | O LiDAR-only 59.6 (-36.5).
+  All except A and O lie inside S2's rep range (1.8 points): the lab cannot separate those switches (6 seqs, 1-3 persons).
+- O (LiDAR-only) per seq: 1942 and 1949 MOTA 0 (0 predictions). Their GT is PD only: the person never moves, and with no camera a track
+  gets no class, so it can only be PD after moving (motion-earned PD, 20 ticks). 1945 99.5, 1952 ~93 (persons moving behind the robot,
+  as on the finals). 1947 58.4 and 1950 ~68: PD recall 0.43-0.46. Zero FP in every O run. This is the expected behaviour of the design,
+  not a fault.
