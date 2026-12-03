@@ -34,3 +34,26 @@ Held RSS 2016 merge/split, Zhang L-shape), Dell review of the baselines' fusion 
 ## Status 3/12
 - Step 0 done: K3 verdict (no tracker fix, stay paper-v2) and the detection noise floor over 12 replicas (eval/results/dev/detq/fovexit/noise_floor.{txt,json}).
 - Step 1 implemented: sins det-maskmerge da69a71, `yolo_leaf_mask_merge` (default off), built in the container (binary kept as preprocessing_node.maskmerge_da69a71; active binary back to paper-v2 c582d7fa). Profile coda_v2mm. Chain eval/scripts/final/chain_maskmerge.sh ready, **not launched: needs the user's OK for laptop runs on 3/12**.
+
+## Shape memory after FOV exit (user 3/12): opinions and synthesis
+Four opinions collected: the lab session, the paper session, a literature agent and a code-review agent.
+- **Why FP (5bd56cb) failed.** It raised false positives (seq 0 767 -> 1163, seq 10 3159 -> 4247) while FN stayed flat. The code review found these mechanisms:
+  - a matched piece became the track: `tr.size` and the KF centre were set from the piece, so the published box was off-centre (FP + FN);
+  - the footprint followed a KF that the piece jumps corrupted;
+  - there was no stillness, class or age condition;
+  - the footprint only grew;
+  - spawns were blocked.
+- **Consensus.**
+  - Memory = points or voxels accumulated only from in-FOV, YOLO-classed detections, only while the track is still.
+  - Merge evidence is surface fit (>= ~70% of a piece's points within ~0.15-0.2 m of the remembered surface), not containment.
+  - Pieces are merged into one detection BEFORE association: they never keep a track alive by themselves and never block spawns.
+  - The box and KF update come from the memory, not from the piece.
+  - Motion onset: a rigid offset of the pieces vs the memory > 0.3 m for 2-3 scans releases it.
+  - Free-space (see-through) evidence drops the memory.
+- **Where.**
+  - Lab, paper and code review: in the tracker. The detector only gets a box and a velocity per track, one scan late.
+  - Literature (Held 2016): merge at segmentation level, never as track life-support.
+  - Synthesis: the memory is held by the track; the merge is a pre-association pass in the tracker (mergeFragments).
+- **Class-agnostic.** The same rule applies to every class. Persons and bikes rarely fragment and are not rigid, so the memory matters only above the fragmentation scale. Every reviewer suggests a geometric condition (extent > ~1.5 m) instead of class names.
+- **Before designing (paper session).** Split the FPs FP added into (i) boxes where no GT ever was vs (ii) GT that had left. (i) is fixed by "classed only"; (ii) by the free-space check.
+- **Freeze.** Any adoption is a declared v3 (new tag) and would require re-running ablation arms M/A. Time-box: 2 days. Kill criterion: FP on seq 0/10 not back to <= B0 with FN no worse.
