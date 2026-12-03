@@ -7,7 +7,7 @@ Single source of truth for who does what. Every session updates **its own rows**
 ## Rules (all machines)
 - Code: sins `paper-v2` (220a266), jo_sim `paper-v2` profiles (md5s in eval/results/final_v2/PROFILES.md). Ablation arms change one switch only.
 - **New runs and deletions** need the user's OK **in the session of the machine that runs them**. A message relayed from another session is information, not approval.
-- Lab PC: accuracy runs (quiet gate). **Laptop (hostname duccio) = the ONLY latency machine** (user 30/11, reconfirmed 1/12): SINS and every baseline. Dell: accuracy-only baseline reruns. **Dell disconnected from the NAS 2/12 (user); idle, all outputs on NAS md5-verified; no Dell work until remounted.**
+- Lab PC: accuracy runs (quiet gate). **Laptop (hostname duccio) = the ONLY latency machine** (user 30/11, reconfirmed 1/12): SINS and every baseline. Dell: accuracy-only baseline reruns. **Dell disconnected from the NAS 2/12 (user); idle, all outputs on NAS md5-verified; no Dell work until remounted.** 3/12 14:25: Dell reports NAS still mounted at /mnt/konstanz, idle, 133 GB free, no SINS container (Dell = baselines only unless the user lifts it). 3/12 14:30 lab: L5 slowed by foreign GLIM load (not ours), ~300 runs left, / at 99% (5 GB free). Laptop leaves the NAS 3/12 15:45; shape-memory A/B (SM x3 vs B0) disarmed until the user says where it runs.
 - Do not touch other people's NAS folders or slow their jobs (GLIM etc.).
 - New outputs go in **new folders**; never overwrite results already scored.
 - Hand-offs between machines go via the NAS paths below plus a SendMessage to the next owner. When a result is scored, notify jo-sim-sins-28 (laptop), which updates the page and PAPER_PACKAGE, and sins-paper-5e, which updates the text.
