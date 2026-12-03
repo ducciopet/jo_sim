@@ -25,6 +25,7 @@ usage: coda_eval.py --run <out bag> --gt <window>_gt.csv --odom <window>_odom [-
 """
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -316,7 +317,7 @@ def main():
     ap.add_argument('--frames', default='all', choices=['all', 'training', 'validation', 'testing'],
                     help="score only the annotated frames of this split of CODa's official per-frame split "
                          "(metadata/<seq>.json ObjectTracking); 'testing' = frames never used to train the learned baselines")
-    ap.add_argument('--coda-root', default='/mnt/nas-imperatore/datasets_SINS/CODa')
+    ap.add_argument('--coda-root', default=os.path.join(os.environ.get('NASROOT', '/mnt/nas-imperatore/datasets_SINS'), 'CODa'))
     ap.add_argument('--out')
     a = ap.parse_args()
     if a.camera_only and not a.cam_json:
