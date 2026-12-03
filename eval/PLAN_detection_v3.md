@@ -30,3 +30,7 @@ Not before the freeze: joint multi-sensor point clustering (replaces the whole f
 
 Sources: eval/analysis/nested/README.md (data + paper/lab session reviews), literature review (FLIC skip links, Bogoslavskyi range image,
 Held RSS 2016 merge/split, Zhang L-shape), Dell review of the baselines' fusion (LV-DOT union merge, Dynablox proximity merge).
+
+## Status 3/12
+- Step 0 done: K3 verdict (no tracker fix, stay paper-v2) and the detection noise floor over 12 replicas (eval/results/dev/detq/fovexit/noise_floor.{txt,json}).
+- Step 1 implemented: sins det-maskmerge da69a71, `yolo_leaf_mask_merge` (default off), built in the container (binary kept as preprocessing_node.maskmerge_da69a71; active binary back to paper-v2 c582d7fa). Profile coda_v2mm. Chain eval/scripts/final/chain_maskmerge.sh ready, **not launched: needs the user's OK for laptop runs on 3/12**.

@@ -1,0 +1,6 @@
+<launch>
+  <!-- upstream run_detector.launch, config untouched; only rviz removed (headless) -->
+  <rosparam file="$(find onboard_detector)/cfg/detector_param.yaml" ns="/onboard_detector" />
+  <node pkg="onboard_detector" type="detector_node" name="detector_node" output="screen" />
+  <node pkg="onboard_detector" type="yolov11_detector_node.py" name="yolov11_detector_node" output="log" />
+</launch>
