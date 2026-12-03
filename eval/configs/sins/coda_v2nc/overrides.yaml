@@ -1,0 +1,11 @@
+# Detection-first step 1c (3/12): as step 1b (mask merge + late-leaf static check) but a late static leaf absorbs
+# fragments and labels, never cuts (fusion_late_leaves_no_cut; sins det-lateleaf-nocut). Fixes 1b's person split.
+base: coda_vjsye2i2pcar1lccbma_v2
+files:
+  dbscan_detector.yaml:
+    dbscan_detector_node:
+      fusion_late_leaves_static_check: true
+      fusion_late_leaves_no_cut: true
+  preprocessing.yaml:
+    preprocessing_node:
+      yolo_leaf_mask_merge: true
