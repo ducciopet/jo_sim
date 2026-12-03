@@ -31,11 +31,11 @@ def inside(px, py, x, y, yaw, l, w, m):
     return abs(dx*c+dy*s) <= l/2+m and abs(-dx*s+dy*c) <= w/2+m
 def grp(c):
     c = c.lower(); return 'person' if c in ('pedestrian', 'person') else ('vehicle' if any(k in c for k in ('car', 'truck', 'vehicle', 'bus', 'van')) else ('bike' if any(k in c for k in ('bike', 'scooter', 'cycl', 'motor')) else 'other'))
-def analyse(run, gt_csv, R):
+def analyse(run, gt_csv, R, topic='/sins/dbscan_detector/fused/detections3d'):
     from rosbags.highlevel import AnyReader
     dets = {}
     with AnyReader([Path(run)]) as r:
-        cs = [c for c in r.connections if c.topic == '/sins/dbscan_detector/fused/detections3d']
+        cs = [c for c in r.connections if c.topic == topic]
         for con, t, raw in r.messages(connections=cs):
             m = r.deserialize(raw, con.msgtype); st = m.header.stamp.sec*10**9 + m.header.stamp.nanosec
             L = []
@@ -91,9 +91,9 @@ def pool(files):
     return out
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('--run'); ap.add_argument('--gt'); ap.add_argument('--range', type=float, default=20.0)
-    ap.add_argument('--out'); ap.add_argument('--pool', nargs='+'); ap.add_argument('--label', default='')
+    ap.add_argument('--out'); ap.add_argument('--pool', nargs='+'); ap.add_argument('--label', default=''); ap.add_argument('--topic', default='/sins/dbscan_detector/fused/detections3d')
     a = ap.parse_args()
-    res = pool(a.pool) if a.pool else analyse(a.run, a.gt, a.range)
+    res = pool(a.pool) if a.pool else analyse(a.run, a.gt, a.range, a.topic)
     for k in sorted(res):
         if k != 'dets_per_frame': print(k, {x: res[k][x] for x in ('n', 'covered', 'one_good', 'fragmented', 'swallowed', 'frags_per_gt', 'mean_best_iou')})
     if a.out: json.dump(res, open(a.out, 'w'), indent=1)
