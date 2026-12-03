@@ -144,16 +144,16 @@ def line(p0, p1, n, noise=0.012):
     t = np.linspace(0, 1, n)[:, None]
     return np.asarray(p0) + t * (np.subtract(p1, p0)) + RNG.normal(0, noise, (n, 2))
 
-def person(cx, cy, n=16):   # LiDAR on a person from above: two rings at slightly different depths on the near side
-    return np.vstack([arc(cx, cy, 0.24, 0.17, n // 2), arc(cx, cy + 0.06, 0.2, 0.13, n // 2)])
+def person(cx, cy, n=16, k=1.0):   # LiDAR on a person from above: two rings at slightly different depths on the near side
+    return np.vstack([arc(cx, cy, 0.24 * k, 0.17 * k, n // 2), arc(cx, cy + 0.06 * k, 0.2 * k, 0.13 * k, n // 2)])
 
 # (a) two people 0.35 m apart: LiDAR sees two clusters; the depth box of the left person also reaches the right one
 A = [Box(person(0.0, 0.0), 'L'), Box(person(0.85, 0.02), 'L'),
      Box(np.vstack([blob(0.0, -0.02, 0.24, 0.16, 45), blob(0.52, -0.06, 0.04, 0.08, 6)]), 'D')]
 # (b) an L-shaped LiDAR cluster (a low wall corner) with a person standing in its corner, LiDAR only. (A depth box inside
 #     a person's box brings a second sensor and is absorbed: in the caption only.)
-B = [Box(np.vstack([line((-1.0, 0.0), (1.0, 0.0), 28), line((-1.0, 0.07), (-1.0, 1.4), 18)]), 'L'),
-     Box(person(-0.3, 0.75), 'L')]
+B = [Box(np.vstack([line((-1.0, 0.0), (1.3, 0.0), 30), line((-1.0, 0.07), (-1.0, 1.25), 16)]), 'L'),
+     Box(person(0.0, 0.85, 22, 1.7), 'L')]
 # (c) two people sitting at the two ends of a low bench: the LiDAR joins people and bench in one cluster; the depth camera
 #     sees the two people (each too small for a mutual match with the whole cluster, IoU < 0.2) as two disjoint boxes, so the
 #     cluster is replaced by them and the bench points go to the nearest person. (If one child were large enough to be
@@ -165,7 +165,7 @@ C = [Box(np.vstack([person(-1.05, 0.05), person(1.05, 0.05), line((-0.8, -0.14),
 #     box of the depth points inside the car's mask.
 D = [Box(np.vstack([blob(0.5, 0.85, 0.45, 0.75, 40), line((0.0, 0.1), (0.0, 1.6), 8)]), 'L'),
      Box(blob(2.15, 0.85, 0.6, 0.7, 45), 'L'),
-     Box(np.vstack([blob(3.6, 0.85, 0.35, 0.75, 35), line((3.98, 0.85), (4.12, 0.85), 3), blob(4.3, 0.85, 0.08, 0.08, 10)]), 'L')]
+     Box(np.vstack([blob(3.6, 0.85, 0.35, 0.75, 35), line((3.98, 0.85), (4.12, 0.85), 3), blob(4.42, 0.85, 0.2, 0.2, 18)]), 'L')]
 LEAF_PTS = blob(1.98, 0.85, 1.98, 0.84, 160)
 LEAF = rect(LEAF_PTS)
 
@@ -185,7 +185,7 @@ mm = 1 / 25.4
 plt.rcParams.update({'font.family': 'sans-serif', 'font.sans-serif': ['Helvetica', 'Arial', 'DejaVu Sans'], 'font.size': 7.5,
                      'pdf.fonttype': 42})
 LID, DEP, NV = '#1F4E79', '#2E8B57', '#8C8C8C'
-FILLS = ['#F4B183', '#B4A7D6', '#A9D18E', '#9DC3E6', '#FFD966']
+FILLS = ['#F4B183', '#8E7CC3', '#A9D18E', '#9DC3E6', '#FFD966']
 cols = [('(a) mutual match', A, outA), ('(b) nesting', B, outB),
         ('(c) over-merged', C, outC), ('(d) leaf merge', D, outD)]
 lims = []
@@ -215,7 +215,8 @@ for c, (title, inp, out) in enumerate(cols):
     for b in naive(inp):
         draw_box(a1, b.poly, NV, fc='#EFEFEF'); a1.scatter(b.pts[:, 0], b.pts[:, 1], s=5, c=NV, lw=0, zorder=3)
     for k, b in enumerate(out):
-        draw_box(a2, b.poly, '#555555', fc=FILLS[k % len(FILLS)]); a2.scatter(b.pts[:, 0], b.pts[:, 1], s=5, c='#333333', lw=0, zorder=3)
+        draw_box(a2, b.poly, 'none', fc=FILLS[k % len(FILLS)], lw=0); a2.scatter(b.pts[:, 0], b.pts[:, 1], s=3.5, c='#333333', lw=0, zorder=3)
+        draw_box(a2, b.poly, '#333333', lw=1.0, z=5)
     lo, hi = lims[c]
     for a in (a0, a1, a2):
         a.set_xlim(lo[0], hi[0]); a.set_ylim(lo[1], hi[1]); a.set_aspect('equal'); a.axis('off')
