@@ -243,3 +243,16 @@ np.float/np.int/np.bool ripristinati per la TrackEval vecchia). Dati: datasets_S
 Il paper riporta solo il test set (etichette non pubbliche); sul training i numeri sono coerenti (AssA quasi identica,
 HOTA +2.4 come atteso su sequenze dove il rilevatore è più preciso). Output completo: deepfusionmot/kitti_training_eval.txt.
 Velocità qui 30 FPS sul portatile (paper ~110 FPS sulla loro macchina).
+
+### LV-DOT sanity run on the upstream demo bag (3/12, laptop, user OK 2/12)
+- `corridor_demo.bag` (cmu.box.com, 12.9 GB, 220 s; Livox `/pointcloud` + RealSense depth/colour + mavros pose: exactly the topics of the
+  upstream `detector_param.yaml`). Upstream config and launch untouched, rviz removed (`lvdot/run_detector_upstream_headless.launch`,
+  `lvdot/run_lvdot_demo.sh`). Outputs on NAS `derived/baselines_ext/lvdot_demo/`.
+- **Run from local disk: works over the whole bag.** 6676 output frames (~30 Hz) over 220.4 s. 98% of frames have YOLO boxes
+  (mean 1.7), 92% have dynamic boxes (mean 2.5 markers), and 38.6 filtered boxes per frame. detector_node uses ~90% of one core.
+- A first run reading the bag straight from the NAS produced only 4.5 s of output: real-time playback of 12 GB is I/O-bound over NFS.
+  It is not an LV-DOT fault. Our lab/CODa LV-DOT inputs are small converted bags on local disk, so they are not affected.
+- `yolov11_detector.py` vis_callback raises `cv_bridge KeyError: 16` once at start (cv_bridge vs OpenCV in the image).
+  It is the same in all 56 earlier LV-DOT run logs. It kills only the annotated-image timer thread. Detection and bbox publishing
+  run in their own timers and continue (visual_bboxes present in 98% of frames), so results are not affected.
+- Conclusion: the upstream build behaves as designed on its own data, so the container is a faithful LV-DOT.
