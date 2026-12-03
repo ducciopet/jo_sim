@@ -1615,3 +1615,12 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
   gets no class, so it can only be PD after moving (motion-earned PD, 20 ticks). 1945 99.5, 1952 ~93 (persons moving behind the robot,
   as on the finals). 1947 58.4 and 1950 ~68: PD recall 0.43-0.46. Zero FP in every O run. This is the expected behaviour of the design,
   not a fault.
+
+## 69. L5: CODa LiDAR-only arm O done (03/12 06:02)
+- dev (9 windows) and unseen (2/3/18, 9 windows) x 3 reps, run_coda_lidaronly.sh, profile coda v2. No FAILED.
+- Quick look, e3 pooled MOTA / recall / precision, mean of 3 reps, rerun files where present (not the selected.json rule; that comes in the
+  final bootstrap):
+  - dev: S2 59.1 / 70.6 / 87.2 vs O 53.0 / 58.6 / 91.9, i.e. MOTA -6.1, recall -12, precision +4.7.
+  - unseen: S2 55.6 / 67.1 / 86.5 vs O 53.7 / 63.6 / 87.3, i.e. MOTA -1.9, recall -3.5.
+- Reading: on CODa the cameras add recall (persons they classify and keep as PD); the LiDAR-only "DBSCAN + KF" reference with SINS's
+  tracker is close on the unseen windows. The gap is much smaller than on the lab (-36.5), where the standing persons need a class.
