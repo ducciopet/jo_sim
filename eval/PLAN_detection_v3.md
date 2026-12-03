@@ -57,3 +57,14 @@ Four opinions collected: the lab session, the paper session, a literature agent 
 - **Class-agnostic.** The same rule applies to every class. Persons and bikes rarely fragment and are not rigid, so the memory matters only above the fragmentation scale. Every reviewer suggests a geometric condition (extent > ~1.5 m) instead of class names.
 - **Before designing (paper session).** Split the FPs FP added into (i) boxes where no GT ever was vs (ii) GT that had left. (i) is fixed by "classed only"; (ii) by the free-space check.
 - **Freeze.** Any adoption is a declared v3 (new tag) and would require re-running ablation arms M/A. Time-box: 2 days. Kill criterion: FP on seq 0/10 not back to <= B0 with FN no worse.
+
+## Step 1 verdict (3/12 12:20): yolo_leaf_mask_merge alone = no effect
+Detection over 3 reps, CODa dev, compared with the 12-replica range (ref):
+
+| class / FOV | metric | MM r1 | MM r2 | MM r3 | ref range |
+|---|---|---|---|---|---|
+| vehicle in | fragmented | 66.3 | 69.8 | 72.3 | 67.0-72.6 |
+| vehicle in | one_good | 24.6 | 21.3 | 19.4 | 17.6-25.0 |
+
+- Vehicles out of FOV, persons and bikes: inside the ref range too (bikes out of FOV fragmented 21.5-21.9 vs max 21.7, i.e. at the edge).
+- Not adopted on its own. Cause (frag_diag + fusion log): late leaves are class-only, so the mask never reached the LiDAR pieces. That is step 1b (late-leaf static check), running.
