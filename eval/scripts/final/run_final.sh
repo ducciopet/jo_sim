@@ -33,6 +33,9 @@ esac
 # manifests kept; if the rerun is flagged too, the better-gated one is kept (quiet over loaded, then lower load5 median) and is
 # marked loaded in the tables. The choice is written to <item>_r<k>/selected.json on the NAS.
 GATE_MAX=${GATE_MAX:-7200}
+# PREFLIGHT (4/12): the container must import what the SINS nodes import at run time (the 14/09 image lacked 'lap')
+[ "$DRY" = 1 ] || [ "${SANITY:-1}" = 0 ] || docker exec jo_sim_sins python3 -c "import lap, ultralytics, torch, cv2" 2>/dev/null \
+  || { echo "FAILED preflight: container jo_sim_sins cannot import lap/ultralytics/torch/cv2"; exit 1; }
 case $DS in   # quiet latency p90 [ms] per dataset, fixed 26/11 from quiet-hours dev medians (FINAL_RUN_SPEC 5), never from a final run
   coda|coda_new) Q=125 ;; kitti) Q=175 ;; doals) Q=104 ;; jrdb) Q=42 ;; lab) Q=115 ;;
 esac; QUIET_P90=${QUIET_P90:-$Q}
@@ -116,6 +119,10 @@ run_one() { local it=$1 k=$2 sfx=$3   # one rep; sfx "" or "_rerun"
   do_ mv $LOCAL/runs/$run $LOCAL/runs/${run}_logs $S/
   do_ "mv $LL $S/$run/load.txt 2>/dev/null || true"
   do_ rm -f $LOCAL/runs/$run.done
+  # 3b. SANITY (4/12, after 81 Dell runs with YOLO dead went unnoticed): exceptions in det.log, SINS outputs and YOLO topics
+  # present in the bag; a failure STOPS the chain and leaves the run in scratch for inspection. SANITY=0 disables,
+  # SANITY_NOYOLO=1 for LiDAR-only arms (no camera topics expected).
+  [ "${SANITY:-1}" = 1 ] && do_ "python3 eval/scripts/final/run_sanity.py $S/$run $S/${run}_logs ${SANITY_NOYOLO:+--no-yolo} | tee -a $S/sanity.log | grep -E '^(FAIL|SANITY)' ; [ \${PIPESTATUS[0]} = 0 ] || { echo 'FAILED sanity $run (left in $S)'; exit 1; }"
   # 4. score (all views of FINAL_RUN_SPEC 3 for this dataset; lab at the end of the dataset)
   # NOSCORE=1 (2/12): no scoring, e.g. KITTI diagnosis runs whose accuracy must stay unseen
   [ $DS = lab ] || [ "${NOSCORE:-0}" = 1 ] || score $it $t $run "$sfx"
