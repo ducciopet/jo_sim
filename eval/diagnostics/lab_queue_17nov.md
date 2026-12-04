@@ -1624,3 +1624,37 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
   - unseen: S2 55.6 / 67.1 / 86.5 vs O 53.7 / 63.6 / 87.3, i.e. MOTA -1.9, recall -3.5.
 - Reading: on CODa the cameras add recall (persons they classify and keep as PD); the LiDAR-only "DBSCAN + KF" reference with SINS's
   tracker is close on the unseen windows. The gap is much smaller than on the lab (-36.5), where the standing persons need a class.
+
+## 70. L5 ablation DONE (04/12 21:31) and scored vs S2 with the final evaluators
+- Chain complete: resume 2 (04/12 08:55-21:31) ran the S coda requeue, L/D/A/M dev, Z and T. Counts on the NAS sins_ablation_v2:
+  every dev/unseen arm 27 runs (+ reruns), lab arms 18, Z and T 24. No FAILED, no disk stop; the 74 "BrokenPipeError" lines are
+  the harmless print-pipe message also present in the finals' log. Requeue files empty. Power profile back to balanced.
+- Loaded runs kept by the selected.json rule (orig and rerun both flagged p90 > 1.5 x quiet, better-gated kept): CODa w1 of
+  A (r1-r3), D (r2, r3), M (r1-r3). w1 under foreign load on 04/12; listed in the summary.
+- Scoring: eval/scripts/analysis/ablation_v2_score.py (pure analysis of the JSONs run_final wrote). CODa e3 'merged' as in
+  make_final_tables.py, reruns per NAS selected.json, S2 = final_v2/coda{,_new}/e3 S2/S2r2/S2r3; lab = mocap summary.json
+  (alignment per tag, 1 m, dyn 0.3), S2 = final_v2/lab/mocap 6 reps. Statistics = bootstrap_claims rule (reps averaged per
+  window, exact sign + permutation, window-cluster bootstrap only with >= 10 windows, i.e. only on CODa dev+unseen pooled).
+  -> eval/results/final_v2/ablation/ablation_v2_summary.json, copy on the NAS sins_ablation_v2/scores/.
+- Pooled MOTA, arm vs S2 (diff; 95% CI on CODa all 18 windows; verdict):
+  | arm | lab (S2 96.4) | CODa dev (59.1) | CODa unseen (55.6) | CODa all (57.2), CI, verdict |
+  | P persistence off | 95.7 (-0.6) | 61.2 (+2.1, 8/9 windows, exact p 0.04/0.01) | 55.4 (-0.2) | 58.0 (+0.8) [-0.0,+2.0] comparable |
+  | S semantic decay off | 96.8 (+0.4) | 49.1 (-10.1) | 54.8 (-0.9, 8/9 worse) | 52.2 (-4.9) [-9.9,-1.7] WORSE |
+  | L leaf connectivity off | 96.2 (-0.2) | 58.7 (-0.5) | 55.1 (-0.5) | 56.7 (-0.5) [-1.7,+0.5] comparable |
+  | D disocclusion off | 96.6 (+0.2) | 55.2 (-3.9) | 53.2 (-2.4) | 54.1 (-3.1) [-5.4,-1.6] WORSE |
+  | A static anchor off | 94.0 (-2.3, 0/5 better, p 0.06) | 59.4 (+0.3) | 56.3 (+0.6) | 57.6 (+0.5) [-0.6,+2.0] comparable |
+  | M mergebus | 95.2 (-1.1) | 58.0 (-1.1) | 55.7 (+0.1) | 56.7 (-0.4) [-1.4,+0.9] comparable |
+  | G grid ground (lab) | 96.7 (+0.4) | - | - | - |
+  | O LiDAR-only | 59.6 (-36.8) | 53.0 (-6.1) | 53.7 (-1.9) | 53.4 (-3.8) [-8.2,+1.4] comparable |
+  | Z ZED only (seqs 0+10, 8 windows; S2 54.3) | - | 51.1 (-3.2) comparable | | |
+  | T stereo only (seqs 0+10, 8 windows; S2 54.3) | - | 59.2 (+5.0, 5/8, p 0.73/0.09) comparable | | |
+- Reading:
+  - Two switches are significant on CODa: semantic decay (-4.9; FP about 3x S2 on w1, 10_w1, 10_w4 in every rep, FN unchanged:
+    without decay a once-classified static object keeps its class and is reported) and disocclusion (-3.1, worse in 15/18 windows).
+  - Lab: no arm is separable from S2 except O (persons standing still need a class: 1942/1949 at 0, see 68); A -2.3 is 0/5 better
+    but p 0.06 (6 seqs). The lab cannot resolve the other switches.
+  - P (persistence off) is +2.1 on dev (exact tests p < 0.05 on 9 windows) but -0.2 on unseen; pooled CI touches 0: comparable.
+    Persistence's purpose is identity after FOV exit, not MOTA; its effect belongs to the persistence/identity view (L2 HOTA).
+  - LiDAR-only: -3.8 pooled, CI includes 0 (dev -6.1, unseen -1.9); recall is what the cameras add.
+  - Camera swap on seqs 0/10: stereo-only 59.2 vs both cameras 54.3 vs ZED-only 51.1, 8 windows, not significant. Not a tuning
+    signal (no profile change after the freeze); reported as is.
