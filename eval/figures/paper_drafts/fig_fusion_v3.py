@@ -25,7 +25,7 @@ from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
 RNG = np.random.default_rng(7)
-MARGIN, IOU_MATCH, NEST, ATTACH, CHILD_OV = 0.05, 0.2, 0.8, 0.4, 0.1
+MARGIN, IOU_MATCH, NEST, ATTACH, CHILD_OV, Z_MATCH, Z_NEST = 0.05, 0.2, 0.8, 0.4, 0.1, 0.3, 0.6
 LEAF_MARGIN, LEAF_IN, MIN_PTS = 0.10, 0.5, 8
 
 def rect(pts):
@@ -45,12 +45,16 @@ def iou(a, b, m=0.0):
     return i / (a.area + b.area - i) if i > 0 else 0.0
 
 class Box:
-    def __init__(self, pts, src):            # src: set of sensors {'L'}, {'D'}
-        self.pts, self.src = np.asarray(pts, float), set(src)
+    def __init__(self, pts, src, z=(0.0, 1.7)):   # src: set of sensors {'L'}, {'D'}; z: height range above the floor [m]
+        self.pts, self.src, self.z = np.asarray(pts, float), set(src), tuple(z)
         self.poly = rect(self.pts)
 
 def merged(boxes):
-    return Box(np.vstack([b.pts for b in boxes]), set().union(*[b.src for b in boxes]))
+    return Box(np.vstack([b.pts for b in boxes]), set().union(*[b.src for b in boxes]),
+               (min(b.z[0] for b in boxes), max(b.z[1] for b in boxes)))
+
+def zfrac(a, b, ref):   # height overlap of a and b divided by the height of ref (box_fusion.hpp zOverlapFraction / obbNested)
+    ov = min(a.z[1], b.z[1]) - max(a.z[0], b.z[0]); return ov / max(ref.z[1] - ref.z[0], 1e-6)
 
 def phase1(boxes):
     """mutual best match between boxes of different sensors (union-find over the mutual pairs)"""
@@ -59,6 +63,8 @@ def phase1(boxes):
     for i in range(n):
         for j in range(n):
             if i != j and boxes[i].src != boxes[j].src:
+                small = boxes[i] if boxes[i].z[1] - boxes[i].z[0] <= boxes[j].z[1] - boxes[j].z[0] else boxes[j]
+                if zfrac(boxes[i], boxes[j], small) < Z_MATCH: continue          # height overlap of the shorter box >= 0.3
                 M[i, j] = iou(boxes[i].poly, boxes[j].poly, MARGIN)
     adj = np.zeros((n, n), int)
     for i in range(n):
@@ -81,6 +87,7 @@ def phase2(groups):
             if p == c or groups[p].poly.area <= groups[c].poly.area * 1.02: continue
             cont = groups[c].poly.intersection(groups[p].poly).area / groups[c].poly.area
             if cont < NEST or cont <= best: continue
+            if zfrac(groups[c], groups[p], groups[c]) < Z_NEST: continue          # >= 60% of the child's height inside
             new_src = bool(groups[c].src - groups[p].src)
             d = cKDTree(groups[p].pts).query(groups[c].pts)[0].min()
             if not new_src and d > ATTACH: continue
@@ -94,7 +101,7 @@ def phase2(groups):
             near = [[] for _ in kids]
             for q in groups[i].pts:
                 near[int(np.argmin([k.poly.distance(Point(q)) for k in kids]))].append(q)
-            return [merged([k, Box(nr, groups[i].src)]) if nr else k for k, nr in zip(kids, near)]
+            return [merged([k, Box(nr, groups[i].src, k.z)]) if nr else k for k, nr in zip(kids, near)]
         return [merged([groups[i]] + kids)]
     return [x for i in range(g) if parent[i] < 0 for x in resolve(i)]
 
@@ -123,7 +130,8 @@ def leaf_refine(objs, leaf):
     allp = np.vstack([objs[best].pts] + [objs[k].pts for k in absorb])
     keep = np.array([inside(q) for q in allp])
     src = set().union(*[objs[k].src for k in [best] + absorb])
-    out = [Box(allp[keep], src)] + [Box(c, src) for c in dbscan(allp[~keep])]
+    zz = (min(objs[k].z[0] for k in [best] + absorb), max(objs[k].z[1] for k in [best] + absorb))
+    out = [Box(allp[keep], src, zz)] + [Box(c, src, zz) for c in dbscan(allp[~keep])]
     return out + [o for k, o in enumerate(objs) if k != best and k not in absorb], absorb
 
 def naive(boxes):
@@ -147,25 +155,28 @@ def line(p0, p1, n, noise=0.012):
 def person(cx, cy, n=16, k=1.0):   # LiDAR on a person from above: two rings at slightly different depths on the near side
     return np.vstack([arc(cx, cy, 0.24 * k, 0.17 * k, n // 2), arc(cx, cy + 0.06 * k, 0.2 * k, 0.13 * k, n // 2)])
 
-# (a) two people 0.35 m apart: LiDAR sees two clusters; the depth box of the left person also reaches the right one
-A = [Box(person(0.0, 0.0), 'L'), Box(person(0.85, 0.02), 'L'),
-     Box(np.vstack([blob(0.0, -0.02, 0.24, 0.16, 45), blob(0.52, -0.06, 0.04, 0.08, 6)]), 'D')]
-# (b) an L-shaped LiDAR cluster (a low wall corner) with a person standing in its corner, LiDAR only. (A depth box inside
+# (a) two people 0.3 m apart, both seen by the LiDAR and by the depth camera. The depth boxes sit 0.15 m to the right of the
+#     LiDAR ones (a small extrinsic or timing offset), so the left person's depth box also overlaps the right person's LiDAR
+#     box: merging every overlap would chain all four boxes into one object; the mutual best match pairs them correctly.
+A = [Box(person(0.0, 0.0), 'L', (0.0, 1.75)), Box(person(0.72, 0.02), 'L', (0.0, 1.7)),
+     Box(blob(0.2, -0.02, 0.22, 0.15, 40), 'D', (0.2, 1.7)), Box(blob(0.92, 0.0, 0.22, 0.15, 40), 'D', (0.2, 1.65))]
+# (b) an L-shaped LiDAR cluster (the corner of a 2 m hedge, so the height test passes and only the evidence decides) with a person standing in its corner, LiDAR only. (A depth box inside
 #     a person's box brings a second sensor and is absorbed: in the caption only.)
-B = [Box(np.vstack([line((-1.0, 0.0), (1.3, 0.0), 30), line((-1.0, 0.07), (-1.0, 1.25), 16)]), 'L'),
-     Box(person(0.0, 0.85, 22, 1.7), 'L')]
+B = [Box(np.vstack([line((-1.0, 0.0), (1.3, 0.0), 30), line((-1.0, 0.07), (-1.0, 1.25), 16)]), 'L', (0.0, 2.0)),
+     Box(person(0.0, 0.85, 22, 1.7), 'L', (0.0, 1.75))]
 # (c) two people sitting at the two ends of a low bench: the LiDAR joins people and bench in one cluster; the depth camera
 #     sees the two people (each too small for a mutual match with the whole cluster, IoU < 0.2) as two disjoint boxes, so the
 #     cluster is replaced by them and the bench points go to the nearest person. (If one child were large enough to be
 #     mutually matched to the cluster, the rule would not fire: it is rare by construction.)
-C = [Box(np.vstack([person(-1.05, 0.05), person(1.05, 0.05), line((-0.8, -0.14), (0.8, -0.14), 18), line((-0.8, 0.16), (0.8, 0.16), 16)]), 'L'),
-     Box(blob(-1.05, 0.05, 0.21, 0.15, 35), 'D'), Box(blob(1.05, 0.05, 0.21, 0.15, 35), 'D')]
+C = [Box(np.vstack([person(-1.05, 0.05), person(1.05, 0.05), line((-0.8, -0.14), (0.8, -0.14), 18), line((-0.8, 0.16), (0.8, 0.16), 16)]), 'L', (0.0, 1.3)),
+     Box(blob(-1.05, 0.05, 0.21, 0.15, 35), 'D', (0.4, 1.3)), Box(blob(1.05, 0.05, 0.21, 0.15, 35), 'D', (0.4, 1.3))]
+RNG = np.random.default_rng(int(__import__('os').environ.get('SEED_D', 3)))
 # (d) a parked car seen from above: glass returns nothing, so the LiDAR gives three pieces (hood, roof, trunk) between the
 #     windscreen and the rear window; the trunk piece is joined to a pole 0.3 m behind the car. The on-time YOLO leaf is the
 #     box of the depth points inside the car's mask.
-D = [Box(np.vstack([blob(0.5, 0.85, 0.45, 0.75, 40), line((0.0, 0.1), (0.0, 1.6), 8)]), 'L'),
-     Box(blob(2.15, 0.85, 0.6, 0.7, 45), 'L'),
-     Box(np.vstack([blob(3.6, 0.85, 0.35, 0.75, 35), line((3.98, 0.85), (4.12, 0.85), 3), blob(4.42, 0.85, 0.2, 0.2, 18)]), 'L')]
+D = [Box(np.vstack([blob(0.5, 0.85, 0.45, 0.75, 40), line((0.0, 0.1), (0.0, 1.6), 8)]), 'L', (0.3, 1.0)),
+     Box(blob(2.15, 0.85, 0.6, 0.7, 45), 'L', (1.15, 1.5)),
+     Box(np.vstack([blob(3.6, 0.85, 0.35, 0.75, 35), line((3.98, 0.85), (4.12, 0.85), 3), blob(4.42, 0.85, 0.2, 0.2, 18)]), 'L', (0.0, 2.4))]
 LEAF_PTS = blob(1.98, 0.85, 1.98, 0.84, 160)
 LEAF = rect(LEAF_PTS)
 
@@ -173,6 +184,7 @@ LEAF = rect(LEAF_PTS)
 outA = phase2(phase1(A)); outB = phase2(phase1(B)); outC = phase2(phase1(C))
 fusD = phase2(phase1(D)); outD, absD = leaf_refine(fusD, LEAF)
 print('a', len(outA), 'b', len(outB), 'c', len(outC), 'd fused', len(fusD), '-> leaf', len(outD), 'absorbed', absD)
+assert len(naive(A)) == 1 and len(naive(D)) == 3, 'row 2 does not show the contrast'
 assert len(outA) == 2 and len(outB) == 2 and len(outC) == 2 and len(fusD) == 3 and len(outD) == 2, 'scene does not show the rule'
 for name, out in (('a', outA), ('b', outB), ('c', outC), ('d', outD)):   # the outputs of every rule are separate objects
     for x in range(len(out)):
