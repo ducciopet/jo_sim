@@ -45,6 +45,7 @@ Single source of truth for who does what. Every session updates **its own rows**
 | D7 | Dell | paper queue 5/12 (scoring/inventory only, outputs final_v2/dell_5dec + NAS derived/final_v2_dell_5dec): 1) A3 velocity CODa all splits; 2) A12 datasets table; 3) A13 baseline coverage + Dynablox crash rate; 4) A16 limitations numbers on S2; 5) A2/L3 KITTI failure analysis (not the sealed v2pbjgft) | NAS | scoring only | sent 5/12 17:30 |
 | T5 | laptop | C: PARAMS_v2.md (all five frozen profiles flattened) for tab:params | local cfg copies | — | done 5/12 |
 | U3 | user | K2 KITTI real-time variant v2pbjgft: unseal the 1-rep scores (KRT, already computed, sealed) or run 2 more reps on the lab (OK in the lab session) | — | — | open |
+| T6 | laptop | when back on the NAS: copy laptop-only baseline outputs to the NAS (bags/deepfusionmot_out, bags/unimt_out, bags/lvdot_out CODa 0/10/11/12) -> derived/baselines_ext/laptop_archive/ (A13 gap) | NAS | — | open |
 | U1 | user | ForeLab multi-person recording date | — | — | open |
 | U2 | user | Exp 8 protocol: simulation / real robot / both | — | — | open |
 
