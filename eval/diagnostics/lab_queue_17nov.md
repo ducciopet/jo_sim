@@ -1689,3 +1689,29 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
   | G | 94.1 / 93.6 / 1.4 | - | - | - |
   S keeps more PD (PD F1 +4.3 overall) at about 1.5x the false reports; D's MOTA loss is false reports (+34%). O dev: no PD
   output at all (F1 undefined, i.e. 0).
+
+## 72. Paper L1 + A9: CODa tables SINS v2 vs baselines, pdprev on 2/3/18, HOTA / recall / precision / IDSW (laptop queue 05/12)
+- eval/scripts/analysis/paper_a9_tables.py -> final_v2/analysis/a9_tables.json (make_final_tables pooled() and verdict(), merged
+  level; + pooled IDSW, false/min, annotated frames). Analysis only.
+- HOTA for the dev and 11/12 baselines: EMMC, Dynablox, M-detector rescored 05/12 (final_v2/analysis/a9_rescore, current
+  coda_eval, args from the stored config of each JSON); fp/fn/idsw/num_gt identical in all 90 files. EM, ST, DFM, LV-DOT dev
+  outputs are not on this PC or the NAS: their dev/11-12 HOTA stays n/a (laptop may have them).
+- Annotated frames: unseen 2/3/18 2090 (testing split 293); dev 2377 (337); 11/12 1568 (220). GT objects (e3): 15749 / 12531 / 9957.
+- L1, pdprev on 2/3/18 (all frames), mean of reps: MOTA / HOTA / IDF1 / recall / precision / IDSW / F1 D / F1 PD:
+  | SINS v2 | 44.5 / 47.7 / 58.7 / 53.4 / 86.8 / 153 / 79.6 / 12.4 |
+  | SINS v1 | 44.5 / 47.5 / 57.0 / 53.7 / 86.9 / 229 / 79.8 / 12.2 | comparable 4/9 |
+  | EMMC | 53.7 / 54.9 / 65.3 / 71.9 / 81.2 / 311 / 91.9 / 14.3 | comparable 3/9 |
+  | EagerMOT 1 cam | 48.9 / 53.7 / 61.8 / 66.1 / 80.7 / 291 / 89.2 / 8.8 | comparable 3/9 |
+  | ST (CenterPoint CODa) | 45.0 / 54.2 / 66.3 / 73.1 / 72.9 / 186 / 93.1 / 18.3 | comparable 5/9 |
+  | CPZ10 | 15.4 / 40.7 / 53.0 / 60.7 / 58.0 / 263 | SINS better 8/9 |
+  | DFM | 17.7 / 30.3 / 31.8 / 20.4 / 89.2 / 42 | SINS better 9/9 |
+  | Dynablox | 6.0 / 30.8 / 34.3 / 56.5 / 54.6 / 731 | SINS better 9/9 |
+  | M-detector | -45.0 / 5.0 / 1.3 / 50.9 / 51.8 / 9852 | SINS better 9/9 |
+  (CPZ1 and LV-DOT have no pdprev JSONs on the NAS.)
+- Dev (9 windows) e3: SINS v2 58.6 / HOTA 56.3 / IDF1 67.3 / rec 70.7 / prec 86.6 / IDSW 148; EMMC 57.5 / 62.0 / 71.3 / 74.9 / 82.2 / 146;
+  EM 52.1 / n/a / 67.7 / 69.2 / 81.3 / 143; ST 52.1 / n/a / 72.9 / 76.2 / 76.3 / 55; CPZ10 23.9 / 45.5; CPZ1 -22.7 / 25.9;
+  DFM 19.2 / n/a / 32.8 / 20.1 / 96.5 / 19; Dynablox -45.5 / 28.9 / 27.3 / 59.8 / 36.9 / 405; M-detector -84.0 / 4.9 / 1.1 / 58.7 / 39.7 / 6729.
+- Exposed 11/12 (6 windows) e3: SINS v2 45.3 / 48.1 / 59.6 / 60.2 / 81.6 / 132; EMMC 71.4 / 61.0 / 74.1 / 91.5 / 83.0 / 137;
+  EM 48.1 / n/a / 61.2 / 63.3 / 81.5 / 78; ST 58.0 / n/a / 75.3 / 92.8 / 73.0 / 46; DFM 35.6 / n/a / 50.0 / 38.0 / 95.2 / 53;
+  LV-DOT 0.0 / n/a / 0.1 / 2.5 / 98.4 / 245; Dynablox -86.7 / 21.7 / 24.8 / 58.0 / 29.5 / 608; M-detector -76.0 / 5.3 / 1.7 / 54.6 / 39.2 / 4576.
+  Testing-frame variants of every table are in the JSON.
