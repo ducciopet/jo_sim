@@ -13,8 +13,8 @@
 set -u
 cd ~/Desktop/jo_sim_sins
 export NASROOT=${NASROOT:-/mnt/konstanz/datasets_SINS}
-N=$NASROOT/derived/sins_final/dev/shapemem_dell/coda; CW=$NASROOT/derived/coda_windows
-O=eval/results/dev/shapemem_dell; D=$O/diag1c; mkdir -p $D; REP=$O/DIAG_1c.txt; : > $REP
+N=$NASROOT/derived/sins_final/dev/shapemem_dell2/coda; CW=$NASROOT/derived/coda_windows
+O=eval/results/dev/shapemem_dell2; D=$O/diag1c; mkdir -p $D; REP=$O/DIAG_1c.txt; : > $REP
 W="w1 w2 w3 10_w1 10_w2 10_w3 10_w4 10_w5 16_w1"
 cw() { [[ $1 == *_* ]] && echo coda$1 || echo coda0_$1; }
 bag() { local d=$N/$1/$2_r$3; [ -f $d/selected.json ] && grep -q '"rerun"' $d/selected.json && d=${d}_rerun; ls -d $d/*_v2_$(cw $2) 2>/dev/null | head -1; }
@@ -59,5 +59,5 @@ echo "== 4) NC late-leaf counters per window (r1, last log line)" | tee -a ../..
 for w in $W; do b=$(bag NC $w 1); [ -n "$b" ] && echo "$w: $(grep -h 'fused leaves:' ${b}_logs/det.log | tail -1 | sed 's/.*late leaves/late leaves/')" >> ../../../$REP; done
 cd ../../..
 [ -s $D/err.log ] && { echo "-- errors:"; tail -5 $D/err.log; } >> $REP
-mkdir -p $NASROOT/derived/sins_final/dev/shapemem_dell/scores && cp -r $REP $D $NASROOT/derived/sins_final/dev/shapemem_dell/scores/
+mkdir -p $NASROOT/derived/sins_final/dev/shapemem_dell2/scores && cp -r $REP $D $NASROOT/derived/sins_final/dev/shapemem_dell/scores/
 echo "DIAG 1c DONE $(date '+%d/%m %T')" | tee -a $REP
