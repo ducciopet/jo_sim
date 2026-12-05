@@ -176,7 +176,7 @@ def from_coda(a):
     import coda_eval as ce
     from harness.ros_io import load_obstacles, load_odometry
     odom = load_odometry(a.odom)
-    ns = argparse.Namespace(camera_only=False, dyn_speed=0.3, ignore_undefined=True, min_pts=1, min_range=1.2,
+    ns = argparse.Namespace(camera_only=a.camera_only, dyn_speed=0.3, ignore_undefined=True, min_pts=1, min_range=1.2,
                             pd_everywhere=False, pd_prev_observable=False, range=a.range, state_buffer=0.0)
     gt, ign, frames, _ = ce.build_gt(a.gt_csv, odom, ns)
     # GT velocity from ALL annotated rows of each object (not only the scored ones), then keep the scored rows
@@ -190,8 +190,8 @@ def from_coda(a):
         pred, _, _ = load_obstacles(a.run)
     else:
         pred = ce.load_csv_tracks(a.run)
-    fargs = argparse.Namespace(range=a.range, min_range=1.2, max_height=2.5, camera_only=False,
-                               ignore_dist=1.0, ignore_box=False, extra_ignore=None)
+    fargs = argparse.Namespace(range=a.range, min_range=1.2, max_height=2.5, camera_only=a.camera_only, cam_json=a.cam_json,
+                               ignore_dist=1.0, ignore_box=False, extra_ignore=a.extra_ignore, extra_ignore_dist=0.3, extra_ignore_dt=0.5)
     pred, _, _ = ce.filter_pred(pred, ign, frames, odom, ce.odom_ground_z(a.odom), fargs)
     rv, pred = with_velocities(raw[['t_ns', 'track_id', 'x', 'y']], pred)
     keep = objects(gt)[['t_ns', 'track_id', 'x', 'y']]
@@ -209,6 +209,10 @@ def main():
     ap.add_argument('--method', default='sins', choices=['sins', 'csv'])
     ap.add_argument('--range', type=float, default=20.0)
     ap.add_argument('--match-dist', type=float, default=1.0)
+    # 5/12: the e3 options of KITTI (camera view) and JRDB (panorama-only objects ignored), as coda_eval; defaults = off
+    ap.add_argument('--camera-only', action='store_true')
+    ap.add_argument('--cam-json')
+    ap.add_argument('--extra-ignore')
     ap.add_argument('--pool', nargs='+')
     ap.add_argument('--out', required=True)
     a = ap.parse_args()

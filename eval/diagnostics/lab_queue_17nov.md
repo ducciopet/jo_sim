@@ -1740,3 +1740,26 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
   | EagerMOT | 47.5 | 53.9 | 0.0 | 13.2/13.9/13.5 | 97.9 / 8.7 | 4.1 / 4.1 | 100% (3) |
   Inside the FOV the persons are mostly standing (PD rows 1219 of 1340 per rep); a D-only method finds them as D or not at all.
 - Timeline CSV (seq 1952, most GT state changes: 7): t_s, gt_id, gt_state, in_fov, sins_state (missed if unmatched), sins_id; S2 rep 1.
+
+## 74. Paper A3: velocity accuracy on KITTI and JRDB; lab numbers confirmed (laptop queue 05/12)
+- eval/scripts/analysis/velocity_kitti_jrdb.py; velocity_eval.py got --camera-only/--cam-json/--extra-ignore (defaults off: CODa
+  and lab unchanged) so KITTI is scored in the e3 view (camera-only, 40 m) and JRDB in its e3 view (15 m, pano ignored).
+  Pooled -> final_v2/velocity/{kitti,jrdb}_<method>_pooled.json; per-run JSONs (66 MB, matched pairs) on the NAS
+  sins_final_v2/velocity_runs/, not in git. SINS v2 3 reps (rerun per selected.json); baselines 1 rep. No baseline CSV has
+  vx,vy: they have 'derived' only (causal 0.5 s displacement, same for every method).
+- Speed error median / p90 [m/s], heading error median [deg], spurious motion (GT still, pred > 0.3 m/s), coverage
+  (GT-moving rows matched / with a velocity):
+  | KITTI SINS v2 own | 0.128 / 0.639 | 3.7 | 62.2% | 48.9 / 48.9 |
+  | KITTI SINS v2 derived | 0.138 / 0.625 | 4.2 | 57.8% | 48.9 / 44.2 |
+  | KITTI ST derived | 0.096 / 0.376 | 3.1 | 31.9% | 51.9 / 48.8 |
+  | KITTI EMMC derived | 0.111 / 0.422 | 3.4 | 41.3% | 55.1 / 51.3 |
+  | KITTI DFM derived | 0.099 / 0.372 | 3.1 | 38.5% | 48.3 / 43.3 |
+  | JRDB SINS v2 own | 0.103 / 0.306 | 5.9 | 17.1% | 53.7 / 53.7 |
+  | JRDB SINS v2 derived | 0.110 / 0.323 | 6.3 | 17.5% | 53.7 / 48.4 |
+  | JRDB ST derived | 0.146 / 0.546 | 8.2 | 25.4% | 52.1 / 50.1 |
+  KITTI SINS own by GT speed: 0.3-1 m/s 0.164 (heading 8.0), 1-2 0.099 (4.3), 2-5 0.248 (2.3), >= 5 0.478 (1.6).
+  KITTI "still" is mostly parked cars: SINS's spurious motion there (median predicted speed 0.45 m/s) is the partial-view
+  centroid slide diagnosed in K3 (8cef395d), not a scoring artefact; the CODa-trained box detectors give fuller boxes.
+- Lab numbers the paper cites, confirmed from final_v2/velocity/lab_sins_v2_pooled_36runs.json (6 seqs x 6 reps):
+  coverage 99.3% matched-moving (own); derived speed error median 0.086 m/s, heading 6.0 deg, spurious 1.8%;
+  own (Kalman) speed error median 0.101 m/s, heading 7.9 deg (own spurious 2.5%). Label each number as own or derived.
