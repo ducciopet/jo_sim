@@ -1763,3 +1763,23 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
 - Lab numbers the paper cites, confirmed from final_v2/velocity/lab_sins_v2_pooled_36runs.json (6 seqs x 6 reps):
   coverage 99.3% matched-moving (own); derived speed error median 0.086 m/s, heading 6.0 deg, spurious 1.8%;
   own (Kalman) speed error median 0.101 m/s, heading 7.9 deg (own spurious 2.5%). Label each number as own or derived.
+
+## 75. Paper A8 map experiment: NOT done, needs new runs (laptop queue 05/12)
+- The tooling exists (eval/scripts/run_glim_map.sh -> eval/map_eval.py -> eval/map_table.py: ghost voxels, static kept), but the
+  only map runs are campaign r9a (eval/results/map_r9a_*.json, 26/10, pre-SINS-v2 detectors). No GLIM map bag exists for the
+  paper-v2 S2 obstacles (searched the NAS derived/ and bags/). A paper-v2 table needs new GLIM replays per seq x variant
+  (none, none2, SINS D, SINS D+PD, Dynablox, LV-DOT): new runs, so it waits for the user's OK in the lab session.
+
+## 76. Xu RGB-D baseline on the lab, final evaluator (laptop queue 05/12, L7 item 5)
+- eval/scripts/analysis/lab_xu_final.py (executes lab_baselines_final.py's header verbatim: same evaluator, options, aggregation)
+  -> final_v2/lab/xu_eval.json. Inputs NAS baselines_ext/xu/lab_laptop/xu{F,F2,F3}_<seq>.bag (18), topic
+  /onboard_detector/dynamic_bboxes, ids not persistent (as LV-DOT).
+- full: MOTA -1.9 (all 3 reps), MODA 3.9, IDF1 0.2, recall 5.9, false/min 12.0, D F1 5.4-5.9. dynamic_only: MOTA -14.0
+  (-14.7..-13.6), recall 3.2, false/min 38.5. merged: as full.
+- Sanity: the detector ran for the whole sequences (no errors in detector.log; /onboard_detector/tracked_bboxes 3-4.4 boxes per
+  message in 1942/1950), but it flags very few as dynamic (dynamic_bboxes non-empty in 23/1954 messages on 1942, 187/1798 on
+  1950). A measured near-zero, like LV-DOT outdoors, not a pipeline failure.
+- Extrinsic residual after ICP on the lab: never measured against a reference. What exists: the SINS lab final logs
+  (sins_final_v2/lab/*/det.log, calibration_icp_node) report per accepted ICP solve an inlier fraction 0.475-0.478 and an
+  optimiser cost (no unit, not a residual in m); the 5 accepted solves of 1942 r1 spread by 1.4 / 4.1 / 5.5 cm in
+  translation and 0.6 / 3.0 / 0.2 deg in roll/pitch/yaw (repeatability, not accuracy).
