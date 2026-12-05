@@ -1783,3 +1783,26 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
   (sins_final_v2/lab/*/det.log, calibration_icp_node) report per accepted ICP solve an inlier fraction 0.475-0.478 and an
   optimiser cost (no unit, not a residual in m); the 5 accepted solves of 1942 r1 spread by 1.4 / 4.1 / 5.5 cm in
   translation and 0.6 / 3.0 / 0.2 deg in roll/pitch/yaw (repeatability, not accuracy).
+
+## 77. Paper A8 map on paper-v2 DONE (user OK 05/12 in the lab session) + extras + internal baseline v1
+- eval/scripts/final/run_map_v2.sh (a90a9be9): GLIM alone (run_glim_map.sh, map_eval.py unchanged = r9a protocol) per lab seq x
+  none / none2 / v2d (S2 r1, DYNAMIC) / v2dpd (S2 r1, D+PD, deployed) / Dynablox F / LV-DOT F; 36 runs 18:40-20:34, all gate quiet
+  (foreign load), inputs filtered locally (LiDAR, IMU, static TF). Map bags on NAS sins_map_v2/<seq> (md5-verified; the GLIM
+  config symlinks cannot live on the NAS, listed in SYMLINKS.txt), local scratch removed.
+- final_v2/map/map_v2_<seq>.json, eval/tables/map_v2.csv (map_table.py --campaign v2). Ghost voxels summed over 6 seqs,
+  person removed vs none, static kept (vs none, 1.5 m from the person's path) mean / min:
+    none 23216 (0%) | none2 23218 (GLIM noise, static kept 98.6 / 98.1)
+    SINS v2 D 5132 (77.9%) 97.4 / 95.5 | SINS v2 D+PD 2609 (88.8%) 97.5 / 96.2
+    Dynablox 3221 (86.1%) 98.7 / 98.3 | LV-DOT 3435 (85.2%) 98.2 / 96.5
+  r9a (26/10) for reference: v2dpd 91.4%, v1dpd 83.1%, Dynablox 86.1%, LV-DOT 90.5%. 1942 and 1949 have few ghost voxels
+  (still person; none 141 / 183); Dynablox publishes nothing on 1942 and 1949 (all 3 reps), so its map there = none.
+- Extras (eval/scripts/analysis/map_extras_v2.py -> final_v2/map/map_extras_v2.json): static kept excluding 0.8 m (instead of
+  1.5 m) of the person's path: none2 98.7, D 96.6, D+PD 96.5 (min 94.8), Dynablox 98.0, LV-DOT 97.2. Frame-wise masking
+  baseline (S2 boxes per scan) and mocap ORACLE: NOT valid post hoc, off by default: the S2 boxes sit 0.37-0.5 m from the
+  nearest scan point with either transform (GLIM per-scan pose vs shared EKF odometry), raw boxes contain no points. A valid
+  version = 2 more GLIM variants (BBOX rejection, frame-wise: no margin / buffer / velocity inflation; oracle = mocap boxes),
+  12 runs (~40 min): needs the user's OK. DUFOMap not installed: skipped.
+- Internal baseline v1 (jo_detector, own_r9a/<seq>/v1/tracks.csv, laptop run 14/10, 1 rep, commit e2bd34ae dirty, raw bags gone):
+  eval/scripts/analysis/lab_v1_internal.py (A6 evaluator verbatim) -> final_v2/lab/v1_internal_eval.json. MOTA 82.6, IDF1 60.2,
+  recall 92.1, false/min 51.7, IDSW 27, MCC 0.894, D F1 92.1, PD F1 89.6, out-of-FOV PD correct 60.9. Pooled counts equal the
+  r9a scoring exactly; GT byte-identical. v1 also publishes STATIC tracks (~75% of its rows).

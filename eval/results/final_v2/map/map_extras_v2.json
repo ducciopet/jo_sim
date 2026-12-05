@@ -1,0 +1,451 @@
+{
+ "rule": "Paper A8 extras (laptop request 05/12), on the paper-v2 map campaign (run_map_v2.sh, NAS sins_map_v2/<seq>/map_<variant>).\nPure analysis of the recorded GLIM maps, map_eval.py's functions and numbers unchanged (ghost voxels: person region, --radius 0.8,\nbody 0.2-1.8 m; static kept vs the no-rejection map 'none').\n  1. static kept at --static-dist 0.8 m (structure within 0.8 m of the person's trajectory excluded, instead of 1.5 m), every variant.\n  2. frame-wise masking baseline (no rejection inside GLIM): the 'none' run's scans, each one with the points inside the S2\n     D + PD boxes published at that scan removed (latest /perception/tracked_dynamic_obstacles message at or before the scan,\n     within 0.15 s; every D/PD box as published, no track-age rule, no temporal buffer), then accumulated as the map.\n     'mask_s2' raw boxes, 'mask_s2_m0.4' boxes + 0.4 m margin (GLIM's inflate_margin, no velocity inflation).\n  3. ORACLE (upper bound, not a method): the same scans with every point within 0.8 m (horizontal) of the mocap person at the\n     scan time removed (GT tracks, robot clock + delta of the map alignment, own_r9a alignment_v2.json as map_eval).\nThe masked maps share the 'none' run's GLIM poses and map_eval's alignment (kept points placed as map_eval places them); the\nmask decision itself uses the exact per-scan chain world -> imu (GLIM pose) -> base_link -> odom (shared odometry at the scan).\nSTATUS 05/12: items 2 and 3 are NOT reliable post hoc and are off by default (--masking turns them on, diagnostics only): with\neither transform (map_eval's median T_odom_world, or the per-scan chain) the S2 boxes sit 0.37-0.5 m from the nearest scan point\n(median, 1945), so raw boxes contain no points; GLIM's per-scan pose and the shared EKF odometry do not agree scan by scan at the\nbox scale. A valid masking baseline / oracle needs them as GLIM variants (BBOX rejection with frame-wise settings: no margin, no\nbuffer, no velocity inflation; oracle = mocap person boxes as the obstacle stream): new GLIM runs, user OK needed.\nusage: map_extras_v2.py [--root NAS sins_map_v2] [--masking] -> eval/results/final_v2/map/map_extras_v2.json",
+ "per_seq": {
+  "20260519_1942": {
+   "none": {
+    "points": 5400789,
+    "align_spread_m": 0.0013329047337569616,
+    "ghost_voxels": 141,
+    "ghost_points": 124758,
+    "static_kept_1.5": 1.0,
+    "static_voxels_1.5": 8687,
+    "static_kept_0.8": 1.0,
+    "static_voxels_0.8": 9213
+   },
+   "none2": {
+    "points": 5400789,
+    "align_spread_m": 0.001309688051162145,
+    "ghost_voxels": 140,
+    "ghost_points": 124758,
+    "static_kept_1.5": 0.9938989294347876,
+    "static_voxels_1.5": 8710,
+    "static_kept_0.8": 0.9942472593075002,
+    "static_voxels_0.8": 9241
+   },
+   "v2d": {
+    "points": 5261256,
+    "align_spread_m": 0.0013244565615769634,
+    "ghost_voxels": 138,
+    "ghost_points": 124758,
+    "static_kept_1.5": 0.9738689996546563,
+    "static_voxels_1.5": 8639,
+    "static_kept_0.8": 0.9746011071312276,
+    "static_voxels_0.8": 9160
+   },
+   "v2dpd": {
+    "points": 4968442,
+    "align_spread_m": 0.0013352153699230133,
+    "ghost_voxels": 112,
+    "ghost_points": 3505,
+    "static_kept_1.5": 0.9814665592264303,
+    "static_voxels_1.5": 8643,
+    "static_kept_0.8": 0.9779659177249539,
+    "static_voxels_0.8": 9128
+   },
+   "dynablox": {
+    "points": 5400789,
+    "align_spread_m": 0.0013462238266574323,
+    "ghost_voxels": 139,
+    "ghost_points": 124769,
+    "static_kept_1.5": 0.9888338897202716,
+    "static_voxels_1.5": 8719,
+    "static_kept_0.8": 0.9887116031694345,
+    "static_voxels_0.8": 9244
+   },
+   "lvdot": {
+    "points": 5173478,
+    "align_spread_m": 0.0013062805111525681,
+    "ghost_voxels": 100,
+    "ghost_points": 1434,
+    "static_kept_1.5": 0.9844595372395534,
+    "static_voxels_1.5": 8693,
+    "static_kept_0.8": 0.9781830022793878,
+    "static_voxels_0.8": 9159
+   },
+   "_masking_inputs": {
+    "masking": false
+   }
+  },
+  "20260519_1945": {
+   "none": {
+    "points": 5106223,
+    "align_spread_m": 0.001270103360375652,
+    "ghost_voxels": 7621,
+    "ghost_points": 197567,
+    "static_kept_1.5": 1.0,
+    "static_voxels_1.5": 8311,
+    "static_kept_0.8": 1.0,
+    "static_voxels_0.8": 9464
+   },
+   "none2": {
+    "points": 5106223,
+    "align_spread_m": 0.0013109556926313676,
+    "ghost_voxels": 7626,
+    "ghost_points": 197615,
+    "static_kept_1.5": 0.989291300685838,
+    "static_voxels_1.5": 8305,
+    "static_kept_0.8": 0.9895393068469992,
+    "static_voxels_0.8": 9469
+   },
+   "v2d": {
+    "points": 4462184,
+    "align_spread_m": 0.0012591540809557752,
+    "ghost_voxels": 1138,
+    "ghost_points": 66224,
+    "static_kept_1.5": 0.9877271086511852,
+    "static_voxels_1.5": 8295,
+    "static_kept_0.8": 0.9571005917159763,
+    "static_voxels_0.8": 9154
+   },
+   "v2dpd": {
+    "points": 4424237,
+    "align_spread_m": 0.0012444285990496772,
+    "ghost_voxels": 690,
+    "ghost_points": 59029,
+    "static_kept_1.5": 0.985681626759716,
+    "static_voxels_1.5": 8278,
+    "static_kept_0.8": 0.9551986475063398,
+    "static_voxels_0.8": 9135
+   },
+   "dynablox": {
+    "points": 4961224,
+    "align_spread_m": 0.0012684426809135923,
+    "ghost_voxels": 526,
+    "ghost_points": 112309,
+    "static_kept_1.5": 0.9918180724341235,
+    "static_voxels_1.5": 8334,
+    "static_kept_0.8": 0.9614327979712595,
+    "static_voxels_0.8": 9207
+   },
+   "lvdot": {
+    "points": 4945030,
+    "align_spread_m": 0.0013032807719652458,
+    "ghost_voxels": 1353,
+    "ghost_points": 118762,
+    "static_kept_1.5": 0.9835158224040428,
+    "static_voxels_1.5": 8285,
+    "static_kept_0.8": 0.9542476754015216,
+    "static_voxels_0.8": 9155
+   },
+   "_masking_inputs": {
+    "masking": false
+   }
+  },
+  "20260519_1947": {
+   "none": {
+    "points": 5929516,
+    "align_spread_m": 0.0013437428957778568,
+    "ghost_voxels": 3141,
+    "ghost_points": 334515,
+    "static_kept_1.5": 1.0,
+    "static_voxels_1.5": 7265,
+    "static_kept_0.8": 1.0,
+    "static_voxels_0.8": 8987
+   },
+   "none2": {
+    "points": 5929516,
+    "align_spread_m": 0.0013375197543090073,
+    "ghost_voxels": 3154,
+    "ghost_points": 334580,
+    "static_kept_1.5": 0.9827942188575362,
+    "static_voxels_1.5": 7307,
+    "static_kept_0.8": 0.9850895738288639,
+    "static_voxels_0.8": 9032
+   },
+   "v2d": {
+    "points": 5660831,
+    "align_spread_m": 0.0013224668828015979,
+    "ghost_voxels": 808,
+    "ghost_points": 273595,
+    "static_kept_1.5": 0.9899518238128011,
+    "static_voxels_1.5": 7282,
+    "static_kept_0.8": 0.988872816290197,
+    "static_voxels_0.8": 8981
+   },
+   "v2dpd": {
+    "points": 5459404,
+    "align_spread_m": 0.0013694598483535451,
+    "ghost_voxels": 294,
+    "ghost_points": 143599,
+    "static_kept_1.5": 0.9899518238128011,
+    "static_voxels_1.5": 7252,
+    "static_kept_0.8": 0.9874262824079225,
+    "static_voxels_0.8": 8938
+   },
+   "dynablox": {
+    "points": 5850876,
+    "align_spread_m": 0.001368913316386353,
+    "ghost_voxels": 697,
+    "ghost_points": 264620,
+    "static_kept_1.5": 0.989538885065382,
+    "static_voxels_1.5": 7286,
+    "static_kept_0.8": 0.9893179036385891,
+    "static_voxels_0.8": 8993
+   },
+   "lvdot": {
+    "points": 5682403,
+    "align_spread_m": 0.0013222225903260247,
+    "ghost_voxels": 289,
+    "ghost_points": 172648,
+    "static_kept_1.5": 0.9927047487955953,
+    "static_voxels_1.5": 7261,
+    "static_kept_0.8": 0.9902080783353733,
+    "static_voxels_0.8": 8954
+   },
+   "_masking_inputs": {
+    "masking": false
+   }
+  },
+  "20260519_1949": {
+   "none": {
+    "points": 4629650,
+    "align_spread_m": 0.044619314123424125,
+    "ghost_voxels": 183,
+    "ghost_points": 101509,
+    "static_kept_1.5": 1.0,
+    "static_voxels_1.5": 21933,
+    "static_kept_0.8": 1.0,
+    "static_voxels_0.8": 22651
+   },
+   "none2": {
+    "points": 4629650,
+    "align_spread_m": 0.044832917002970624,
+    "ghost_voxels": 185,
+    "ghost_points": 101537,
+    "static_kept_1.5": 0.9839511238772626,
+    "static_voxels_1.5": 21954,
+    "static_kept_0.8": 0.9841949582799876,
+    "static_voxels_0.8": 22677
+   },
+   "v2d": {
+    "points": 4565610,
+    "align_spread_m": 0.044977068106706666,
+    "ghost_voxels": 185,
+    "ghost_points": 101592,
+    "static_kept_1.5": 0.9662608854237906,
+    "static_voxels_1.5": 21901,
+    "static_kept_0.8": 0.9670213235618736,
+    "static_voxels_0.8": 22621
+   },
+   "v2dpd": {
+    "points": 4341772,
+    "align_spread_m": 0.04455716466279823,
+    "ghost_voxels": 120,
+    "ghost_points": 3288,
+    "static_kept_1.5": 0.9650754570738157,
+    "static_voxels_1.5": 21893,
+    "static_kept_0.8": 0.9606639883448854,
+    "static_voxels_0.8": 22496
+   },
+   "dynablox": {
+    "points": 4629650,
+    "align_spread_m": 0.044618570516291166,
+    "ghost_voxels": 184,
+    "ghost_points": 101371,
+    "static_kept_1.5": 0.9831760361099713,
+    "static_voxels_1.5": 21948,
+    "static_kept_0.8": 0.9834444395390932,
+    "static_voxels_0.8": 22667
+   },
+   "lvdot": {
+    "points": 4420694,
+    "align_spread_m": 0.04491006822008852,
+    "ghost_voxels": 109,
+    "ghost_points": 2180,
+    "static_kept_1.5": 0.9795285642638946,
+    "static_voxels_1.5": 21888,
+    "static_kept_0.8": 0.9741733256809854,
+    "static_voxels_0.8": 22474
+   },
+   "_masking_inputs": {
+    "masking": false
+   }
+  },
+  "20260519_1950": {
+   "none": {
+    "points": 4915679,
+    "align_spread_m": 0.05805361386625872,
+    "ghost_voxels": 4024,
+    "ghost_points": 196586,
+    "static_kept_1.5": 1.0,
+    "static_voxels_1.5": 23011,
+    "static_kept_0.8": 1.0,
+    "static_voxels_0.8": 25879
+   },
+   "none2": {
+    "points": 4915679,
+    "align_spread_m": 0.05799207126166694,
+    "ghost_voxels": 4026,
+    "ghost_points": 196526,
+    "static_kept_1.5": 0.9877015340489331,
+    "static_voxels_1.5": 22990,
+    "static_kept_0.8": 0.9878666099926582,
+    "static_voxels_0.8": 25853
+   },
+   "v2d": {
+    "points": 4617639,
+    "align_spread_m": 0.05816493308669625,
+    "ghost_voxels": 1182,
+    "ghost_points": 146689,
+    "static_kept_1.5": 0.9691451914301855,
+    "static_voxels_1.5": 22905,
+    "static_kept_0.8": 0.9680822288341899,
+    "static_voxels_0.8": 25695
+   },
+   "v2dpd": {
+    "points": 4480543,
+    "align_spread_m": 0.05818652033799749,
+    "ghost_voxels": 592,
+    "ghost_points": 83903,
+    "static_kept_1.5": 0.9647125287905784,
+    "static_voxels_1.5": 22922,
+    "static_kept_0.8": 0.962054175199969,
+    "static_voxels_0.8": 25661
+   },
+   "dynablox": {
+    "points": 4842691,
+    "align_spread_m": 0.058062041749728975,
+    "ghost_voxels": 959,
+    "ghost_points": 142889,
+    "static_kept_1.5": 0.9851375429142584,
+    "static_voxels_1.5": 23024,
+    "static_kept_0.8": 0.9846980176977472,
+    "static_voxels_0.8": 25862
+   },
+   "lvdot": {
+    "points": 4748932,
+    "align_spread_m": 0.05860946127512396,
+    "ghost_voxels": 777,
+    "ghost_points": 93913,
+    "static_kept_1.5": 0.9843987658076572,
+    "static_voxels_1.5": 23026,
+    "static_kept_0.8": 0.9829591560724912,
+    "static_voxels_0.8": 25839
+   },
+   "_masking_inputs": {
+    "masking": false
+   }
+  },
+  "20260519_1952": {
+   "none": {
+    "points": 3860017,
+    "align_spread_m": 0.07207417762611858,
+    "ghost_voxels": 8106,
+    "ghost_points": 137347,
+    "static_kept_1.5": 1.0,
+    "static_voxels_1.5": 32543,
+    "static_kept_0.8": 1.0,
+    "static_voxels_0.8": 35009
+   },
+   "none2": {
+    "points": 3860017,
+    "align_spread_m": 0.07124032580186215,
+    "ghost_voxels": 8087,
+    "ghost_points": 137453,
+    "static_kept_1.5": 0.9805795409150969,
+    "static_voxels_1.5": 32663,
+    "static_kept_0.8": 0.9804050387043332,
+    "static_voxels_0.8": 35111
+   },
+   "v2d": {
+    "points": 3496007,
+    "align_spread_m": 0.07520413528977646,
+    "ghost_voxels": 1681,
+    "ghost_points": 48130,
+    "static_kept_1.5": 0.9549519097809053,
+    "static_voxels_1.5": 32412,
+    "static_kept_0.8": 0.9428147047901968,
+    "static_voxels_0.8": 34385
+   },
+   "v2dpd": {
+    "points": 3373592,
+    "align_spread_m": 0.07236526196670798,
+    "ghost_voxels": 801,
+    "ghost_points": 39906,
+    "static_kept_1.5": 0.9617429247457211,
+    "static_voxels_1.5": 32288,
+    "static_kept_0.8": 0.9483275729098232,
+    "static_voxels_0.8": 34225
+   },
+   "dynablox": {
+    "points": 3764350,
+    "align_spread_m": 0.07317118519428654,
+    "ghost_voxels": 716,
+    "ghost_points": 64289,
+    "static_kept_1.5": 0.9833143840457241,
+    "static_voxels_1.5": 32755,
+    "static_kept_0.8": 0.9714644805621412,
+    "static_voxels_0.8": 34801
+   },
+   "lvdot": {
+    "points": 3620184,
+    "align_spread_m": 0.07268444906870246,
+    "ghost_voxels": 807,
+    "ghost_points": 66951,
+    "static_kept_1.5": 0.9651537965153797,
+    "static_voxels_1.5": 32785,
+    "static_kept_0.8": 0.9541260818646634,
+    "static_voxels_0.8": 34824
+   },
+   "_masking_inputs": {
+    "masking": false
+   }
+  }
+ },
+ "summary": {
+  "none": {
+   "ghost_voxels": 23216,
+   "person_removed": 0.0,
+   "static_kept_1_5_mean": 1.0,
+   "static_kept_1_5_min": 1.0,
+   "static_kept_0_8_mean": 1.0,
+   "static_kept_0_8_min": 1.0,
+   "oracle": false
+  },
+  "none2": {
+   "ghost_voxels": 23218,
+   "person_removed": -8.614748449353726e-05,
+   "static_kept_1_5_mean": 0.9863694413032426,
+   "static_kept_1_5_min": 0.9805795409150969,
+   "static_kept_0_8_mean": 0.9868904578267238,
+   "static_kept_0_8_min": 0.9804050387043332,
+   "oracle": false
+  },
+  "v2d": {
+   "ghost_voxels": 5132,
+   "person_removed": 0.7789455547898001,
+   "static_kept_1_5_mean": 0.9736509864589206,
+   "static_kept_1_5_min": 0.9549519097809053,
+   "static_kept_0_8_mean": 0.9664154620539436,
+   "static_kept_0_8_min": 0.9428147047901968,
+   "oracle": false
+  },
+  "v2dpd": {
+   "ghost_voxels": 2609,
+   "person_removed": 0.8876206064782908,
+   "static_kept_1_5_mean": 0.9747718200681771,
+   "static_kept_1_5_min": 0.9617429247457211,
+   "static_kept_0_8_mean": 0.9652727640156491,
+   "static_kept_0_8_min": 0.9483275729098232,
+   "oracle": false
+  },
+  "dynablox": {
+   "ghost_voxels": 3221,
+   "person_removed": 0.8612594762232942,
+   "static_kept_1_5_mean": 0.9869698017149552,
+   "static_kept_1_5_min": 0.9831760361099713,
+   "static_kept_0_8_mean": 0.9798448737630441,
+   "static_kept_0_8_min": 0.9614327979712595,
+   "oracle": false
+  },
+  "lvdot": {
+   "ghost_voxels": 3435,
+   "person_removed": 0.8520416953824949,
+   "static_kept_1_5_mean": 0.9816268725043539,
+   "static_kept_1_5_min": 0.9651537965153797,
+   "static_kept_0_8_mean": 0.9723162199390704,
+   "static_kept_0_8_min": 0.9541260818646634,
+   "oracle": false
+  }
+ }
+}

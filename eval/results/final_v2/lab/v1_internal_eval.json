@@ -1,0 +1,205 @@
+{
+ "rule": "Internal baseline (laptop request 05/12): the previous LV-DOT-derived system (jo_detector / onboard_detector_v2, \"v1\") on the 6\nlab sequences, scored with the A6 evaluator (lab_a6_states.py, executed verbatim: same EvalConfig from final_v2/lab/mocap/summary.json,\nsame GT, frame pass, states, FOV, stops), only the method list replaced. Scoring only, no runs.\nInput: eval/results/own_r9a/<seq>/v1/tracks.csv (r9a campaign, laptop run of 14/10, topic /jo_detector/tracked_dynamic_obstacles,\nmethod commit e2bd34ae dirty), already in the mocap frame with its own alignment (alignment per tag, as every method). Its GT file is\nbyte-identical to final_v2/lab/mocap/<seq>/gt/tracks.csv (checked). CAVEATS: 1 rep only; dirty commit; raw bags no longer exist\n(laptop bags/replay/eval_r9a/v1_* are empty), so the run cannot be re-aligned or re-checked. v1 also publishes STATIC tracks.\n-> eval/results/final_v2/lab/v1_internal_eval.json",
+ "a6_rule": "Paper item A6 (laptop queue 05/12): lab per-state analysis on the S2 lab finals, SINS v2 (6 reps) and the baselines\n(their published state: box baselines publish D only, tracker CSVs their own state). Pure evaluation of existing outputs.\nEvaluator = the final lab evaluator (harness.metrics.evaluate, label_mode full, match 1 m, ROI/t_start of\nfinal_v2/lab/mocap/summary.json, annotated classes person, GT dyn 0.3), predictions in the mocap frame (SINS: its\nfinal_v2/lab/mocap/<seq>/<tag>/tracks.csv; baselines mapped with alignment_S2.json as lab_baselines_final.py / velocity).\nPer method (sums over 6 seqs per rep, then mean / range over reps):\n  - per-state P / R / F1 for D (moving), PD (still but movable), S (static label given to a person); recall counts misses;\n  - false reports per minute (FP / (frames/10/60)), IDF1, MOTA, MCC of the pooled matched confusion (D/PD/S);\n  - inside vs outside the colour camera FOV (fov_eval.py definition: GT bearing in the robot frame within half the\n    camera_info HFOV and range <= 6 m; robot = mocap body JO, yaw corrected by alignment T_base_JO): per group frames,\n    recall, label accuracy, D and PD recall-as-correct-state; FP per minute of the whole time, split by the FP's own bearing\n    (in + out = the total false/min; checked equal to evaluate()'s FP and frame count);\n  - identity across stops (GT D -> PD): matched id in the last 1 s before vs first match after: same / switch / censored.\nTimeline: per-frame GT vs SINS v2 rep 1 for the seq with the most GT D<->PD changes -> final_v2/lab/a6_timeline_<seq>.csv.\n-> eval/results/final_v2/lab/a6_states.json",
+ "hfov_deg": 89.61559181111265,
+ "methods": {
+  "v1 jo_detector (r9a)": {
+   "reps": [
+    {
+     "tag": "V1",
+     "MOTA": 82.59515570934256,
+     "IDF1": 60.220613581523615,
+     "recall": 92.14532871972318,
+     "false_per_min": 51.69550173010381,
+     "idsw": 27,
+     "states": {
+      "D": {
+       "P": 92.43827160493827,
+       "R": 91.80076628352491,
+       "F1": 92.11841599384853,
+       "gt_rows": 1305,
+       "pred_matched": 1296
+      },
+      "PD": {
+       "P": 96.78127286027798,
+       "R": 83.47003154574132,
+       "F1": 89.6341463414634,
+       "gt_rows": 1585,
+       "pred_matched": 1367
+      },
+      "S": {
+       "P": null,
+       "R": null,
+       "F1": null,
+       "gt_rows": 0,
+       "pred_matched": 0
+      }
+     },
+     "mcc": 0.8938999699316516,
+     "confusion": {
+      "dynamic": {
+       "dynamic": 1198,
+       "potentially_dynamic": 44,
+       "static": 0,
+       "missed": 63
+      },
+      "potentially_dynamic": {
+       "dynamic": 98,
+       "potentially_dynamic": 1323,
+       "static": 0,
+       "missed": 164
+      },
+      "static": {
+       "dynamic": 0,
+       "potentially_dynamic": 0,
+       "static": 0,
+       "missed": 0
+      }
+     },
+     "fov": {
+      "in": {
+       "gt_person_frames": 1340,
+       "recall": 94.77611940298507,
+       "label_acc": 88.2089552238806,
+       "D_rows": 121,
+       "D_correct": 67.76859504132231,
+       "PD_rows": 1219,
+       "PD_correct": 90.23789991796555,
+       "false_per_min": 9.550173010380623
+      },
+      "out": {
+       "gt_person_frames": 1550,
+       "recall": 89.87096774193549,
+       "label_acc": 86.38709677419355,
+       "D_rows": 1184,
+       "D_correct": 94.25675675675676,
+       "PD_rows": 366,
+       "PD_correct": 60.92896174863388,
+       "false_per_min": 42.14532871972319
+      }
+     },
+     "stops": {
+      "n": 11,
+      "censored": 0,
+      "same_rate": 100.0
+     }
+    }
+   ],
+   "mean": {
+    "MOTA": {
+     "mean": 82.59515570934256,
+     "min": 82.59515570934256,
+     "max": 82.59515570934256
+    },
+    "IDF1": {
+     "mean": 60.220613581523615,
+     "min": 60.220613581523615,
+     "max": 60.220613581523615
+    },
+    "recall": {
+     "mean": 92.14532871972318,
+     "min": 92.14532871972318,
+     "max": 92.14532871972318
+    },
+    "false_per_min": {
+     "mean": 51.69550173010381,
+     "min": 51.69550173010381,
+     "max": 51.69550173010381
+    },
+    "mcc": {
+     "mean": 0.8938999699316516,
+     "min": 0.8938999699316516,
+     "max": 0.8938999699316516
+    },
+    "D_P": {
+     "mean": 92.43827160493827,
+     "min": 92.43827160493827,
+     "max": 92.43827160493827
+    },
+    "D_R": {
+     "mean": 91.80076628352491,
+     "min": 91.80076628352491,
+     "max": 91.80076628352491
+    },
+    "D_F1": {
+     "mean": 92.11841599384853,
+     "min": 92.11841599384853,
+     "max": 92.11841599384853
+    },
+    "PD_P": {
+     "mean": 96.78127286027798,
+     "min": 96.78127286027798,
+     "max": 96.78127286027798
+    },
+    "PD_R": {
+     "mean": 83.47003154574132,
+     "min": 83.47003154574132,
+     "max": 83.47003154574132
+    },
+    "PD_F1": {
+     "mean": 89.6341463414634,
+     "min": 89.6341463414634,
+     "max": 89.6341463414634
+    },
+    "S_P": null,
+    "S_R": null,
+    "S_F1": null,
+    "in_recall": {
+     "mean": 94.77611940298507,
+     "min": 94.77611940298507,
+     "max": 94.77611940298507
+    },
+    "in_label_acc": {
+     "mean": 88.2089552238806,
+     "min": 88.2089552238806,
+     "max": 88.2089552238806
+    },
+    "in_D_correct": {
+     "mean": 67.76859504132231,
+     "min": 67.76859504132231,
+     "max": 67.76859504132231
+    },
+    "in_PD_correct": {
+     "mean": 90.23789991796555,
+     "min": 90.23789991796555,
+     "max": 90.23789991796555
+    },
+    "in_false_per_min": {
+     "mean": 9.550173010380623,
+     "min": 9.550173010380623,
+     "max": 9.550173010380623
+    },
+    "out_recall": {
+     "mean": 89.87096774193549,
+     "min": 89.87096774193549,
+     "max": 89.87096774193549
+    },
+    "out_label_acc": {
+     "mean": 86.38709677419355,
+     "min": 86.38709677419355,
+     "max": 86.38709677419355
+    },
+    "out_D_correct": {
+     "mean": 94.25675675675676,
+     "min": 94.25675675675676,
+     "max": 94.25675675675676
+    },
+    "out_PD_correct": {
+     "mean": 60.92896174863388,
+     "min": 60.92896174863388,
+     "max": 60.92896174863388
+    },
+    "out_false_per_min": {
+     "mean": 42.14532871972319,
+     "min": 42.14532871972319,
+     "max": 42.14532871972319
+    },
+    "stop_same": {
+     "mean": 100.0,
+     "min": 100.0,
+     "max": 100.0
+    }
+   }
+  }
+ }
+}
