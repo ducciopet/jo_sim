@@ -44,12 +44,14 @@ Single source of truth for who does what. Every session updates **its own rows**
 | L7 | lab | paper queue 5/12 (scoring only): 1) L1 pooled pdprev CODa 2/3/18 + A9 CODa baseline HOTA/recall/precision/IDSW + unseen annotated frames; 2) A6 lab per-state analysis (P/R/F1 per state, false/min, IDF1, in/out FOV, identity across stops, confusion/MCC, timeline CSV); 3) A3 velocity KITTI + JRDB, confirm lab numbers; 4) A8 map table on final data (stop if a run is needed) | existing runs | scoring only | **items 1-3, 5 DONE 5/12** (lab_queue 72-76; a9_tables.json, lab/a6_states.json + timeline CSV, velocity/*_pooled.json, lab/xu_eval.json); item 4 map NEEDS NEW RUNS (GLIM replays per seq x variant) -> user OK in the lab session (U4); extrinsic residual never measured |
 | D7 | Dell | paper queue 5/12 (scoring/inventory only, outputs final_v2/dell_5dec + NAS derived/final_v2_dell_5dec): 1) A3 velocity CODa all splits; 2) A12 datasets table; 3) A13 baseline coverage + Dynablox crash rate; 4) A16 limitations numbers on S2; 5) A2/L3 KITTI failure analysis (not the sealed v2pbjgft) | NAS | scoring only | sent 5/12 17:30 |
 | T5 | laptop | C: PARAMS_v2.md (all five frozen profiles flattened) for tab:params | local cfg copies | — | done 5/12 |
-| U3 | user | K2 KITTI real-time variant v2pbjgft: unseal the 1-rep scores (KRT, already computed, sealed) or run 2 more reps on the lab (OK in the lab session) | — | — | open |
+| U3 | user (**decided 5/12: 3 reps on the lab, then unseal as declared KITTI profile; runs after OK in the lab session**) | K2 KITTI real-time variant v2pbjgft: unseal the 1-rep scores (KRT, already computed, sealed) or run 2 more reps on the lab (OK in the lab session) | — | — | open |
 | T6 | laptop | when back on the NAS: copy laptop-only baseline outputs to the NAS (bags/deepfusionmot_out, bags/unimt_out, bags/lvdot_out CODa 0/10/11/12) -> derived/baselines_ext/laptop_archive/ (A13 gap) | NAS | — | open |
-| U4 | user | A8 map experiment on paper-v2: GLIM replays per seq x variant on the lab PC (new runs, OK in the lab session), or keep the 26/10 pre-v2 maps / cut the table | — | — | open |
-| U5 | user | M-detector KITTI: 2 of 63 scored runs are truncated by a dynfilter crash (0001 rep 1: 246/442 scans; 0004 rep 3: 270/313) and were not repeated, against the declared rule 'a crashed run is repeated once'. Rerun those 2 (Dell, OK in the Dell session, ~minutes) and rescore, or declare | — | — | open |
-| U1 | user | ForeLab multi-person recording date | — | — | open |
-| U2 | user | Exp 8 protocol: simulation / real robot / both | — | — | open |
+| U4 | user (**decided 5/12: do the runs on the lab, after OK in the lab session**) | A8 map experiment on paper-v2: GLIM replays per seq x variant on the lab PC (new runs, OK in the lab session), or keep the 26/10 pre-v2 maps / cut the table | — | — | open |
+| U5 | user (**decided 5/12: rerun the 2 on the Dell, after OK in the Dell session**) | M-detector KITTI: 2 of 63 scored runs are truncated by a dynfilter crash (0001 rep 1: 246/442 scans; 0004 rep 3: 270/313) and were not repeated, against the declared rule 'a crashed run is repeated once'. Rerun those 2 (Dell, OK in the Dell session, ~minutes) and rescore, or declare | — | — | open |
+| U6 | user | A5: previous LV-DOT-derived system (onboard_detector_v2) as internal lab baseline | — | — | **decided 5/12: yes**; lab checks for existing outputs |
+| T7 | laptop | fig:leaves from a local SINS replay of the lab validation bag | local bag | user OK 5/12 in the laptop session | in progress |
+| U1 | user | ForeLab multi-person recording date | — | — | 5/12: no date, waiting for the mocap helmets |
+| U2 | user | Exp 8 protocol: simulation / real robot / both | — | — | **decided 5/12: simulation only** |
 
 ## NAS hand-off paths
 - Cross-domain baseline outputs: derived/baselines_ext/crossdomain/{EMMC,DFM,ST}/<dataset>/ (new runs in new folders, e.g. crossdomain_motofix/).
