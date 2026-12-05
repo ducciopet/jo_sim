@@ -1715,3 +1715,28 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
   EM 48.1 / n/a / 61.2 / 63.3 / 81.5 / 78; ST 58.0 / n/a / 75.3 / 92.8 / 73.0 / 46; DFM 35.6 / n/a / 50.0 / 38.0 / 95.2 / 53;
   LV-DOT 0.0 / n/a / 0.1 / 2.5 / 98.4 / 245; Dynablox -86.7 / 21.7 / 24.8 / 58.0 / 29.5 / 608; M-detector -76.0 / 5.3 / 1.7 / 54.6 / 39.2 / 4576.
   Testing-frame variants of every table are in the JSON.
+
+## 73. Paper A6: lab per-state analysis on the S2 finals (laptop queue 05/12)
+- eval/scripts/analysis/lab_a6_states.py -> final_v2/lab/a6_states.json (+ a6_timeline_20260519_1952.csv). Final lab evaluator
+  (harness evaluate, full, 1 m, ROI/t_start of the summary, annotated classes person); SINS 6 reps, baselines F/F2/F3 or R1.
+  Per-frame pass uses evaluate()'s own sampling, ignore rule and frame mask: its FP and frame totals are asserted equal to
+  evaluate() for every run. Overall MOTA/IDF1/false-min equal final_v2/lab/{baselines,crossdomain}_final_eval.json.
+- SINS v2 (mean of 6 reps): MOTA 96.4, IDF1 97.2, false/min 1.1, MCC (matched D/PD) 0.925.
+  D: P 96.3 / R 94.4 / F1 95.3; PD: P 96.2 / R 91.8 / F1 93.9. Static: no GT row is static (lab GT = persons) and the evaluator
+  scores only D/PD predictions, so S has no P/R/F1.
+  Pooled confusion, 6 reps (GT row -> pred D / PD / missed): D 7391 / 343 / 96; PD 282 / 8729 / 499.
+- Camera FOV (HFOV 89.6 deg, range 6 m, fov_eval.py definition), SINS v2: inside recall 97.5, label right 95.3, PD right 96.4,
+  D right 84.2, false/min 0.1 | outside recall 95.7, label right 90.9, PD right 76.3, D right 95.4, false/min 1.1.
+  Outside the camera a still person keeps PD 76% of the time (inside 96%).
+- Identity across stops (GT D -> PD): SINS 11 stops x 6 reps, 0 censored, same id 100%.
+- Baselines (publish D only, so PD recall 0 and MCC undefined; label right = share of person frames with the right state):
+  | method | MOTA | IDF1 | false/min | D P/R/F1 | in: recall / label right | out: recall / label right | stops same (n) |
+  | LV-DOT | -12.7 | 0.4 | 78.5 | 43.4/91.3/58.9 | 99.2 / 8.8 | 91.1 / 69.3 | 0% (11, no persistent ids) |
+  | Dynablox | 49.0 | 51.1 | 13.3 | 82.7/96.6/89.1 | 17.2 / 8.3 | 83.4 / 74.1 | 100% (10) |
+  | M-detector | -2.5 | 0.4 | 18.3 | 90.8/98.0/94.2 | 8.1 / 7.6 | 83.9 / 75.9 | 0% (points, no ids) |
+  | ST (CenterPoint CODa) | 67.2 | 71.9 | 0.0 | 62.4/93.0/74.7 | 30.7 / 3.1 | 98.8 / 75.5 | 100% (9) |
+  | EMMC | 45.3 | 59.8 | 219.4 | 52.4/95.8/67.8 | 64.3 / 6.3 | 98.3 / 75.2 | 90.9% (11) |
+  | DFM | 28.6 | 42.2 | 0.6 | 10.3/6.6/8.0 | 61.9 / 5.9 | 0.5 / 0.5 | 100% (2) |
+  | EagerMOT | 47.5 | 53.9 | 0.0 | 13.2/13.9/13.5 | 97.9 / 8.7 | 4.1 / 4.1 | 100% (3) |
+  Inside the FOV the persons are mostly standing (PD rows 1219 of 1340 per rep); a D-only method finds them as D or not at all.
+- Timeline CSV (seq 1952, most GT state changes: 7): t_s, gt_id, gt_state, in_fov, sins_state (missed if unmatched), sins_id; S2 rep 1.
