@@ -47,6 +47,7 @@ Single source of truth for who does what. Every session updates **its own rows**
 | U3 | user | K2 KITTI real-time variant v2pbjgft: unseal the 1-rep scores (KRT, already computed, sealed) or run 2 more reps on the lab (OK in the lab session) | — | — | open |
 | T6 | laptop | when back on the NAS: copy laptop-only baseline outputs to the NAS (bags/deepfusionmot_out, bags/unimt_out, bags/lvdot_out CODa 0/10/11/12) -> derived/baselines_ext/laptop_archive/ (A13 gap) | NAS | — | open |
 | U4 | user | A8 map experiment on paper-v2: GLIM replays per seq x variant on the lab PC (new runs, OK in the lab session), or keep the 26/10 pre-v2 maps / cut the table | — | — | open |
+| U5 | user | M-detector KITTI: 2 of 63 scored runs are truncated by a dynfilter crash (0001 rep 1: 246/442 scans; 0004 rep 3: 270/313) and were not repeated, against the declared rule 'a crashed run is repeated once'. Rerun those 2 (Dell, OK in the Dell session, ~minutes) and rescore, or declare | — | — | open |
 | U1 | user | ForeLab multi-person recording date | — | — | open |
 | U2 | user | Exp 8 protocol: simulation / real robot / both | — | — | open |
 
