@@ -124,7 +124,7 @@ def analyse(run, method, gt_csv, odom_bag, a):
             pre_id = pre[-1]
             # identity: next match after the event
             nxt = next((x[1][0] for x in seq[k:] if x[1][0] is not None), None)
-            ident.append(dict(event=ev, t=float(t), state_at_event=st, grp=grp_of.get(gid, 'other'),
+            ident.append(dict(event=ev, t=float(t), state_at_event=st, grp=grp_of.get(gid, 'other'), gid=int(gid),
                               outcome='censored' if nxt is None else ('same' if nxt == pre_id else 'switch')))
             if ev != 'exit':
                 continue
@@ -147,7 +147,8 @@ def analyse(run, method, gt_csv, odom_bag, a):
                         obs = 1
                         dur = last_ok - t
                         break
-                exits.append(dict(mode=mode, still=st == 'potentially_dynamic', time=float(dur), observed=obs, grp=grp_of.get(gid, 'other')))
+                exits.append(dict(mode=mode, still=st == 'potentially_dynamic', time=float(dur), observed=obs, grp=grp_of.get(gid, 'other'),
+                                  gid=int(gid)))
     return dict(run=str(run), method=method, gt=str(gt_csv), exits=exits, identity=ident)
 
 

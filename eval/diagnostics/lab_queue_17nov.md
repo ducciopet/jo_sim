@@ -1658,3 +1658,34 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
   - LiDAR-only: -3.8 pooled, CI includes 0 (dev -6.1, unseen -1.9); recall is what the cameras add.
   - Camera swap on seqs 0/10: stereo-only 59.2 vs both cameras 54.3 vs ZED-only 51.1, 8 windows, not significant. Not a tuning
     signal (no profile change after the freeze); reported as is.
+
+## 71. L5 extra scoring for paper 05/06 (laptop request 05/12; analysis only, no runs)
+- eval/scripts/analysis/ablation_v2_extra.py -> final_v2/ablation/ablation_v2_extra.json (+ per-run persistence_g0.5/), NAS
+  sins_ablation_v2/scores/. persistence.py now also writes the GT agent id ('gid') in each exit/identity record (additive; the
+  summaries are unchanged), to count distinct agents. persistence --gap 0.5 recomputed from the NAS run bags for P and S2
+  (108 runs, same code); GT/odom from derived/coda_windows. Lab: no camera-FOV flag in the mocap GT, so no out-of-FOV persistence.
+- Persistence after a camera-FOV exit, gap 0.5, KM any id, S(2 s)/S(5 s); n = exit events over 3 reps (distinct GT agents):
+  | split | arm | moving | still | identity same exit / stop | PD F1 pdprev (e3) |
+  | dev | S2 | 0.97/0.90, 72 (23) | 0.74/0.42, 59 (18) | 0.93 / 0.94 | 44.9 (52.8) |
+  | dev | P | 0.95/0.89, 72 (23) | 0.60/0.35, 58 (19) | 0.91 / 0.93 | 38.1 (51.7) |
+  | unseen | S2 | 0.74/0.67, 134 (44) | 0.75/0.50, 15 (5) | 0.92 / 0.91 | 12.4 (22.5) |
+  | unseen | P | 0.72/0.68, 135 (44) | 0.55/0.23, 16 (6) | 0.95 / 0.89 | 10.6 (21.0) |
+  | all | S2 | 0.82/0.75, 206 (67) | 0.75/0.44, 74 (23) | 0.93 / 0.92 | 33.5 (48.0) |
+  | all | P | 0.80/0.75, 207 (67) | 0.59/0.32, 74 (25) | 0.93 / 0.90 | 28.3 (46.8) |
+- Paired test across windows (share of exits still matched at 2/5 s, P - S2, exact sign + permutation): moving, all, 11 usable
+  windows: no significant difference (most windows identical). Still: only 3 (dev), 2 (unseen), 5 (all) windows have usable
+  still exits in both arms: n too small to claim a difference. Direction: P lower on still agents in every split (S(2 s)
+  -0.14/-0.20/-0.16) and on pdprev PD F1 (-6.8/-1.8/-5.2), but it rests on 18-25 distinct still agents.
+- State F1 and false reports per minute (mean of reps; false/min = FP box-frames of e3 merged / (frames/10/60), CODa 10 Hz checked):
+  | arm | lab D / PD / false/min | CODa dev D / PD / fpm | unseen D / PD / fpm | all D / PD / fpm |
+  | S2 | 95.3 / 93.9 / 1.1 | 90.4 / 53.3 / 329 | 83.1 / 20.7 / 473 | 86.0 / 48.4 / 397 |
+  | P | 95.0 / 92.9 / 1.0 | 90.4 / 52.0 / 273 | 82.8 / 19.3 / 469 | 85.8 / 47.1 / 365 |
+  | S | 95.3 / 94.4 / 1.5 | 90.4 / 58.1 / 699 | 82.9 / 20.9 / 502 | 85.9 / 52.7 / 607 |
+  | L | 95.6 / 94.0 / 1.5 | 90.4 / 52.5 / 343 | 82.9 / 20.4 / 479 | 85.9 / 47.8 / 407 |
+  | D | 95.4 / 94.3 / 1.9 | 90.7 / 50.7 / 438 | 83.7 / 18.6 / 638 | 86.5 / 45.4 / 531 |
+  | A | 95.5 / 92.2 / 2.5 | 89.8 / 52.2 / 288 | 83.0 / 19.9 / 444 | 85.7 / 47.2 / 361 |
+  | M | 95.2 / 93.0 / 1.7 | 89.8 / 47.4 / 300 | 83.0 / 19.6 / 474 | 85.7 / 43.0 / 382 |
+  | O | 93.8 / 40.1 / 0.0 | 89.0 / no PD output / 164 | 79.3 / 6.0 / 419 | 83.2 / 1.5 / 283 |
+  | G | 94.1 / 93.6 / 1.4 | - | - | - |
+  S keeps more PD (PD F1 +4.3 overall) at about 1.5x the false reports; D's MOTA loss is false reports (+34%). O dev: no PD
+  output at all (F1 undefined, i.e. 0).
