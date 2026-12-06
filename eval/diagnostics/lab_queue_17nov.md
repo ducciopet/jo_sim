@@ -1806,3 +1806,26 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
   eval/scripts/analysis/lab_v1_internal.py (A6 evaluator verbatim) -> final_v2/lab/v1_internal_eval.json. MOTA 82.6, IDF1 60.2,
   recall 92.1, false/min 51.7, IDSW 27, MCC 0.894, D F1 92.1, PD F1 89.6, out-of-FOV PD correct 60.9. Pooled counts equal the
   r9a scoring exactly; GT byte-identical. v1 also publishes STATIC tracks (~75% of its rows).
+
+## 78. K2 / U3: KITTI real-time profile kitti_tracking_v2pbjgft, 3 reps on the lab (user OK 06/12 in this session)
+- sins f82f5d4 tagged paper-v2-krt (erratum in final_v2/PROFILES.md, cfg md5 be11bdd9..., copy final_v2/cfg/). Chain
+  eval/scripts/final/chain_krt.sh, run_final.sh harness unchanged, tag KRT, 21 seqs x 3 reps 16:30-19:36, all gates quiet, 0 reruns;
+  sins rebuilt at paper-v2 (220a266) at the end. NAS sins_final_v2/kitti_rt (63 runs).
+- First start (16:26) stopped at 0000 r1 by run_sanity "no YOLO detections topic in the bag": run_kitti.sh never records the YOLO
+  topic (S2 KITTI finals predate the check). YOLO ran (det.log); chain restarted with SANITY_NOYOLO=1 (other checks kept). The
+  stopped run is in bags/final_scratch/kitti_krt_failed_sanity/ (not used). All 63 det.log: no exception, YOLO-matched tracks
+  in every run (min 8 lines, 0012).
+- Latency (manifests): median of medians 50 ms, p90 max 100, 0/63 runs p90 > 100 ms, max drops 0.37% (S2 on this PC: see 52).
+- eval/scripts/analysis/kitti_rt_score.py -> final_v2/kitti_rt/krt_summary.json. Pooled MOTA (merged), mean of 3 reps, KRT vs S2,
+  verdict (sign + permutation over 21 seqs, seq bootstrap):
+    e3 40 m  -6.3 (-7.3..-5.8) vs -4.5 | HOTA 32.3 / 32.5 | IDF1 39.2 / 40.6 | F1 D 60.8 / 61.0, PD 41.7 / 44.6 | comparable,
+             KRT better on 5/21, p_sign 0.027, p_perm 0.085, CI [-5.1, 0.0]
+    e3 25 m  10.1 vs 13.5 | HOTA 39.7 / 40.2 | comparable (7/21, p_perm 0.033, CI [-9.0, -0.5])
+    e3 20 m  20.7 vs 24.6 | HOTA 44.9 / 45.3 | comparable (7/21, p_perm 0.064, CI [-11.6, -0.2])
+    state -9.4 vs -7.5 ; pdprev = e3 (as S2). IDSW KRT 503-553 vs S2 414-487 (40 m).
+  So the real-time profile costs ~2-4 MOTA points on KITTI, mostly identity switches and PD F1; by the declared rule not a
+  significant difference (tests do not agree), but the CI at 25/20 m is entirely below 0.
+- Official TrackEval (trackeval_official_krt.json), KRT vs S2 mean of 3 reps: Car HOTA 25.0 / 26.1, MOTA 12.3 / 14.0, IDF1 33.1 /
+  35.0, IDSW 251 / 213; Pedestrian HOTA 32.3 / 31.5, MOTA 4.5 / 3.0, IDF1 42.2 / 40.0.
+- Velocity (final_v2/velocity/kitti_SINS_KRT_pooled.json; per-run on NAS velocity_runs/kitti): own speed error median 0.128 (S2
+  0.128), heading 3.9 deg (3.7), still spurious 65% (62%); derived 0.139 (0.138).
