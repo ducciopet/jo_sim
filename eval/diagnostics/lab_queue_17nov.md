@@ -1829,3 +1829,11 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
   35.0, IDSW 251 / 213; Pedestrian HOTA 32.3 / 31.5, MOTA 4.5 / 3.0, IDF1 42.2 / 40.0.
 - Velocity (final_v2/velocity/kitti_SINS_KRT_pooled.json; per-run on NAS velocity_runs/kitti): own speed error median 0.128 (S2
   0.128), heading 3.9 deg (3.7), still spurious 65% (62%); derived 0.139 (0.138).
+
+## 79. KITTI claims with SINS = KRT vs every baseline (laptop request 06/12, scoring only)
+- eval/scripts/analysis/kitti_rt_claims.py -> final_v2/kitti_rt/bootstrap_claims_krt.{txt,json}: bootstrap_claims.py as
+  kitti_baselines (--cluster window --mode full, 10000, seed 0), M-detector with the Dell's 2 complete reruns substituted.
+  Control S2 vs M-detector reproduces the Dell's row statistics exactly (40/25/20 m: +146.5 / +210.6 / +268.7).
+- KRT (full MOTA -6.3 / 10.1 / 20.7 at 40 / 25 / 20 m) vs: Dynablox +17.1 / +45.0 / +67.8 comparable (wins 7, 10, 14 /21);
+  M-detector +144.6 / +207.1 / +264.8 SINS better (19/21 each); ST +17.8 / +45.9 / +67.0 comparable; EMMC +21.6 / +51.4 / +67.9
+  comparable; DFM -39.9 / -39.9 / -42.8 SINS worse (1, 1, 2 /21). Same verdicts as with S2 at every range.
