@@ -50,8 +50,9 @@ Single source of truth for who does what. Every session updates **its own rows**
 | U5 | user (**DONE 5/12 19:03 on the Dell**: pooled @40 -150.21 -> -150.93; see kitti_baselines/mdetector_rerun_5dec.md) | M-detector KITTI: 2 of 63 scored runs are truncated by a dynfilter crash (0001 rep 1: 246/442 scans; 0004 rep 3: 270/313) and were not repeated, against the declared rule 'a crashed run is repeated once'. Rerun those 2 (Dell, OK in the Dell session, ~minutes) and rescore, or declare | — | — | open |
 | U6 | user | A5: previous LV-DOT-derived system (onboard_detector_v2) as internal lab baseline | — | — | **decided 5/12: yes**; lab checks for existing outputs -> **scored 5/12** (existing r9a run 14/10, 1 rep, dirty commit; final_v2/lab/v1_internal_eval.json: MOTA 82.6, IDF1 60.2, false/min 51.7); clean 3-rep rerun needs the OK |
 | T7 | laptop | fig:leaves from a local SINS replay of the lab validation bag | local bag | user OK 5/12 in the laptop session | in progress |
+| U7 | user | keep the current 6-seq lab experiment in the paper (per-state, velocity vs mocap, map, Xu, v1 internal) | — | — | **decided 6/12: yes, as fallback until ForeLab is recorded and scored** |
 | U1 | user | ForeLab multi-person recording date | — | — | 5/12: no date, waiting for the mocap helmets |
-| U2 | user | Exp 8 protocol: simulation / real robot / both | — | — | **decided 5/12: simulation only** |
+| U2 | user | Exp 8 protocol | — | — | **decided 6/12: no quantitative Exp 8; costmap layer described + qualitative fig:costmap (screenshot from the earlier robot run / thesis, file from the user)** |
 
 ## NAS hand-off paths
 - Cross-domain baseline outputs: derived/baselines_ext/crossdomain/{EMMC,DFM,ST}/<dataset>/ (new runs in new folders, e.g. crossdomain_motofix/).
