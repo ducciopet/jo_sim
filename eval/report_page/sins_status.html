@@ -25,9 +25,9 @@ body { background: var(--bg); color: var(--ink); font: 15.5px/1.6 var(--f-body);
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
   display: grid; gap: 56px; }
 header { display: grid; gap: 14px; }
-.hero { display: grid; gap: 24px; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: center; }
+.hero { display: grid; gap: 28px; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); align-items: center; }
 @media (max-width: 720px) { .hero { grid-template-columns: minmax(0, 1fr); } }
-.hero img { border-radius: 8px; display: block; width: 100%; max-width: 100%; }
+.hero img { border-radius: 8px; display: block; width: 100%; max-width: 100%; max-height: 440px; object-fit: cover; object-position: top; }
 .eyebrow { font: 600 12px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
 h1 { font: 650 clamp(32px, 5.4vw, 50px)/1.08 var(--f-head); margin: 0; text-wrap: balance; }
 h1 em { font-style: normal; color: var(--accent); }
@@ -56,6 +56,7 @@ figure { margin: 0; display: grid; gap: 8px; min-width: 0; }
 .plate.dark { background: #0b0e0d; padding: 0; }
 .plate img, .plate video { display: block; width: 100%; height: auto; max-width: 100%; margin: 0 auto; }
 .plate.narrow img { max-width: 440px; }
+@media (max-width: 600px) { .plate.wide { overflow-x: auto; } .plate.wide img { min-width: 680px; max-width: none; } .plate.wide::after { content: "scorri →"; display: block; font: 600 11px var(--f-mono); color: #56615d; margin-top: 4px; } }
 figcaption { font-size: 14px; color: var(--ink-2); max-width: 80ch; }
 figcaption b { color: var(--ink); }
 .two { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
@@ -79,7 +80,7 @@ figcaption b { color: var(--ink); }
 .chart text.dim { fill: var(--ink-2); }
 .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--ink-2); }
 .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 5px; }
-.charts3 { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.charts3 { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; }
 .note { border-left: 3px solid var(--warn); padding: 4px 0 4px 14px; color: var(--ink-2); max-width: 80ch; font-size: 14.5px; }
 .good { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; color: var(--ink-2); max-width: 80ch; font-size: 14.5px; }
 .note b, .good b { color: var(--ink); }
@@ -110,14 +111,14 @@ footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule)
 <header>
   <div class="hero">
     <div style="display:grid;gap:14px;min-width:0">
-      <div class="eyebrow">Paper SINS · versione congelata paper-v2 · aggiornato 7/12/2026</div>
+      <div class="eyebrow">Paper SINS · versione finale congelata · aggiornato 7/12/2026</div>
       <h1>SINS: <em>Still Is Not Static</em></h1>
       <p class="lede">Un robot che si muove tra le persone deve sapere chi si sta muovendo, ma anche chi <b>è fermo e potrebbe muoversi</b>.
         SINS trova e segue persone e veicoli con LiDAR e camere, dice per ognuno se si muove, è fermo-ma-mobile o è statico, e ne stima la velocità.
         Nessuna rete addestrata sulle nuvole di punti: l’unica parte appresa è YOLO sulle immagini.</p>
     </div>
     <figure>
-      <img src="img/robot.jpg" alt="Il robot cingolato Jo con il LiDAR Velodyne in cima, in laboratorio" width="810" height="834">
+      <img src="img/robot.jpg" alt="Il robot cingolato Jo con il LiDAR Velodyne in cima, in laboratorio" width="500" height="810">
       <figcaption>Il robot Jo (LiDAR Velodyne VLP-16 + camera RGB-D). Foto dalla presentazione della tesi.</figcaption>
     </figure>
   </div>
@@ -131,10 +132,10 @@ footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule)
 
 <section aria-label="In sintesi">
   <div class="kpis">
-    <div><span class="num">96,4</span><small>MOTA in laboratorio (persona con mocap). Il secondo metodo arriva a 67,2.</small></div>
+    <div><span class="num">96,4</span><small>MOTA in laboratorio (persona con mocap). Il miglior metodo esterno arriva a 67,2.</small></div>
     <div><span class="num">5 dataset</span><small>stesso comportamento su sensori diversi, senza riaddestrare nulla: laboratorio, CODa, KITTI, JRDB, DOALS.</small></div>
-    <div><span class="num">0,10 m/s</span><small>errore mediano sulla velocità delle persone, il più basso tra tutti i metodi su CODa.</small></div>
-    <div><span class="num">&lt; 100 ms</span><small>per scansione su tutti e 5 i dataset (laptop RTX 4060). Mediana 26–50 ms.</small></div>
+    <div><span class="num">0,10 m/s</span><small>errore mediano sulla velocità di chi si muove su CODa, con meno “moto inventato” sugli oggetti fermi di tutti gli altri metodi.</small></div>
+    <div><span class="num">≤ 100 ms</span><small>per scansione su tutti e 5 i dataset, nessuna corsa oltre il limite (laptop RTX 4060). Ritardo tipico 17–75 ms.</small></div>
     <div><span class="num">88,8%</span><small>dei “fantasmi” delle persone tolti dalla mappa, tenendo il 97,5% della mappa statica.</small></div>
   </div>
 </section>
@@ -157,7 +158,7 @@ footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule)
 <section id="metodo">
   <h2><span class="k">02 · IL METODO</span>Come funziona, passo per passo</h2>
   <figure>
-    <div class="plate"><img src="img/fig_pipeline_v2c.png" alt="Schema a blocchi: LiDAR e camere, geometria, semantica, tracciamento, uscita D/PD/S" width="934" height="291"></div>
+    <div class="plate wide"><img src="img/fig_pipeline_v2c.png" alt="Schema a blocchi: LiDAR e camere, geometria, semantica, tracciamento, uscita D/PD/S" width="934" height="291"></div>
     <figcaption>Tre corsie. <b>Geometria</b> (blu) a ogni scansione LiDAR; <b>semantica</b> (viola) per ogni camera, quando arriva;
       <b>tracciamento</b> (verde) che unisce tutto nel tempo. Le camere sono facoltative (K ≥ 0): senza camere SINS lavora col solo LiDAR.</figcaption>
   </figure>
@@ -173,32 +174,32 @@ footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule)
     <div><h3>Tracciamento</h3><p>Filtro di Kalman e assegnazione ungherese. Il tracker ragiona sui raggi del LiDAR: se un oggetto sparisce perché qualcosa lo copre,
       non lo cancella; se il raggio ora attraversa il punto dove stava, sa che se n’è andato (disocclusione).</p></div>
     <div><h3>Stato e velocità</h3><p>Ogni traccia diventa D, PD o S. La classe vista dalla camera resta alla traccia anche fuori dall’inquadratura,
-      quindi una persona che si ferma alle spalle del robot resta PD, non diventa muro. La velocità viene dal Kalman.</p></div>
+      quindi una persona che si ferma alle spalle del robot di solito resta PD (in laboratorio 3 volte su 4) invece di diventare muro. La velocità viene dal Kalman.</p></div>
   </div>
 
   <figure>
-    <div class="plate"><img src="img/fig_leaves.png" alt="Tre pannelli: maschere YOLO sull'immagine, punti della foglia in vista dall'alto, box rifiniti" width="1372" height="470"></div>
+    <div class="plate wide"><img src="img/fig_leaves.png" alt="Tre pannelli: maschere YOLO sull'immagine, punti della foglia in vista dall'alto, box rifiniti" width="1372" height="470"></div>
     <figcaption><b>Foglie, su un fotogramma reale del laboratorio.</b> (a) Le maschere di YOLO, una per persona. (b) In vista dall’alto, i punti della foglia
       di ogni persona (colori) e i box del solo LiDAR (tratteggiati): la persona blu è spezzata in più box sovrapposti. (c) Dopo la rifinitura:
       un box per persona, il resto (grigio) resta un oggetto senza classe.</figcaption>
   </figure>
 
   <figure>
-    <div class="plate"><img src="img/fig_fusion_v3.png" alt="Quattro casi di fusione: corrispondenza, annidamento, oggetto sovra-unito, unione da foglia" width="1507" height="480"></div>
+    <div class="plate wide"><img src="img/fig_fusion_v3.png" alt="Quattro casi di fusione: corrispondenza, annidamento, oggetto sovra-unito, unione da foglia" width="1507" height="480"></div>
     <figcaption><b>I quattro casi della fusione.</b> Riga in alto: cosa arriva (punti e box LiDAR in blu, profondità in verde, foglia YOLO in viola).
       In mezzo: cosa farebbe una fusione basata solo sulla sovrapposizione (un unico blocco grigio). In basso: SINS.
       (a) due coppie che si corrispondono restano due oggetti; (b) un oggetto dentro un altro resta separato; (c) un blocco che contiene due oggetti
       della camera viene diviso; (d) tre pezzi coperti dalla stessa foglia vengono uniti in uno.</figcaption>
   </figure>
 
-  <div class="two">
+  <div style="display:grid;gap:28px;min-width:0">
     <figure>
-      <div class="plate"><img src="img/fig_occlusion.png" alt="Disocclusione e mancata osservazione spiegata dall'occlusione" width="856" height="219"></div>
+      <div class="plate wide"><img src="img/fig_occlusion.png" alt="Disocclusione e mancata osservazione spiegata dall'occlusione" width="856" height="219"></div>
       <figcaption><b>Ragionare sulle occlusioni.</b> (a) Se un raggio ora arriva al muro passando per dove stava la traccia, la traccia si è spostata:
         non resta un fantasma fermo. (b) Se un oggetto in primo piano copre una traccia ferma, l’assenza di punti è spiegata e la traccia viene tenuta.</figcaption>
     </figure>
     <figure>
-      <div class="plate"><img src="img/fig_sensors_bev.png" alt="Vista dall'alto dei cinque allestimenti di sensori" width="1496" height="400"></div>
+      <div class="plate wide"><img src="img/fig_sensors_bev.png" alt="Vista dall'alto dei cinque allestimenti di sensori" width="1496" height="400"></div>
       <figcaption><b>Gli stessi parametri su sensori diversi.</b> Cambiano solo le scale (distanze, densità). La percentuale è la parte di orizzonte
         vista dalle camere: tra 0% (DOALS, solo LiDAR) e 100% (JRDB, 5 camere).</figcaption>
     </figure>
@@ -211,7 +212,7 @@ footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule)
   <div class="two">
     <figure>
       <div class="plate narrow"><img src="img/fig_costmap.png" alt="Mappa dei costi con una persona in movimento D e una ferma PD e il percorso che passa dietro la persona in movimento" width="737" height="660"></div>
-      <figcaption>Mappa dei costi prodotta dal livello di navigazione del robot (codice reale, scena di esempio). La persona <b>D</b> cammina verso il basso
+      <figcaption>Mappa dei costi calcolata con le regole e i parametri del livello di navigazione del robot (riprodotto in Python), su una scena di esempio. La persona <b>D</b> cammina verso il basso
         (freccia): la zona di rischio si allunga davanti a lei. La persona <b>PD</b> ha solo un margine uniforme. Il percorso (tratteggio verde) passa <b>dietro</b> chi cammina.</figcaption>
     </figure>
     <div style="display:grid;gap:14px;min-width:0;align-content:start">
@@ -237,7 +238,7 @@ footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule)
       <tr><td>CODa 11/12</td><td>idem</td><td>campus</td><td class="n">1470</td><td>visti durante lo sviluppo</td></tr>
       <tr><td>CODa 2/3/18</td><td>idem</td><td>campus</td><td class="n">1950</td><td><b>mai visti</b> (test)</td></tr>
       <tr><td>KITTI tracking</td><td>HDL-64E + camera</td><td>strada, auto</td><td class="n">7758 (21 seq)</td><td><b>mai visto</b></td></tr>
-      <tr><td>JRDB</td><td>2× VLP-16 + 5 camere</td><td>interni affollati</td><td class="n">7428</td><td>visto</td></tr>
+      <tr><td>JRDB</td><td>VLP-16 + 5 camere</td><td>campus, folla, interni ed esterni</td><td class="n">7428</td><td>visto</td></tr>
       <tr><td>DOALS</td><td>OS1-64, nessuna camera</td><td>esterni</td><td class="n">80 scansioni</td><td><b>mai visto</b></td></tr>
     </tbody></table></div>
 
@@ -253,10 +254,10 @@ footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule)
     <summary>Le regole che ci siamo dati (per non barare)</summary>
     <div>
       <ul>
-        <li><b>Congelamento</b>: la versione paper-v2 è fissata; i dati mai visti sono stati usati una sola volta, alla fine. Risultati chiusi il 19/12.</li>
+        <li><b>Congelamento</b>: il codice e i parametri sono fissati; i dati mai visti non sono mai stati usati per scegliere parametri. Risultati chiusi il 19/12.</li>
         <li><b>Niente taratura sul laboratorio</b>: nessun parametro è stato regolato sulle 6 sequenze Qualisys.</li>
         <li><b>Ogni modifica</b> è fisica, si può spegnere, è spenta di default, vale per tutte le classi e viene provata A/B ×3 su CODa sviluppo.</li>
-        <li><b>Ripetizioni</b>: ogni corsa ripetuta 3 volte (6 in laboratorio), perché i tempi tra i nodi ROS non sono deterministici.
+        <li><b>Ripetizioni</b>: ogni corsa di SINS ripetuta 3 volte (6 in laboratorio), perché i tempi tra i nodi ROS non sono deterministici.
           Confronti con test di segno, permutazione e bootstrap; “migliore/peggiore” solo se tutti e tre concordano.</li>
         <li><b>Avversari fedeli</b>: ogni metodo di confronto deve prima riprodurre il punteggio del suo articolo nelle sue condizioni.</li>
         <li><b>Tempo reale</b> = risultato pronto prima della scansione successiva (&lt; 100 ms a 10 Hz), misurato sul laptop.</li>
@@ -277,7 +278,7 @@ footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule)
         <tr><td>Dynablox</td><td>mappa volumetrica, oggetti in moto</td><td class="w">no</td></tr>
         <tr><td>M-detector</td><td>eventi di moto nei punti</td><td class="w">no</td></tr>
         <tr><td>LV-DOT</td><td>LiDAR + RGB-D per robot (base del vecchio sistema)</td><td class="w">no (YOLO)</td></tr>
-        <tr><td>Xu et al.</td><td>detection di persone LiDAR + camera</td><td class="w">no</td></tr>
+        <tr><td>Xu et al.</td><td>oggetti dinamici da LiDAR + RGB-D, impostazione originale</td><td class="w">—</td></tr>
       </tbody></table></div>
       <p style="font-size:14px;color:var(--ink-2)">* = usa una rete 3D addestrata su CODa. Su CODa giocano in casa; altrove sono usati con gli stessi pesi.</p>
     </div>
@@ -288,9 +289,9 @@ footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule)
 <section id="lab">
   <h2><span class="k">05 · RISULTATI</span>Laboratorio: posizione vera dal motion capture</h2>
   <p>Sei sequenze con una persona che cammina, si ferma, esce dal campo della camera; il robot si muove. La posizione vera viene dal sistema Qualisys.</p>
-  <div class="chart" id="ch-lab"><h3>MOTA in laboratorio</h3><div class="sub">più alto è meglio · media delle ripetizioni</div></div>
+  <div class="chart" id="ch-lab"><h3>MOTA in laboratorio</h3><div class="sub">più alto è meglio · media delle ripetizioni · “sistema precedente” = il rilevatore che il robot usava prima di SINS, derivato da LV-DOT (non è una versione di SINS)</div></div>
   <div class="cards">
-    <div><span class="big">1,1 falsi/min</span><p>contro 12–219 degli altri metodi (DFM 0,6, ma con MOTA 28,6). Il vecchio sistema del robot ne faceva 51,7.</p></div>
+    <div><span class="big">1,1 falsi/min</span><p>SimpleTrack, EagerMOT e DFM ne fanno 0–0,6 ma trovano la persona solo nel 29–67% dei fotogrammi (SINS 96,6%). Gli altri: 12–219 al minuto. Il sistema precedente del robot: 51,7.</p></div>
     <div><span class="big">IDF1 97,2</span><p>la persona mantiene la stessa identità per quasi tutta la sequenza.</p></div>
     <div><span class="big">11 su 11</span><p>soste in cui la persona riparte con lo stesso numero di traccia.</p></div>
     <div><span class="big">F1: D 95,3 · PD 93,9</span><p>lo stato giusto, sia quando cammina sia quando è ferma.</p></div>
@@ -338,27 +339,28 @@ footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule)
 <!-- ============================ KITTI ============================ -->
 <section id="kitti">
   <h2>KITTI: strada, auto, sensore mai visto</h2>
-  <p>LiDAR a 64 linee, molto più denso: per stare sotto i 100 ms SINS usa un profilo “tempo reale” (al massimo 20 000 punti per scansione).
-    Costa 2–4 punti di MOTA rispetto al profilo completo, ma 0 corse su 63 superano i 100 ms.</p>
+  <p>Il LiDAR di KITTI ha 64 linee ed è molto più denso degli altri. Per restare entro i 100 ms, su KITTI SINS accende un interruttore già presente nel codice:
+    al massimo 20 000 punti per scansione. La regola è una sola: l’interruttore si accende solo dove senza di esso SINS non sta nei 100 ms, e succede solo su KITTI.
+    Tutti i numeri KITTI di questa pagina sono con l’interruttore acceso.</p>
   <div class="tablewrap"><table>
     <thead><tr><th>Metodo</th><th class="n">entro 40 m</th><th class="n">entro 25 m</th><th class="n">entro 20 m</th><th>vs SINS</th></tr></thead>
     <tbody>
       <tr><td>DeepFusionMOT*</td><td class="n">33,5</td><td class="n">50,0</td><td class="n">63,5</td><td><span class="verdict v-bad">SINS peggio</span></td></tr>
-      <tr class="me"><td>SINS, tempo reale (dichiarato)</td><td class="n">−6,3</td><td class="n">10,1</td><td class="n">20,7</td><td></td></tr>
-      <tr><td>SINS, profilo completo (non in tempo reale)</td><td class="n">−4,5</td><td class="n">13,5</td><td class="n">24,6</td><td></td></tr>
+      <tr class="me"><td>SINS</td><td class="n">−6,3</td><td class="n">10,1</td><td class="n">20,7</td><td></td></tr>
       <tr><td>Dynablox</td><td class="n">−23,5</td><td class="n">−34,9</td><td class="n">−47,1</td><td><span class="verdict v-eq">comparabile</span></td></tr>
       <tr><td>CP + SimpleTrack*</td><td class="n">−24,1</td><td class="n">−35,8</td><td class="n">−46,2</td><td><span class="verdict v-eq">comparabile</span></td></tr>
       <tr><td>EMMC*</td><td class="n">−28,0</td><td class="n">−41,3</td><td class="n">−47,1</td><td><span class="verdict v-eq">comparabile</span></td></tr>
-      <tr><td>M-detector</td><td class="n">−150,2</td><td class="n">−196,1</td><td class="n">−242,8</td><td><span class="verdict v-good">SINS meglio</span></td></tr>
+      <tr><td>M-detector</td><td class="n">−150,9</td><td class="n">−197,1</td><td class="n">−244,1</td><td><span class="verdict v-good">SINS meglio</span></td></tr>
     </tbody></table></div>
-  <p class="note"><b>KITTI è il punto debole.</b> MOTA vicino a zero perché molti falsi: il 94% dei falsi positivi è su oggetti che la camera etichetta (auto parcheggiate
-    lontane, pedoni non annotati). DeepFusionMOT, pur addestrato su CODa, conferma ogni oggetto con la camera 2D e così scarta i falsi: vince chiaramente.
-    “Comparabile” vuol dire che le differenze non sono statisticamente solide su 21 sequenze. Con il valutatore ufficiale KITTI: HOTA auto 26,1, pedoni 31,5.</p>
+  <p class="note"><b>KITTI è il punto debole.</b> La MOTA è vicina a zero per i molti falsi allarmi. Analizzandoli: quasi tutti (94%) sono tracce a cui la camera
+    aveva dato una classe, soprattutto veicoli a 20–30 m che le annotazioni KITTI non contano in quel punto o in quel momento, oppure box spostati rispetto all’oggetto vero.
+    DeepFusionMOT, pur addestrato su CODa, conferma ogni oggetto con la camera 2D e vince chiaramente.
+    “Comparabile” = differenza non solida statisticamente sulle 21 sequenze. Con il valutatore ufficiale KITTI (HOTA): auto 25,0, pedoni 32,3.</p>
 </section>
 
 <!-- ============================ JRDB DOALS ============================ -->
 <section id="altri">
-  <h2>JRDB e DOALS: folla al chiuso, solo LiDAR</h2>
+  <h2>JRDB e DOALS: la folla, e il solo LiDAR</h2>
   <div class="two">
     <div class="tablewrap"><table>
       <thead><tr><th>JRDB (folla)</th><th class="n">MOTA</th></tr></thead>
@@ -395,11 +397,13 @@ footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule)
       <tr><td>EagerMOT*</td><td class="n">0,12 m/s</td><td class="n">4,9°</td><td class="n">50%</td></tr>
       <tr><td>EMMC*</td><td class="n">0,12 m/s</td><td class="n">4,6°</td><td class="n">53%</td></tr>
       <tr><td>Dynablox</td><td class="n">0,19 m/s</td><td class="n">7,7°</td><td class="n">38%</td></tr>
+      <tr><td>DeepFusionMOT*</td><td class="n">0,10 m/s</td><td class="n">4,1°</td><td class="n">45%</td></tr>
     </tbody></table></div>
+  <p style="font-size:14px;color:var(--ink-2)">DeepFusionMOT ha un errore simile (0,097 contro 0,101) ma trova solo il 26% delle persone in movimento, contro il 69% di SINS.</p>
   <ul>
-    <li><b>CODa</b>: errore mediano 0,09–0,10 m/s su tutti e tre i gruppi, il più basso; moto inventato 22–29% contro 24–53%.</li>
+    <li><b>CODa</b>: errore mediano 0,09–0,10 m/s in tutti e tre i gruppi di sequenze, il più basso in sviluppo e su 11/12; moto inventato 22–29% contro 24–53% degli altri.</li>
     <li><b>JRDB</b>: 0,10 m/s contro 0,15 di SimpleTrack. <b>Laboratorio</b>: 0,10 m/s, con una velocità sul 99,3% dei fotogrammi in moto.</li>
-    <li><b>KITTI</b>: qui SINS è il peggiore (0,13 m/s, 65% di moto inventato), perché le auto parcheggiate vibrano nelle stime. Nel paper la velocità non si rivendica su KITTI.</li>
+    <li><b>KITTI</b>: qui SINS è il peggiore (0,13 m/s contro 0,10–0,11; moto inventato 65% contro 32–41%), soprattutto sui veicoli parcheggiati. Nel paper la velocità non si rivendica su KITTI.</li>
   </ul>
 </section>
 
@@ -416,18 +420,18 @@ footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule)
 <!-- ============================ TEMPO ============================ -->
 <section id="tempo">
   <h2>Tempo reale</h2>
+  <p>Misurato sul laptop (RTX 4060), una corsa per sequenza, senza altri carichi. Ritardo = dall’istante della scansione alle tracce pubblicate; il limite è 100 ms (LiDAR a 10 Hz).</p>
   <div class="tablewrap"><table>
-    <thead><tr><th>Dataset</th><th class="n">Ritardo mediano</th><th class="n">p90</th><th class="n">Corse oltre 100 ms</th></tr></thead>
+    <thead><tr><th>Dataset</th><th class="n">Ritardo tipico</th><th class="n">p90 peggiore</th><th class="n">Corse oltre 100 ms</th></tr></thead>
     <tbody>
-      <tr><td>CODa mai visti</td><td class="n">26 ms</td><td class="n">50 ms</td><td class="n">0 / 27</td></tr>
-      <tr><td>CODa 11/12</td><td class="n">49 ms</td><td class="n">52 ms</td><td class="n">0 / 18</td></tr>
-      <tr><td>Laboratorio</td><td class="n">50 ms</td><td class="n">61 ms</td><td class="n">0 / 36</td></tr>
-      <tr><td>DOALS</td><td class="n">26 ms</td><td class="n">27 ms</td><td class="n">0 / 24</td></tr>
-      <tr><td>JRDB</td><td class="n">17 ms</td><td class="n">25 ms</td><td class="n">0 / 18</td></tr>
-      <tr><td>KITTI, profilo tempo reale</td><td class="n">50 ms</td><td class="n">≤ 100 ms</td><td class="n">0 / 63</td></tr>
+      <tr><td>CODa mai visti</td><td class="n">49 ms</td><td class="n">100 ms</td><td class="n">0 / 9</td></tr>
+      <tr><td>Laboratorio</td><td class="n">53 ms</td><td class="n">65 ms</td><td class="n">0 / 6</td></tr>
+      <tr><td>DOALS</td><td class="n">51 ms</td><td class="n">53 ms</td><td class="n">0 / 8</td></tr>
+      <tr><td>JRDB</td><td class="n">17 ms</td><td class="n">33 ms</td><td class="n">0 / 6</td></tr>
+      <tr><td>KITTI</td><td class="n">75 ms</td><td class="n">100 ms</td><td class="n">0 / 21</td></tr>
     </tbody></table></div>
-  <p>Ritardo = dall’istante della scansione alle tracce pubblicate. Il budget è 100 ms (LiDAR a 10 Hz). Tra gli avversari, M-detector accumula secondi di ritardo
-    e salta il 33–77% delle scansioni; Dynablox sta al limite (p90 116–118 ms, misura indicativa su CPU).</p>
+  <p>Ritardo tipico = mediana delle mediane delle corse; p90 = il ritardo sotto cui sta il 90% delle scansioni. I tempi arrivano a gradini di circa 25 ms.
+    Tra gli avversari (misure indicative, su CPU), M-detector accumula secondi di ritardo e salta il 33–77% delle scansioni; Dynablox sta al limite (p90 116–118 ms).</p>
 </section>
 
 <!-- ============================ ABLATION ============================ -->
@@ -439,11 +443,11 @@ footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule)
     <tbody>
       <tr><td>Decadimento della semantica (la classe sfuma nel tempo)</td><td class="n">−4,9</td><td class="n">+0,4</td><td><span class="verdict v-good">serve</span></td></tr>
       <tr><td>Disocclusione (raggi che attraversano la vecchia posizione)</td><td class="n">−3,1</td><td class="n">+0,2</td><td><span class="verdict v-good">serve</span></td></tr>
-      <tr><td>Camere (solo LiDAR)</td><td class="n">−3,8</td><td class="n">−36,8</td><td><span class="verdict v-eq">forte in lab, non significativo su CODa</span></td></tr>
+      <tr><td>Camere (solo LiDAR)</td><td class="n">−3,8</td><td class="n">−36,8</td><td><span class="verdict v-eq">grande in lab, non solido su CODa</span></td></tr>
       <tr><td>Persistenza fuori dal campo della camera</td><td class="n">+0,8</td><td class="n">−0,6</td><td><span class="verdict v-eq">comparabile</span></td></tr>
       <tr><td>Connettività delle foglie</td><td class="n">−0,5</td><td class="n">−0,2</td><td><span class="verdict v-eq">comparabile</span></td></tr>
       <tr><td>Ancora statica</td><td class="n">+0,5</td><td class="n">−2,3</td><td><span class="verdict v-eq">comparabile</span></td></tr>
-      <tr><td>Vecchia unione dei frammenti</td><td class="n">−0,4</td><td class="n">−1,1</td><td><span class="verdict v-eq">comparabile</span></td></tr>
+      <tr><td>Unione dei frammenti: la vecchia al posto della nuova</td><td class="n">−0,4</td><td class="n">−1,1</td><td><span class="verdict v-eq">comparabile</span></td></tr>
     </tbody></table></div>
   <p>Sensori diversi su CODa 0/10 (8 finestre): solo ZED 51,1, solo stereo 59,2, entrambi 54,3. Differenze non significative: SINS funziona con l’una o l’altra camera.
     Spegnere la persistenza alza perfino la MOTA in sviluppo (+2,1): serve infatti a mantenere l’identità e la classe fuori dal campo, che la MOTA non vede.</p>
@@ -467,31 +471,34 @@ footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule)
     <thead><tr><th>Limite (CODa, tutte le finestre)</th><th class="n">Quanto</th><th>Perché</th></tr></thead>
     <tbody>
       <tr><td>Persone senza alcun box</td><td class="n">3,3%</td><td class="w">troppo pochi punti (lontane o coperte)</td></tr>
-      <tr><td>Persona inghiottita in un oggetto vicino</td><td class="n">1,4%</td><td class="w">fusa con un palo o un’altra persona fuori dalla camera</td></tr>
-      <tr><td>Biciclette inghiottite</td><td class="n">10,9%</td><td class="w">22% sui dati mai visti, quasi tutte fuori dal campo della camera</td></tr>
+      <tr><td>Persona inghiottita in un oggetto vicino</td><td class="n">1,4%</td><td class="w">finisce nello stesso box di un oggetto accanto</td></tr>
+      <tr><td>Biciclette inghiottite</td><td class="n">10,9%</td><td class="w">22% sui dati mai visti; succede soprattutto fuori dal campo della camera</td></tr>
       <tr><td>Mancati al bordo dei 20 m</td><td class="n">1,6%</td><td class="w">l’oggetto entra ed esce dal raggio valutato</td></tr>
-      <tr><td>Dopo un’uscita dal campo, la traccia rinasce statica</td><td class="n">7–27%</td><td class="w">senza camera non c’è classe; la nuova traccia non eredita quella vecchia</td></tr>
-      <tr><td>Veicoli spezzati in più box</td><td class="n">—</td><td class="w">grandi furgoni vicini al robot (video “veicoli in pezzi”)</td></tr>
+      <tr><td>Traccia persa all’uscita dal campo della camera, la persona ricompare come statica</td><td class="n">7–27%</td><td class="w">delle uscite, a seconda del gruppo di sequenze: la nuova traccia non ha la classe della vecchia</td></tr>
+      <tr><td>Veicoli spezzati in più box</td><td class="n">—</td><td class="w">grandi furgoni vicini al robot (video “Limite · furgone in pezzi”)</td></tr>
     </tbody></table></div>
   <details>
     <summary>Idee provate e scartate (con i numeri)</summary>
     <div><ul>
       <li><b>Riaggancio fuori campo (RQ)</b>: MOTA 58,7 → 50,1 su CODa sviluppo. Scartato.</li>
       <li><b>Taglio a 30 m su KITTI</b>: tiene il 94% dei punti, il ritardo quasi non cambia. Scartato, sostituito dal limite di 20 000 punti.</li>
-      <li><b>Passo 1c e memoria di forma</b>: nessun miglioramento solido nell’A/B ×3; la diagnosi ha escluso che inghiottissero i vicini, ma i falsi in più erano box spostati o doppi. Scartati.</li>
+      <li><b>Passo 1c e memoria di forma</b>: scartati dopo l’A/B ×3 su CODa sviluppo. Per il 1c la diagnosi ha mostrato che i falsi allarmi in più erano box spostati o doppi.</li>
       <li><b>Maschera della mappa per fotogramma e oracolo</b>: non eseguiti, perché la posa di GLIM e l’odometria differiscono di 0,2–0,5 m e il confronto sarebbe ingiusto.</li>
     </ul></div>
   </details>
   <p class="note"><b>Prossimo esperimento</b>: ForeLab, più persone con il motion capture, quando arrivano i caschetti. Risultati del paper congelati venerdì 19/12/2026.</p>
 </section>
 
-<footer>SINS paper-v2: sins 220a266 (KITTI tempo reale: tag paper-v2-krt f82f5d4), jo_sim 260d806b · risultati in eval/results/final_v2 · laboratorio e Dell per le corse, laptop RTX 4060 per i tempi.</footer>
+<footer>Una sola versione di SINS in tutta la pagina: codice sins 220a266 (tag paper-v2); su KITTI lo stesso codice con il limite di 20 000 punti acceso (f82f5d4, aggiunge solo interruttori spenti di default, verificato identico), jo_sim 260d806b · risultati in eval/results/final_v2 · laboratorio e Dell per le corse, laptop RTX 4060 per i tempi.</footer>
 </div>
 
 <script>
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-function bars(id, rows, lo, hi, opts = {}) {
-  const host = document.getElementById(id), W = 640, L = opts.labelW || 190, R = 56, rh = 26, H = rows.length * rh + 8;
+const CHARTS = [];
+function bars(id, rows, lo, hi, opts = {}) { CHARTS.push([id, rows, lo, hi, opts]); draw(id, rows, lo, hi, opts); }
+function draw(id, rows, lo, hi, opts) {
+  const host = document.getElementById(id); host.querySelector('svg')?.remove();
+  const W = Math.max(280, Math.round(host.clientWidth - 32)), L = opts.labelW || Math.min(200, Math.round(W * 0.34)), R = opts.R || 92, rh = 26, H = rows.length * rh + 8;
   const x = v => L + (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * (W - L - R);
   const fill = k => k === 'me' ? 'var(--bar-me)' : k === 'tr' ? 'var(--bar-tr)' : 'var(--bar-other)';
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${host.querySelector('h3').textContent}">`;
@@ -500,22 +507,23 @@ function bars(id, rows, lo, hi, opts = {}) {
     const y = i * rh + 4, a = x(Math.min(0, v)), b = x(Math.max(0, v)), clipped = v < lo;
     s += `<text x="${L - 8}" y="${y + 16}" text-anchor="end" ${k === 'me' ? 'font-weight="600"' : ''}>${lab}</text>`;
     s += `<rect x="${a}" y="${y + 3}" width="${Math.max(1, b - a)}" height="${rh - 9}" rx="2" fill="${fill(k)}"/>`;
-    const lbl = txt || String(v).replace('.', ',') + (clipped ? ' ◂' : '');
+    const lbl = txt || v.toFixed(1).replace('.', ',').replace('-', '−');
     const tx = v >= 0 ? b + 5 : (clipped ? x(0) + 5 : x(0) + 5);
     s += `<text class="v ${k === 'me' ? '' : 'dim'}" x="${tx}" y="${y + 16}" ${k === 'me' ? 'font-weight="600"' : ''}>${lbl}</text>`;
   });
   host.insertAdjacentHTML('beforeend', s + '</svg>');
 }
-bars('ch-lab', [['SINS', 96.4, 'me'], ['SINS v1 (vecchio)', 82.6], ['CP + SimpleTrack*', 67.2, 'tr'], ['Dynablox', 49.0],
+bars('ch-lab', [['SINS', 96.4, 'me'], ['Sistema precedente', 82.6], ['CP + SimpleTrack*', 67.2, 'tr'], ['Dynablox', 49.0],
   ['EagerMOT*', 47.5, 'tr'], ['EMMC*', 45.3, 'tr'], ['DeepFusionMOT*', 28.6, 'tr'], ['Xu et al.', -1.9], ['M-detector', -2.5], ['LV-DOT', -12.7]], -20, 100);
-const sm = { labelW: 128 };
+const sm = { labelW: 96, R: 48 };
 bars('ch-dev', [['SINS', 58.6, 'me'], ['EMMC*', 57.5, 'tr'], ['EagerMOT*', 52.1, 'tr'], ['CP+ST*', 52.1, 'tr'], ['CP pubblico', 23.9],
   ['DFM*', 19.2, 'tr'], ['Dynablox', -45.5], ['M-detector', -84.0]], -90, 80, sm);
 bars('ch-unseen', [['SINS', 55.6, 'me'], ['EMMC*', 65.7, 'tr'], ['EagerMOT*', 61.4, 'tr'], ['CP+ST*', 53.8, 'tr'], ['CP pubblico', 17.5],
   ['DFM*', 22.7, 'tr'], ['Dynablox', 6.3], ['M-detector', -58.4]], -90, 80, sm);
 bars('ch-1112', [['SINS', 45.3, 'me'], ['EMMC*', 71.4, 'tr'], ['EagerMOT*', 48.1, 'tr'], ['CP+ST*', 58.0, 'tr'], ['DFM*', 35.6, 'tr']], -90, 80, sm);
 bars('ch-map', [['SINS D+PD', 88.8, 'me', '88,8 (97,5)'], ['Dynablox', 86.1, '', '86,1 (98,7)'], ['LV-DOT', 85.2, '', '85,2 (98,2)'],
-  ['SINS solo D', 77.9, '', '77,9 (97,4)']], 0, 100, { labelW: 130 });
+  ['SINS solo D', 77.9, '', '77,9 (97,4)']], 0, 100, { labelW: 110 });
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => CHARTS.forEach(c => draw(...c)), 150); });
 
 const VIDEOS = [
   ['CODa mai viste', 'v/coda_mai_viste_3w1_vs_emmc.mp4',
@@ -525,9 +533,9 @@ const VIDEOS = [
   ['Laboratorio · persona ferma', 'v/lab_persona_ferma_1949.mp4',
    'Laboratorio, sequenza 1949: la persona sta ferma mentre il robot si muove. Anello tratteggiato = posizione vera dal mocap, box = traccia di SINS: resta arancione (PD) e coincide con l’anello.'],
   ['JRDB · caffetteria', 'v/jrdb_cafe.mp4',
-   'JRDB, bytes-cafe: interno affollato, camera frontale sopra e vista dall’alto sotto. Le persone sedute o in fila sono PD (arancione). Video di controllo di fine novembre (profilo precedente al congelamento), senza annotazioni.'],
+   'JRDB, bytes-cafe: una caffetteria affollata, camera frontale sopra e vista dall’alto sotto; molte persone ferme, in arancione (PD). Video di controllo di fine novembre, girato prima del congelamento dei parametri, senza annotazioni.'],
   ['KITTI · strada', 'v/kitti_0000.mp4',
-   'KITTI testing 0000: auto parcheggiate lungo la strada, seguite come PD. Mostra anche il limite su KITTI: qualche box su oggetti non annotati. Video di controllo di fine novembre (profilo precedente al congelamento), senza annotazioni.'],
+   'KITTI testing 0000: auto parcheggiate lungo la strada, seguite come ferme-ma-mobili (PD, arancione). Video di controllo di fine novembre, girato prima del congelamento dei parametri, senza annotazioni.'],
   ['Limite · furgone in pezzi', 'v/coda_10w4_vs_emmc.mp4',
    'CODa sequenza 10: un limite di SINS. Il furgone è coperto da più box sovrapposti e, quando passa vicino al robot, per un momento non ha nessun box (a sinistra). EMMC lo vede come un unico box.'],
 ];
