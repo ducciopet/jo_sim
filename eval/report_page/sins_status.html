@@ -1,71 +1,88 @@
-<title>SINS, punto della situazione</title>
+<title>SINS, metodo e risultati</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>
 :root {
-  --bg: #f5f6f3; --surface: #ffffff; --ink: #1c2321; --ink-2: #56615d; --rule: #d6dbd7; --plate: #121615;
+  --bg: #f5f6f3; --surface: #ffffff; --ink: #1c2321; --ink-2: #56615d; --rule: #d6dbd7; --plate: #ffffff;
   --accent: #2f6b5a; --warn: #9a5b12; --run: #2a6fb0; --code-bg: #eef1ee;
-  --d: #d0402f; --pd: #c9820e; --s: #8c9692;
-  --series-1: #2a78d6; --bar-other: #b9c0bc; --bar-neg: #d7dbd8;
+  --d: #d0402f; --pd: #c9820e; --s: #7d8783;
+  --bar-me: #2f6b5a; --bar-tr: #9fb8c9; --bar-other: #b9c0bc;
   --f-head: "Source Serif 4", Georgia, serif; --f-body: "IBM Plex Sans", system-ui, sans-serif;
   --f-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #121615; --surface: #1a201e; --ink: #e4e9e6; --ink-2: #9aa7a2; --rule: #2b3431; --plate: #0b0e0d;
+  --bg: #121615; --surface: #1a201e; --ink: #e4e9e6; --ink-2: #9aa7a2; --rule: #2b3431; --plate: #e9ece9;
   --accent: #7fc4ad; --warn: #e3a95c; --run: #7fb2e5; --code-bg: #202825;
-  --d: #f07a68; --pd: #f2b24a; --s: #6f7a76;
-  --series-1: #3987e5; --bar-other: #56605c; --bar-neg: #39413e; color-scheme: dark } }
+  --d: #f07a68; --pd: #f2b24a; --s: #8c9894;
+  --bar-me: #7fc4ad; --bar-tr: #4f6d82; --bar-other: #56605c; color-scheme: dark } }
 :root[data-theme="dark"] {
-  --bg: #121615; --surface: #1a201e; --ink: #e4e9e6; --ink-2: #9aa7a2; --rule: #2b3431; --plate: #0b0e0d;
+  --bg: #121615; --surface: #1a201e; --ink: #e4e9e6; --ink-2: #9aa7a2; --rule: #2b3431; --plate: #e9ece9;
   --accent: #7fc4ad; --warn: #e3a95c; --run: #7fb2e5; --code-bg: #202825;
-  --d: #f07a68; --pd: #f2b24a; --s: #6f7a76;
-  --series-1: #3987e5; --bar-other: #56605c; --bar-neg: #39413e; color-scheme: dark }
+  --d: #f07a68; --pd: #f2b24a; --s: #8c9894;
+  --bar-me: #7fc4ad; --bar-tr: #4f6d82; --bar-other: #56605c; color-scheme: dark }
 body { background: var(--bg); color: var(--ink); font: 15.5px/1.6 var(--f-body); }
 .wrap { max-width: 980px; margin: 0 auto; padding-block: 36px 64px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  display: grid; gap: 52px; }
-header { display: grid; gap: 10px; }
+  display: grid; gap: 56px; }
+header { display: grid; gap: 14px; }
+.hero { display: grid; gap: 24px; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: center; }
+@media (max-width: 720px) { .hero { grid-template-columns: minmax(0, 1fr); } }
+.hero img { border-radius: 8px; display: block; width: 100%; max-width: 100%; }
 .eyebrow { font: 600 12px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
-h1 { font: 650 clamp(30px, 5vw, 44px)/1.1 var(--f-head); margin: 0; text-wrap: balance; }
-h2 { font: 650 24px/1.25 var(--f-head); margin: 0; text-wrap: balance; }
-h3 { font: 600 16px/1.3 var(--f-body); margin: 0; }
+h1 { font: 650 clamp(32px, 5.4vw, 50px)/1.08 var(--f-head); margin: 0; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--accent); }
+h2 { font: 650 26px/1.25 var(--f-head); margin: 0; text-wrap: balance; }
+h2 .k { font: 600 13px var(--f-mono); color: var(--accent); display: block; letter-spacing: .06em; margin-bottom: 4px; }
+h3 { font: 600 17px/1.35 var(--f-body); margin: 0; }
 p { margin: 0; max-width: 70ch; }
-.lede { font-size: 17.5px; color: var(--ink-2); max-width: 66ch; }
-section { display: grid; gap: 16px; min-width: 0; }
+.lede { font-size: 18px; color: var(--ink-2); max-width: 62ch; }
+section { display: grid; gap: 18px; min-width: 0; scroll-margin-top: 16px; }
 ul, ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 74ch; }
 code { font: 13px var(--f-mono); background: var(--code-bg); border-radius: 3px; padding: 0 4px; overflow-wrap: anywhere; }
 .d { color: var(--d); font-weight: 600; } .pd { color: var(--pd); font-weight: 600; } .s { color: var(--s); font-weight: 600; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 6px; }
+nav.toc a { font: 600 13px var(--f-mono); padding: 5px 10px; border: 1px solid var(--rule); border-radius: 4px; color: var(--ink); text-decoration: none; background: var(--surface); }
+nav.toc a:hover { border-color: var(--accent); color: var(--accent); }
 .kpis { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
-.kpis > div { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; display: grid; gap: 2px; min-width: 0; }
-.kpis .num { font: 600 30px/1.1 var(--f-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.kpis > div { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; display: grid; gap: 2px; min-width: 0; align-content: start; }
+.kpis .num { font: 600 30px/1.1 var(--f-mono); color: var(--accent); font-variant-numeric: tabular-nums; }
 .kpis small { color: var(--ink-2); font-size: 13.5px; line-height: 1.45; }
+.states { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.states > div { background: var(--surface); border: 1px solid var(--rule); border-top: 5px solid; border-radius: 8px; padding: 12px 16px; display: grid; gap: 4px; min-width: 0; }
+.states .lbl { font: 600 15px var(--f-mono); }
+.states p { font-size: 14.5px; color: var(--ink-2); }
 figure { margin: 0; display: grid; gap: 8px; min-width: 0; }
-.plate { background: var(--plate); border-radius: 8px; overflow: hidden; }
-.plate img, .plate video { display: block; width: 100%; height: auto; max-width: 100%; }
-figcaption { font-size: 14px; color: var(--ink-2); max-width: 78ch; }
+.plate { background: var(--plate); border-radius: 8px; overflow: hidden; border: 1px solid var(--rule); padding: 10px; }
+.plate.dark { background: #0b0e0d; padding: 0; }
+.plate img, .plate video { display: block; width: 100%; height: auto; max-width: 100%; margin: 0 auto; }
+.plate.narrow img { max-width: 440px; }
+figcaption { font-size: 14px; color: var(--ink-2); max-width: 80ch; }
+figcaption b { color: var(--ink); }
+.two { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+@media (max-width: 720px) { .two { grid-template-columns: minmax(0, 1fr); } }
 .steps { display: grid; gap: 10px; counter-reset: st; }
-.steps > div { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px 12px 52px; position: relative; min-width: 0; }
+.steps > div { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px 12px 52px; position: relative; min-width: 0; display: grid; gap: 4px; }
 .steps > div::before { counter-increment: st; content: counter(st); position: absolute; left: 14px; top: 12px;
   width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--bg); font: 600 13px/26px var(--f-mono); text-align: center; }
 .steps p { font-size: 14.5px; color: var(--ink-2); max-width: none; }
-.steps .new { font: 600 11px/1.6 var(--f-mono); letter-spacing: .05em; text-transform: uppercase; color: var(--run);
-  border: 1px solid currentColor; border-radius: 3px; padding: 0 6px; margin-left: 6px; white-space: nowrap; }
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
 .tabs button { font: 600 13px var(--f-mono); padding: 6px 12px; border-radius: 4px; border: 1px solid var(--rule);
   background: var(--surface); color: var(--ink); cursor: pointer; }
 .tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
 .tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .chart { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px 10px; display: grid; gap: 6px; min-width: 0; }
+.chart h3 { font-size: 15px; }
 .chart .sub { font-size: 13px; color: var(--ink-2); }
 .chart svg { display: block; width: 100%; height: auto; }
-.chart text { font-family: var(--f-body); }
-.note { border-left: 3px solid var(--warn); padding: 4px 0 4px 14px; color: var(--ink-2); max-width: 78ch; font-size: 14.5px; }
-.now { display: grid; gap: 10px; }
-.now > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; }
-.now .tag { font: 600 11px/1.6 var(--f-mono); letter-spacing: .05em; text-transform: uppercase; align-self: start; padding: 0 7px; border-radius: 3px; border: 1px solid currentColor; justify-self: start; white-space: nowrap; }
-.tag.done { color: var(--accent); } .tag.run { color: var(--run); } .tag.todo { color: var(--ink-2); } .tag.no { color: var(--warn); }
-.now p { font-size: 14.5px; color: var(--ink-2); max-width: none; }
-.now b { color: var(--ink); }
+.chart text { font-family: var(--f-body); font-size: 12.5px; fill: var(--ink); }
+.chart text.v { font-family: var(--f-mono); font-size: 12px; }
+.chart text.dim { fill: var(--ink-2); }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--ink-2); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 5px; }
+.charts3 { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.note { border-left: 3px solid var(--warn); padding: 4px 0 4px 14px; color: var(--ink-2); max-width: 80ch; font-size: 14.5px; }
+.good { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; color: var(--ink-2); max-width: 80ch; font-size: 14.5px; }
+.note b, .good b { color: var(--ink); }
 details { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 16px; }
 details > summary { cursor: pointer; font-weight: 600; }
 details[open] > summary { margin-bottom: 12px; }
@@ -76,491 +93,450 @@ table { border-collapse: collapse; width: 100%; font-size: 14px; }
 th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--rule); white-space: nowrap; }
 th { font-weight: 600; color: var(--ink-2); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
 td.n, th.n { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
-td.w { white-space: normal; min-width: 220px; color: var(--ink-2); font-size: 13.5px; }
+td.w { white-space: normal; min-width: 240px; color: var(--ink-2); font-size: 13.5px; }
 tr.me td { color: var(--accent); font-weight: 600; }
 tr:last-child td { border-bottom: 0; }
-.yes { color: var(--accent); font-weight: 600; } .no { color: var(--ink-2); }
-footer { font: 13px var(--f-mono); color: var(--ink-2); }
-@media (max-width: 560px) { .now > div { grid-template-columns: minmax(0, 1fr); } }
+.verdict { font: 600 11px/1.6 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; padding: 0 6px; border-radius: 3px; border: 1px solid currentColor; white-space: nowrap; }
+.v-good { color: var(--accent); } .v-eq { color: var(--ink-2); } .v-bad { color: var(--warn); }
+.cards { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.cards > div { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; display: grid; gap: 4px; min-width: 0; align-content: start; }
+.cards .big { font: 600 22px var(--f-mono); color: var(--ink); }
+.cards p { font-size: 14px; color: var(--ink-2); }
+footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule); padding-top: 14px; }
 </style>
 
 <div class="wrap">
-  <header>
-    <span class="eyebrow">Stato del progetto · 5 dicembre 2026 · versione congelata paper-v2</span>
-    <h1>SINS, punto della situazione</h1>
-    <p class="lede">SINS segue persone e veicoli intorno a un robot e dice per ognuno se <span class="d">si muove</span>,
-      se è <span class="pd">fermo ma può ripartire</span> o se è <span class="s">statico</span>, con un solo YOLO per
-      camera e nessun modello addestrato sul LiDAR. Qui: come funziona oggi, come va contro gli altri metodi, i video
-      della versione attuale e cosa manca.</p>
-  </header>
 
-  <section aria-label="In breve">
-    <div class="kpis">
-      <div><span class="num">55,6 · 65,7</span><small><b>SINS contro EMMC sui dati mai visti</b> (CODa 2/3/18, MOTA). EMMC,
-        addestrato su CODa, è davanti; SINS è alla pari con CenterPoint + SimpleTrack (53,8).</small></div>
-      <div><span class="num">49–52 ms</span><small><b>latenza mediana di SINS</b> su CODa mai viste (paper-v2, sul tuo PC):
-        nessuna run su 9 con il 90° percentile oltre i 100 ms. In tempo reale anche su laboratorio, DOALS e JRDB; su KITTI con il limite di punti adottato il 2/12 (21/21 sequenze); accuratezza KITTI da valutare.</small></div>
-      <div><span class="num">8–9 su 9</span><small><b>finestre mai viste in cui SINS batte</b> ogni metodo non addestrato su
-        CODa (CenterPoint nuScenes, DeepFusionMOT, LV-DOT).</small></div>
-      <div><span class="num">86–98%</span><small><b>precisione di SINS</b>: quando segnala qualcosa, quasi sempre c'è davvero
-        (CODa e DOALS). Il limite è il recall: trova circa 2 oggetti su 3.</small></div>
-      <div><span class="num">±0,5</span><small><b>variazione tra ripetizioni</b> a macchina scarica: i numeri finali sono
-        stabili.</small></div>
+<header>
+  <div class="hero">
+    <div style="display:grid;gap:14px;min-width:0">
+      <div class="eyebrow">Paper SINS · versione congelata paper-v2 · aggiornato 7/12/2026</div>
+      <h1>SINS: <em>Still Is Not Static</em></h1>
+      <p class="lede">Un robot che si muove tra le persone deve sapere chi si sta muovendo, ma anche chi <b>è fermo e potrebbe muoversi</b>.
+        SINS trova e segue persone e veicoli con LiDAR e camere, dice per ognuno se si muove, è fermo-ma-mobile o è statico, e ne stima la velocità.
+        Nessuna rete addestrata sulle nuvole di punti: l’unica parte appresa è YOLO sulle immagini.</p>
     </div>
-  </section>
-
-
-
-
-
-
-  <section>
-    <h2>Per classe e fuori dal campo della camera (CODa 2/3/18, mai viste)</h2>
-    <p class="note">SINS: <b>paper-v2</b>, media di 3 ripetizioni.</p>
-    <p class="note"><b>Su CODa 11/12 (set esposto, dove il distacco da EMMC è più grande: MOTA 44 contro 71)</b> la causa è la
-      stessa, più marcata: SINS trova il 60% degli oggetti, EMMC il 92%. Il 64% di quelli persi da SINS sono <b>veicoli</b>
-      (recall 26% contro 94%) e il 78% sono <b>fuori dal campo della camera</b>, dove SINS nel 78% dei casi non ha nulla entro
-      2 m. Sulle persone il divario è lo stesso di CODa 2/3/18 (77% contro 95%); su bici e altri oggetti SINS è avanti
-      (26% contro 18%, 59% contro 19%).</p>
-    <h3>Precisione e recall per classe</h3>
-    <p class="note"><b>Come si leggono.</b> <b>Recall</b> = quanti oggetti veri di quella classe sono trovati, da un box
-      qualsiasi; tra parentesi, quanti dal box con la <b>classe giusta</b>. <b>Precisione</b> = dei box che il metodo
-      etichetta con quella classe, quanti cadono su un oggetto vero di quella classe; tra parentesi quanti sono falsi
-      allarmi (su nessun oggetto). L'abbinamento è lo stesso di sempre: centri entro 1 m. SINS: media delle 3 ripetizioni.</p>
-    <div class="tablewrap"><table>
-      <tr><th>Metodo</th><th class="n">Persone R</th><th class="n">Persone P</th><th class="n">Veicoli R</th><th class="n">Veicoli P</th><th class="n">Bici R</th><th class="n">Box senza classe</th></tr>
-      <tr class="me"><td>SINS v2</td><td class="n">75 (36)</td><td class="n">96 (falsi 2)</td><td class="n">42 (29)</td><td class="n">73 (falsi 27)</td><td class="n">10 (0)</td><td class="n">52% dei box, precisione 93%</td></tr>
-      <tr><td>EMMC</td><td class="n">96 (96)</td><td class="n">88 (falsi 11)</td><td class="n">99 (99)</td><td class="n">98 (falsi 2)</td><td class="n">14 (10)</td><td class="n">0%</td></tr>
-      <tr><td>EM (solo persone)</td><td class="n">96 (96)</td><td class="n">88 (falsi 11)</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">0%</td></tr>
-      <tr><td>CenterPoint + SimpleTrack</td><td class="n">98 (98)</td><td class="n">79 (falsi 20)</td><td class="n">99 (99)</td><td class="n">91 (falsi 9)</td><td class="n">17 (9)</td><td class="n">0%</td></tr>
-      <tr><td>CenterPoint nuScenes 10 sc.</td><td class="n">81 (76)</td><td class="n">82 (falsi 18)</td><td class="n">95 (95)</td><td class="n">20 (falsi 79)</td><td class="n">14 (10)</td><td class="n">0%</td></tr>
-      <tr><td>DeepFusionMOT</td><td class="n">29 (29)</td><td class="n">98 (falsi 3)</td><td class="n">22 (22)</td><td class="n">98 (falsi 2)</td><td class="n">1 (1)</td><td class="n">0%</td></tr>
-    </table></div>
-    <p class="note"><b>Cosa dice.</b> Sulle persone SINS è il più preciso di tutti (96%: quasi nulla di ciò che chiama
-      "persona" è falso), ma ne trova 76 su 100 contro 96–98 dei metodi addestrati. La classe "persona" la mette solo
-      su 35 su 100: più della metà dei box di SINS non ha classe, perché sono fuori dal campo della camera, dove YOLO non
-      arriva; quei box senza classe sono comunque giusti nel 93-94% dei casi. Sui <b>veicoli</b> SINS è debole (42% con v2,
-      era 33%, contro 99%) ed è il primo punto da migliorare. Le <b>bici</b> sono difficili per tutti (al massimo 17%). Dynablox e
-      M-detector non danno classi e non compaiono qui.</p>
-
-    <h3>Oggetti fermi già visti, valutati anche fuori dal campo della camera (vista "pdprev")</h3>
-    <p class="note"><b>Cos'è.</b> Nella valutazione principale un oggetto fermo fuori dal campo della camera non conta (non
-      si può sapere se è mobile senza averlo visto). Qui invece conta se era già stato visto prima: chi lo "dimentica"
-      appena esce dal campo viene penalizzato. È la prova più dura per la memoria di un metodo. Per gli altri metodi, che
-      non hanno uno stato proprio, "fermo ma mobile" è ricavato dalla velocità della traccia (media su 0,5 s).</p>
-    <div class="tablewrap"><table>
-      <tr><th>Metodo</th><th class="n">MOTA</th><th class="n">Recall</th><th class="n">Precisione</th><th class="n">IDF1</th><th class="n">F1 PD</th></tr>
-      <tr class="me"><td>SINS</td><td class="n">44,5</td><td class="n">53,4</td><td class="n">86,8</td><td class="n">58,7</td><td class="n">12</td></tr>
-      <tr><td>EMMC</td><td class="n">53,7</td><td class="n">71,9</td><td class="n">81,2</td><td class="n">65,3</td><td class="n">14</td></tr>
-      <tr><td>EM</td><td class="n">48,9</td><td class="n">66,1</td><td class="n">80,7</td><td class="n">61,8</td><td class="n">9</td></tr>
-      <tr><td>CenterPoint + SimpleTrack</td><td class="n">45,0</td><td class="n">73,1</td><td class="n">72,9</td><td class="n">66,3</td><td class="n">18</td></tr>
-      <tr><td>DeepFusionMOT</td><td class="n">17,7</td><td class="n">20,4</td><td class="n">89,2</td><td class="n">31,8</td><td class="n">3</td></tr>
-      <tr><td>CenterPoint nuScenes 10 sc.</td><td class="n">15,4</td><td class="n">60,7</td><td class="n">58,0</td><td class="n">53,0</td><td class="n">10</td></tr>
-      <tr><td>Dynablox</td><td class="n">6,0</td><td class="n">56,4</td><td class="n">54,3</td><td class="n">33,9</td><td class="n">0 (nessuno stato)</td></tr>
-      <tr><td>M-detector</td><td class="n">−45,0</td><td class="n">50,9</td><td class="n">51,8</td><td class="n">1,3</td><td class="n">0 (nessuno stato)</td></tr>
-    </table></div>
-    <p class="note"><b>Cosa dice, onestamente.</b> Con questa regola il vantaggio di SINS su "fermo ma mobile" sparisce: F1
-      PD 12 contro 14 di EMMC e 18 di CenterPoint + SimpleTrack, e il MOTA (44,5) è alla pari con CenterPoint + SimpleTrack
-      e sotto EMMC. Il motivo: i metodi addestrati vedono a 360°, quindi un oggetto fermo fuori dal campo della camera per
-      loro non è mai "uscito"; SINS invece deve ricordarlo, e lo ricorda per poco (sotto). Resta molto sopra tutti i
-      metodi non addestrati.</p>
-
-    <h3>Quanto resta seguito un oggetto dopo che esce dal campo della camera</h3>
-    <p class="note"><b>Cos'è.</b> Per ogni volta che un oggetto esce dal campo della camera: la quota di casi in cui dopo 2 e
-      5 secondi è ancora seguito (da un box qualsiasi) e con lo stesso numero di traccia. "Identità" = quante volte
-      l'oggetto ha lo stesso numero prima e dopo un'uscita dal campo o una sosta.</p>
-    <div class="tablewrap"><table>
-      <tr><th>Metodo</th><th class="n">In moto, 2 s / 5 s (regola severa)</th><th class="n">In moto, 2 s / 5 s (buchi ≤ 0,5 s tollerati)</th><th class="n">Fermi, 2 s / 5 s (tollerata)</th><th class="n">Stessa identità dopo un'uscita / una sosta</th></tr>
-      <tr class="me"><td>SINS v2</td><td class="n">29% / 15%</td><td class="n"><b>74% / 67%</b></td><td class="n">75% / 50%</td><td class="n"><b>92% / 91%</b></td></tr>
-      <tr><td>EMMC</td><td class="n">73% / 63%</td><td class="n">98% / 98%</td><td class="n">100% / 100%</td><td class="n">98% / 78%</td></tr>
-      <tr><td>EM</td><td class="n">68% / 61%</td><td class="n">97% / 97%</td><td class="n">100% / 100%</td><td class="n">98% / 58%</td></tr>
-      <tr><td>CenterPoint + SimpleTrack</td><td class="n">98% / 90%</td><td class="n">98% / 91%</td><td class="n">100% / 100%</td><td class="n">100% / 97%</td></tr>
-      <tr><td>CenterPoint nuScenes 10 sc.</td><td class="n">95% / 90%</td><td class="n">100% / 100%</td><td class="n">83% / 21%</td><td class="n">100% / 95%</td></tr>
-      <tr><td>DeepFusionMOT</td><td class="n">0% / 0%</td><td class="n">0% / 0%</td><td class="n">0% / 0%</td><td class="n">97% / 100%</td></tr>
-    </table></div>
-    <p class="note"><b>Cosa dice.</b> La regola severa (la sopravvivenza finisce al primo fotogramma senza box) penalizza
-      soprattutto SINS: più della metà delle sue "perdite" sono buchi di un solo fotogramma, e tollerando 0,5 s la quota di
-      oggetti in moto ancora seguiti dopo 2 s sale da 29% a 74%. Resta comunque sotto i metodi addestrati (97–98%), che
-      fuori dal campo della camera continuano a <i>vedere</i> l'oggetto con il rilevatore 3D a 360°, mentre SINS deve
-      <i>ricordarlo</i>. Le soste invece SINS le gestisce meglio di EagerMOT (identità 91% contro 58–78%). Gli oggetti fermi
-      che escono dal campo sono pochi (4–6 casi per metodo): quelle percentuali sono indicative. DeepFusionMOT a 0% non è
-      un difetto di memoria: quegli oggetti non li trova quasi mai.</p>
-    <p class="note"><b>Con paper-v2</b> le perdite vere scendono da 64 a 60, e quelle causate da un'altra traccia che prende il
-      posto della vecchia da 24 a 17. Ora la causa più frequente è quella legittima: nessun punto LiDAR utile (24 su 60, 40%).
-      Il riaggancio della traccia vecchia (prova RQ) è stato provato e <b>scartato</b>: MOTA 58,7 → 50,1 sui dati di sviluppo.</p>
-  </section>
-  <section>
-    <h2>I metodi con cui ci confrontiamo</h2>
-    <p>Tutti girano con il codice originale degli autori: si adattano solo ingressi e uscite (topic, calibrazioni, modello
-      del sensore). "Addestrato su CODa" vuol dire che il rilevatore 3D ha visto in addestramento fotogrammi delle stesse
-      sequenze, a 100 ms da quelli valutati.</p>
-    <div class="tablewrap"><table>
-      <tr><th>Metodo</th><th>Sensori</th><th>Come trova gli oggetti</th><th>Appreso?</th><th>Identità</th><th>Stato (D / PD)</th><th>Dove gira</th></tr>
-      <tr class="me"><td><b>SINS</b></td><td>LiDAR + qualsiasi camera (RGB, RGB-D, stereo) o solo LiDAR</td><td>gruppi di punti LiDAR (geometria) + classe da YOLO 2D; moto dal tracker</td><td>solo YOLO sulle immagini; niente sul LiDAR; mai addestrato sui dataset di prova</td><td>sì</td><td>sì: D, PD, statico</td><td>ovunque, stesso comportamento</td></tr>
-      <tr><td>EMMC (EagerMOT multiclasse)</td><td>LiDAR + camera</td><td>CenterPoint 3D (persone, auto, bici) + gli stessi box YOLO di SINS, fusi</td><td><b>sì, CenterPoint addestrato su CODa</b></td><td>sì</td><td>no (dalla velocità della traccia)</td><td>solo dove c'è un CenterPoint addestrato</td></tr>
-      <tr><td>EM (EagerMOT, solo persone)</td><td>LiDAR + camera</td><td>come EMMC, tracciando solo i pedoni</td><td><b>sì, su CODa</b></td><td>sì</td><td>no</td><td>come EMMC</td></tr>
-      <tr><td>CenterPoint + SimpleTrack (ST)</td><td>solo LiDAR</td><td>CenterPoint 3D (pesi CODa degli autori di UniMT) + tracker SimpleTrack</td><td><b>sì, su CODa</b></td><td>sì</td><td>no</td><td>come EMMC</td></tr>
-      <tr><td>DeepFusionMOT</td><td>LiDAR + camera</td><td>stessi rilevamenti di EMMC; tiene solo le tracce confermate dalla camera</td><td><b>sì, su CODa</b></td><td>sì</td><td>no</td><td>come EMMC</td></tr>
-      <tr><td>CenterPoint nuScenes (1 o 10 scansioni)</td><td>solo LiDAR</td><td>CenterPoint con i pesi pubblici nuScenes + SimpleTrack</td><td>sì, ma su <b>un altro</b> dataset</td><td>sì</td><td>no</td><td>ovunque, ma degrada fuori da nuScenes</td></tr>
-      <tr><td>UniMT</td><td>LiDAR 16 righe + camera</td><td>rilevatore 3D multimodale + SimpleTrack</td><td>sì (pesi degli autori per sedia a rotelle, su CODa a 16 righe)</td><td>sì</td><td>no (tutti i box = in moto)</td><td>laboratorio</td></tr>
-      <tr><td>Dynablox</td><td>solo LiDAR</td><td>mappa di occupazione: i punti che entrano in spazio prima libero sono "in moto"</td><td>no</td><td>debole (cluster)</td><td>solo D, niente PD</td><td>ovunque</td></tr>
-      <tr><td>M-detector</td><td>solo LiDAR</td><td>punti che occludono ciò che prima era visibile = in moto (ispirato alla retina)</td><td>no</td><td>no (box ricavati dai punti)</td><td>solo D</td><td>ovunque</td></tr>
-      <tr><td>LV-DOT</td><td>LiDAR + RGB-D + YOLO</td><td>fusione di rilevamenti da LiDAR e profondità, YOLO per le persone</td><td>solo YOLO</td><td>no</td><td>solo D</td><td>solo con camera RGB-D</td></tr>
-    </table></div>
-    <p class="note"><b>In breve.</b> I più forti su CODa (EMMC, EM, ST) devono la forza a un rilevatore 3D addestrato
-      proprio su CODa, e nessuno distingue "fermo ma mobile". Quelli che non usano modelli appresi (Dynablox, M-detector)
-      vedono solo ciò che si muove, senza classe e senza identità stabili. SINS è l'unico che dà classe, identità e
-      stato (in moto / fermo ma mobile) senza essere addestrato sui dati di prova, e con qualsiasi combinazione di sensori.</p>
-  </section>
-  <section>
-    <h2>La forza di SINS: funziona ovunque, senza addestramento</h2>
-    <p>Un metodo addestrato vince a casa sua. Qui, dataset per dataset, SINS (mai addestrato su nessuno di questi dati) contro
-      i metodi che <b>non</b> sono addestrati su quel dataset: è la situazione reale di un robot che entra in un ambiente
-      nuovo. Per ogni riga, il metodo migliore tra quelli non addestrati lì.</p>
-    <div class="tablewrap"><table>
-      <tr><th>Dataset (sensori)</th><th>Metrica</th><th class="n">SINS</th><th>Migliore degli altri non addestrati lì</th><th class="n">Valore</th><th>Nota</th></tr>
-      <tr><td>CODa 2/3/18, mai viste (LiDAR 128 + stereo)</td><td>MOTA</td><td class="n"><b>55,6</b></td><td>CenterPoint nuScenes 10 sc.</td><td class="n">17,5</td><td class="w">SINS meglio in 8–9 finestre su 9; Dynablox 6,3, M-detector −58. DeepFusionMOT (22,7) usa il CenterPoint addestrato su CODa, eppure resta molto sotto SINS</td></tr>
-      <tr><td>CODa 0/10/16, sviluppo</td><td>MOTA</td><td class="n"><b>58,6</b></td><td>CenterPoint nuScenes 10 sc.</td><td class="n">23,9</td><td class="w">qui SINS è anche davanti a EMMC addestrato su CODa (57,5)</td></tr>
-      <tr><td>DOALS (LiDAR 64, nessuna camera)</td><td>IoU punti</td><td class="n">0,59</td><td>CenterPoint nuScenes 10 sc.</td><td class="n">0,54</td><td class="w">SINS senza camere, quindi senza classi; Dynablox (0,82) e M-detector (0,67) sono pensati proprio per questo caso. Tutti calcolati allo stesso modo (media per scansione, poi per sequenza)</td></tr>
-      <tr><td>Laboratorio (LiDAR 16 + RGB-D, motion capture)</td><td>MOTA</td><td class="n"><b>96,4</b></td><td>LV-DOT / Dynablox / M-detector / EagerMOT</td><td class="n">82 / 49 / 46 / 48</td><td class="w">trovare la persona, ferma o in moto (MODA per chi non ha identità); precisione 99,8%</td></tr>
-      <tr><td>JRDB (LiDAR 16 + 5 camere 360°)</td><td>MOTA</td><td class="n"><b>31,7</b></td><td>Dynablox / M-detector</td><td class="n">7,4 / −9,8</td><td class="w">latenza mediana 17 ms</td></tr>
-      <tr><td>KITTI (LiDAR 64 + RGB)</td><td>MOTA 40 m / 20 m</td><td class="n">−4,5 / 24,6</td><td>DeepFusionMOT (CenterPoint CODa + YOLO)</td><td class="n"><b>33,5 / 63,5</b></td><td class="w"><b>qui SINS perde, in modo netto</b>: DeepFusionMOT meglio in 18–20 sequenze su 21 a ogni distanza. SINS resta davanti a EMMC, CenterPoint + SimpleTrack e Dynablox nel totale (ma alla pari per i test). HOTA ufficiale SINS: auto 26,1, pedoni 31,5. In tempo reale con il limite di punti adottato il 2/12</td></tr>
-    </table></div>
-    <h3>Fuori dominio: i metodi addestrati su CODa portati su altri dati (30/11)</h3>
-    <p class="note">Gli stessi pesi CODa, senza riaddestrare. Unico adattamento dichiarato: l'altezza del sensore (dalla
-      calibrazione). Valutati con gli stessi strumenti di SINS. Una ripetizione per i metodi di confronto; SINS v2 media delle
-      sue ripetizioni.</p>
-    <div class="tablewrap"><table>
-      <tr><th>Dataset</th><th class="n">SINS v2</th><th class="n">CenterPoint CODa + SimpleTrack</th><th class="n">EMMC</th><th class="n">DeepFusionMOT</th><th>Nota</th></tr>
-      <tr><td>Laboratorio, MOTA</td><td class="n"><b>96,4</b></td><td class="n">67,2</td><td class="n">45,3</td><td class="n">28,6</td><td class="w">nessuno degli altri riconosce la persona ferma (F1 PD 0 contro 94 di SINS); EMMC 220 falsi al minuto</td></tr>
-      <tr><td>Laboratorio, persona mai vista dalla camera (1945 / 1952)</td><td class="n"><b>98,3 / 93,4</b></td><td class="n">100 / 100</td><td class="n">−7,1 / −4,4</td><td class="n">0,2 / −0,5</td><td class="w">la persona resta dietro il robot: YOLO non vede nulla. SINS la segue col LiDAR e la marca ferma-ma-mobile dal moto passato</td></tr>
-      <tr><td>JRDB, MOTA</td><td class="n"><b>31,7</b></td><td class="n">26,9</td><td class="n">—</td><td class="n">—</td><td class="w">SINS meglio in 5 sequenze su 6; EMMC e DeepFusionMOT non girano sulla camera panoramica</td></tr>
-      <tr><td>DOALS, IoU punti</td><td class="n">59,1</td><td class="n"><b>77,4</b></td><td class="n">—</td><td class="n">—</td><td class="w">qui CenterPoint CODa batte SINS (Dynablox 82,2 resta il migliore): DOALS annota i pedoni per aspetto, fermi o no, e un rilevatore di persone ne beneficia; SINS è senza camere</td></tr>
-      <tr><td>KITTI, MOTA 40 m / 20 m</td><td class="n"><b>−4,5 / 24,6</b></td><td class="n">−24,1 / −46,2</td><td class="n">−28,0 / −47,1</td><td class="n"><b>33,5 / 63,5</b></td><td class="w"><b>DeepFusionMOT batte SINS</b> a 40, 25 e 20 m (differenza −37/−39 punti, intervallo di confidenza tutto sotto zero, SINS meglio solo in 1–3 sequenze su 21). La sua precisione (83%) dice che la conferma con la camera scarta i falsi pedoni di CenterPoint. Contro EMMC, CenterPoint + SimpleTrack e Dynablox (−23,5 / −47,1): SINS davanti nel totale ma alla pari per i test (vince 8–14 sequenze su 21). M-detector −150 / −243: SINS nettamente meglio. Una ripetizione per i confronti; 91 box moto e 52 cane non passati ai tracker</td></tr>
-    </table></div>
-    <p class="note"><b>Cosa dice.</b> Su CODa EMMC fa 65,7 contro 55,6 di SINS; appena cambia il sensore e l'ambiente
-      scende a 45 in laboratorio, mentre SINS resta a 96. CenterPoint + SimpleTrack regge meglio ma resta sotto SINS ovunque
-      tranne DOALS. <b>Eccezione importante: KITTI.</b> Lì DeepFusionMOT (CenterPoint CODa + YOLO 2D) batte SINS in modo netto e
-      significativo; strade con auto, come CODa, e scansioni dense dove SINS ha anche il ritardo a monte.</p>
-    <h3>Tempo reale: chi sta nei 100 ms del LiDAR a 10 Hz</h3>
-    <h3>Latenza ufficiale: SINS paper-v2 sul PC dell'utente (RTX 4060 Laptop, i7-13650HX), 30/11 e 1/12</h3>
-    <p class="note">Stesso programma, profili (impronte verificate) e procedura delle run finali, macchina controllata libera
-      prima di ogni run; una ripetizione. Tempo dalla scansione LiDAR ai track pubblicati, a passi di circa 25 ms.</p>
-    <div class="tablewrap"><table>
-      <tr><th>Dataset</th><th class="n">Run</th><th class="n">Mediana ms</th><th class="n">90° perc. ms</th><th class="n">Run p90 &gt; 100</th><th class="n">Scansioni perse</th></tr>
-      <tr><td>CODa 2/3/18</td><td class="n">9</td><td class="n">49–52 (una 26)</td><td class="n">50–53 (2_w2: 100)</td><td class="n"><b>0/9</b></td><td class="n">max 0,3%</td></tr>
-      <tr><td>Laboratorio</td><td class="n">6</td><td class="n">50–54</td><td class="n">61–65</td><td class="n"><b>0/6</b></td><td class="n">max 0,2%</td></tr>
-      <tr><td>DOALS (solo LiDAR)</td><td class="n">8</td><td class="n">49–52 (una 29)</td><td class="n">51–53</td><td class="n"><b>0/8</b></td><td class="n">0</td></tr>
-      <tr><td>JRDB</td><td class="n">6</td><td class="n">8–17</td><td class="n">17–33</td><td class="n"><b>0/6</b></td><td class="n">max 0,2%</td></tr>
-      <tr><td>KITTI (21 sequenze), paper-v2</td><td class="n">21</td><td class="n">50–150 (0020: 425)</td><td class="n">75–300 (0020: 650)</td><td class="n">15/21</td><td class="n">0, tranne 0020 6,6%</td></tr>
-      <tr><td>KITTI, con limite di 20.000 punti (adottato 2/12)</td><td class="n">21</td><td class="n"><b>50–75</b></td><td class="n"><b>50–100</b></td><td class="n"><b>0/21</b></td><td class="n"><b>0</b></td></tr>
-    </table></div>
-    <p class="note">SINS sta nel tempo reale su CODa, laboratorio, DOALS e JRDB anche sul PC dell'utente (tutte le run con macchina libera). KITTI
-      con paper-v2 no: la preparazione della nuvola (~55 ms) e il DBSCAN (20–102 ms) sulle scansioni dense del LiDAR a 64 linee, non il tracker.
-      <b>La variante tempo reale</b> (limite di 20.000 punti per scansione, voxel che arriva subito alla misura giusta, griglia del suolo più veloce
-      con risultato identico cella per cella) sta sotto i 100 ms su tutte le 21 sequenze, senza scansioni perse (4 sequenze con p90 esattamente 100).
-      La sua accuratezza su KITTI è sigillata e non ancora guardata.</p>
-    <h3>Metodi di confronto sullo stesso PC (1/12), CODa 2/3/18, 9 finestre, macchina libera</h3>
-    <p class="note">Tempo di calcolo per scansione (senza lettura del file e senza le attese di ROS, quindi una stima per difetto;
-      SINS invece è misurato dalla scansione all'uscita). Modelli e tracker identici alle run di accuratezza: le uscite riproducono
-      quelle salvate (DeepFusionMOT identico, EMMC ed EagerMOT a meno dell'ultima cifra).</p>
-    <div class="tablewrap"><table>
-      <tr><th>Metodo</th><th class="n">Mediana ms</th><th class="n">90° perc. ms</th><th>Nota</th></tr>
-      <tr><td><b>SINS v2</b> (dalla scansione all'uscita)</td><td class="n"><b>49–52</b></td><td class="n"><b>50–53</b></td><td class="w">tutto compreso, YOLO incluso</td></tr>
-      <tr><td>CenterPoint CODa + SimpleTrack (GPU)</td><td class="n">82</td><td class="n">91</td><td class="w">punti 40 + rete 32 + tracker 8; 2,8% delle scansioni oltre 100 ms</td></tr>
-      <tr><td>tracker EMMC (CPU)</td><td class="n">3,0</td><td class="n">4,7</td><td class="w">da aggiungere a CenterPoint da solo (~73) e a YOLO</td></tr>
-      <tr><td>tracker EagerMOT (CPU)</td><td class="n">2,6</td><td class="n">4,6</td><td class="w">idem</td></tr>
-      <tr><td>tracker DeepFusionMOT (CPU)</td><td class="n">26</td><td class="n">65</td><td class="w">idem; con CenterPoint già oltre 100 ms in mediana</td></tr>
-    </table></div>
-    <p class="note"><b>YOLO da solo</b> (stesso modello e chiamata di SINS, una camera, 1224×1024): mediana 16,2 ms, 90° perc. 16,6.
-      CenterPoint da solo (senza SimpleTrack) fa 73 ms di mediana. Quindi EMMC ed EagerMOT costano almeno ~76 ms (YOLO in
-      parallelo a CenterPoint) o ~92 ms (in sequenza), DeepFusionMOT ~99–115 ms: in ogni caso più di SINS (49–52 ms tutto compreso).</p>
-    <p class="note"><b>Dynablox</b> (dalla scansione all'uscita, come SINS; 5 finestre su 9): mediana 50–52 ms, 90° perc. 60–64,
-      circa 1,5% di scansioni perse. Veloce quanto SINS, ma molto meno accurato. Da finire: Dynablox (4 finestre), M-detector (a
-      velocità reale non ha pubblicato nulla: da capire), LV-DOT sul laboratorio, Dynablox e M-detector su DOALS e JRDB.</p>
-  </section>
-  <section>
-    <h2>Il quadro finale, dataset per dataset</h2>
-    <p>SINS: versione congelata <code>paper-v2</code>, tra parentesi solo i fotogrammi di test. Altri metodi: tutti i
-      fotogrammi (tra parentesi solo test); per DOALS IoU sui punti. SINS: media delle ripetizioni. Formule nella sezione sotto.</p>
-    <div class="tablewrap"><table>
-      <tr><th>Dataset</th><th>Ruolo</th><th class="n">SINS</th><th class="n">EMMC*</th><th class="n">EagerMOT*</th><th class="n">CP+SimpleTrack*</th><th class="n">CP non addestr.</th><th class="n">DeepFusionMOT</th><th class="n">Dynablox</th><th class="n">M-detector</th></tr>
-      <tr><td>CODa 2/3/18</td><td>mai visti</td><td class="n"><b>55,6</b> (58,3)</td><td class="n">65,7 (70,0)</td><td class="n">61,4 (66,1)</td><td class="n">53,8 (61,0)</td><td class="n">17,5 (28,1)</td><td class="n">22,7 (24,7)</td><td class="n">6,3 (10,1)</td><td class="n">−58,4 (−50,6)</td></tr>
-      <tr><td>CODa 0/10/16</td><td>sviluppo (×5)</td><td class="n"><b>58,6</b> (57,4)</td><td class="n">57,5 (55,9)</td><td class="n">52,1 (50,4)</td><td class="n">52,1 (49,3)</td><td class="n">23,9 (23,0)</td><td class="n">19,2 (19,8)</td><td class="n">−45,5</td><td class="n">−84,0</td></tr>
-      <tr><td>CODa 11/12</td><td>esposti</td><td class="n"><b>45,3</b> (44,0)</td><td class="n">71,4 (70,7)</td><td class="n">48,1 (48,7)</td><td class="n">58,0 (61,6)</td><td class="n">—</td><td class="n">35,6 (34,7)</td><td class="n">—</td><td class="n">—</td></tr>
-      <tr><td>DOALS (solo LiDAR)</td><td>mai visti</td><td class="n"><b>0,59</b> (0,62 con PD)</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">0,54</td><td class="n">—</td><td class="n">0,82</td><td class="n">0,67</td></tr>
-      <tr><td>KITTI</td><td>mai visti</td><td class="n" colspan="8">MOTA 40 m / 20 m: SINS v2 −4,5 / 24,6 · <b>DeepFusionMOT* 33,5 / 63,5</b> · EMMC* −28,0 / −47,1 · CP+SimpleTrack* −24,1 / −46,2 · Dynablox −23,5 / −47,1 · M-detector −150 / −243 (* pesi CODa). TrackEval ufficiale SINS: HOTA auto 26,1 (v1 20,5), pedoni 31,5</td></tr>
-      <tr><td>JRDB</td><td>esposti</td><td class="n" colspan="8">SINS v2 31,7; Dynablox 7,4; M-detector −9,8</td></tr>
-      <tr><td>Laboratorio</td><td>sviluppo</td><td class="n" colspan="8">SINS v2 96,4, falsi 0,95/min · Dynablox 49,0 (11/min) · M-detector −2,5 · LV-DOT −12,7 (MODA 81,8, 65 falsi/min); stesso valutatore finale</td></tr>
-    </table></div>
-    <p class="note"><b>Lettura onesta.</b> SINS batte con chiarezza tutti i metodi che non sono addestrati sul dataset e quelli
-      basati sulla sola camera RGB-D, ed è molto preciso. Ma i tracker con CenterPoint <b>addestrato su CODa</b> (*) sono
-      davanti sui dati CODa non di sviluppo, nettamente su 11/12. Su DOALS, senza camere, i metodi geometrici pensati per
-      quel caso (Dynablox, M-detector) fanno meglio. Su KITTI DeepFusionMOT con i pesi CODa batte SINS nettamente. Il punto da comunicare è quindi la versatilità senza addestramento,
-      non la superiorità assoluta: e va discusso come migliorare il recall (SINS trova circa 2 oggetti su 3).</p>
-  </section>
-  <section>
-    <h2>Risultati finali sui dati mai visti: CODa sequenze 2, 3 e 18</h2>
-    <p>Versione congelata <code>paper-v2</code> (29/11), 9 finestre mai usate prima, circa 28.000 righe annotate (il doppio di
-      quelle di sviluppo), 3 ripetizioni a macchina scarica. Tutti i fotogrammi; tra parentesi i soli fotogrammi di test
-      ufficiali di CODa.</p>
-    <div class="formulas" style="display:grid;gap:8px;background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:12px 16px;font-size:14px;color:var(--ink-2)">
-      <p><b>MOTA</b> = 1 − (FN + FP + IDSW) / GT: tutti gli errori (oggetti mancati, falsi allarmi, scambi di identità) rispetto
-        agli oggetti veri, su tutti i fotogrammi. 100 = perfetto, può essere negativo.</p>
-      <p><b>Recall</b> = TP / GT: quanti oggetti veri vengono trovati. <b>Precisione</b> = TP / (TP + FP): quante delle cose
-        segnalate esistono davvero. Un oggetto è trovato se il centro previsto è entro 1 m da quello vero.</p>
-      <p><b>IDF1</b> = 2·IDTP / (GT + PRED): quanto a lungo ogni oggetto vero resta sulla stessa traccia (continuità
-        dell'identità).</p>
-      <p><b>HOTA</b> = media su α di √(DetA·AssA): equilibrio tra trovare gli oggetti (<b>DetA</b> = TP/(TP+FN+FP)) e
-        mantenerne l'identità (<b>AssA</b>); soglie α da 0,05 a 0,95, somiglianza 1 − distanza/1 m.</p>
-      <p><b>Confronto per finestra</b>: in quante delle 9 finestre SINS fa meno errori del metodo (ripetizioni mediate) e il p del test esatto dei segni. Con meno di 10 sequenze non diciamo "migliore" o "peggiore" su questo solo insieme: lo faremo mettendo insieme tutti i dati mai visti.</p>
-      <p><b>F1 dello stato</b> = 2·P·R/(P+R) per <span class="d">D</span> (si muove) e <span class="pd">PD</span> (fermo ma
-        mobile), sugli oggetti trovati: dice se il metodo capisce <i>cosa sta facendo</i> l'oggetto.</p>
-    </div>
-    <div class="tablewrap"><table>
-      <tr><th>Metodo</th><th class="n">MOTA (solo test)</th><th class="n">Recall</th><th class="n">Precisione</th><th class="n">IDF1</th><th class="n">HOTA</th><th class="n">F1 D</th><th class="n">F1 PD</th><th>Confronto per finestra</th></tr>
-      <tr class="me"><td>SINS</td><td class="n">55,6 (58,3)</td><td class="n">67,1</td><td class="n">86,5</td><td class="n">67,0</td><td class="n">53,1</td><td class="n">83,1</td><td class="n">20,7</td><td class="w"></td></tr>
-      <tr><td>EMMC</td><td class="n">65,7 (70,0)</td><td class="n">88,8</td><td class="n">80,6</td><td class="n">72,4</td><td class="n">59,5</td><td class="n">96,0</td><td class="n">13,9</td><td class="w">SINS meglio in 3/9 finestre (p segni 0,508)</td></tr>
-      <tr><td>EagerMOT (1 cam)</td><td class="n">61,4 (66,1)</td><td class="n">83,1</td><td class="n">80,5</td><td class="n">69,6</td><td class="n">59,1</td><td class="n">93,2</td><td class="n">14,2</td><td class="w">SINS meglio in 3/9 finestre (p segni 0,508)</td></tr>
-      <tr><td>CenterPoint CODa + SimpleTrack</td><td class="n">53,8 (61,0)</td><td class="n">89,9</td><td class="n">71,9</td><td class="n">72,7</td><td class="n">58,3</td><td class="n">97,2</td><td class="n">27,5</td><td class="w">SINS meglio in 5/9 finestre (p segni 1,0)</td></tr>
-      <tr><td>CenterPoint zero-shot 10 sc.</td><td class="n">17,5 (28,1)</td><td class="n">75,8</td><td class="n">57,2</td><td class="n">58,6</td><td class="n">43,9</td><td class="n">87,0</td><td class="n">14,0</td><td class="w">SINS meglio in 8/9 finestre (p segni 0,039)</td></tr>
-      <tr><td>CenterPoint zero-shot 1 sc.</td><td class="n">-24,1 (-15,5)</td><td class="n">41,6</td><td class="n">39,2</td><td class="n">35,0</td><td class="n">25,6</td><td class="n">55,4</td><td class="n">7,9</td><td class="w">SINS meglio in 9/9 finestre (p segni 0,004)</td></tr>
-      <tr><td>DeepFusionMOT</td><td class="n">22,7 (24,7)</td><td class="n">26,2</td><td class="n">89,1</td><td class="n">38,8</td><td class="n">34,6</td><td class="n">40,6</td><td class="n">17,7</td><td class="w">SINS meglio in 8/9 finestre (p segni 0,039)</td></tr>
-      <tr><td>LV-DOT</td><td class="n">-0,1 (-0,2)</td><td class="n">0,0</td><td class="n">24,8</td><td class="n">0,0</td><td class="n">0,1</td><td class="n">0,1</td><td class="n">—</td><td class="w">SINS meglio in 9/9 finestre (p segni 0,004)</td></tr>
-      <tr><td>Dynablox (3 ripetizioni)</td><td class="n">6,3 (10,1)</td><td class="n">71,5</td><td class="n">54,1</td><td class="n">38,2</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="w">SINS meglio in tutte le finestre</td></tr>
-      <tr><td>M-detector (3 ripetizioni)</td><td class="n">−58,4 (−50,6)</td><td class="n">63,1</td><td class="n">50,7</td><td class="n">1,4</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="w">SINS meglio in tutte le finestre; nessuna identità stabile</td></tr>
-    </table></div>
-    <div class="steps" style="counter-reset:none">
-      <div style="padding-left:14px"><h3>Cosa vuol dire ogni numero, letto su questa tabella</h3><p>
-        <b>MOTA 55,6</b>: su 100 oggetti veri, SINS accumula circa 44 errori tra mancati, falsi allarmi e scambi di
-        identità. EMMC ne accumula circa 34 (MOTA 65,7). <b>Recall 67,1</b>: SINS trova 2 oggetti veri su 3; EMMC quasi 9
-        su 10. <b>Precisione 86,5</b>: di quello che SINS segnala, l'86,5% esiste davvero; per EMMC l'80,6%: SINS sbaglia
-        meno quando segnala, ma segnala molto meno. <b>IDF1 67 contro 72</b>: EMMC tiene la stessa identità più a lungo.
-        <b>HOTA 53 contro 60</b>: la sintesi tra trovare e mantenere l'identità, stessa conclusione. <b>F1 D 80</b>: sugli
-        oggetti trovati, SINS dice bene "si muove" 8 volte su 10; EMMC 94 su 100 (vede il moto con un rilevatore
-        addestrato). <b>F1 PD 21 contro 14</b>: su "fermo ma mobile" SINS è meglio di EMMC, ma per entrambi è difficile
-        (pochi casi e soglia di velocità vicina al rumore). <b>Confronto per finestra</b>: in quante finestre SINS fa meno
-        errori; con 9 finestre serve almeno 8/9 per un risultato netto.</p></div>
-    </div>
-    <p class="note"><b>Il verdetto onesto: EMMC è più forte di SINS sui dati mai visti</b> (circa 10 punti di MOTA, 6 di HOTA,
-      22 di recall; SINS fa meglio solo in 3 finestre su 9). Il motivo è uno solo: EMMC usa un rilevatore 3D (CenterPoint)
-      <b>addestrato su CODa</b>, che riconosce persone e auto dalla forma dei punti LiDAR <b>a 360°</b>; SINS, per scelta, non
-      usa modelli appresi sul LiDAR e fuori dal campo della camera deve dimostrare che un oggetto si muove prima di
-      pubblicarlo. Per il 2D EMMC usa gli stessi rilevamenti YOLO di SINS.</p>
-    <p class="note"><b>Dove SINS è avanti.</b> Contro ogni metodo <b>non</b> addestrato su CODa (CenterPoint con pesi
-      nuScenes, Dynablox, M-detector, LV-DOT) SINS vince in 8–9 finestre su 9, e anche contro DeepFusionMOT, che pure usa il CenterPoint addestrato su CODa: lo stesso CenterPoint senza
-      l'addestramento su CODa scende a 18 di MOTA. SINS è più preciso di EMMC e migliore sullo stato "fermo ma mobile",
-      e funziona senza cambiare comportamento su sensori dove EMMC non può girare (DOALS senza camere, lab con RGB-D,
-      JRDB). Le 3 ripetizioni di SINS sono vicine (MOTA 55,1–56,2).</p>
-    <p class="note"><b>Fuori dal campo della camera</b>: dopo un'uscita la persona ha lo stesso numero di traccia nel 92% dei
-      casi, dopo una sosta nel 91%. Gli oggetti in moto restano seguiti dopo 2 s nel 74% dei casi tollerando buchi di 0,5 s
-      (29% con la regola severa). Con la vista "pdprev" (oggetti fermi già visti, contati anche fuori campo) il MOTA scende da
-      55,6 a 44,5 e la F1 di "fermo ma mobile" da 22 a 12: la persistenza fuori campo è il punto da migliorare. Dettagli nella
-      sezione "Per classe e fuori dal campo della camera".</p>
-  </section>
-  <section>
-    <h2>Come funziona oggi</h2>
-    <p>Sei passaggi per ogni scansione LiDAR (10 Hz), versione congelata <code>paper-v2</code>. Ogni meccanismo è
-      stato adottato solo dopo una prova ripetuta 3 volte contro la versione precedente.</p>
-    <div class="steps">
-      <div><h3>YOLO su ogni camera</h3><p>Un solo modello (YOLO26s-seg) per immagine: maschere delle classi che possono
-        muoversi (persona, bici, auto, bus, camion…). È l'unica fonte di "che cos'è".</p></div>
-      <div><h3>Dalla maschera ai punti 3D</h3><p>I punti di profondità o del LiDAR che cadono
-        nella maschera formano una <b>foglia</b>: il gruppo più grande di punti <b>connessi in 3D</b>. Nessuna finestra di
-        distanza (era l'errore più grosso: tagliava auto e persone a fette di 30 cm). Se la maschera ha pochi punti, stesso
-        criterio sul riquadro.</p></div>
-      <div><h3>Gruppi di punti e fusione dei sensori</h3><p>LiDAR e camere vengono raggruppati ciascuno per conto suo, con un
-        raggio che cresce con la distanza, e poi fusi in oggetti con un box orientato.</p></div>
-      <div><h3>La foglia rifinisce l'oggetto</h3><p>Una foglia arrivata in tempo dà la classe
-        all'oggetto, <b>assorbe i pezzi</b> che stanno dentro la stessa istanza YOLO e lo ritaglia sui propri punti. Una foglia in
-        ritardo (oltre 80 ms) dà <b>solo la classe</b>. In paper-v2 la fusione non aspetta le camere, e su CODa circa 9 foglie su
-        10 arrivano in ritardo: per questo molti veicoli restano in pezzi (sezione "Cosa è stato provato").</p></div>
-      <div><h3>Tracciamento</h3><p>Filtro di Kalman e associazione globale. Novità:
-        l'<b>ancora statica</b>, cioè un oggetto mai mosso non può "saltare" di oltre mezzo metro sulla persona che gli passa
-        accanto. Ragionamento sulle occlusioni lungo i raggi del LiDAR:
-        lo sfondo che riappare dietro chi cammina non viene scambiato per moto.</p></div>
-      <div><h3>Stato: D, PD, S</h3><p>Diventa <span class="d">D</span> dopo alcune scansioni di moto coerente;
-        <span class="pd">PD</span> se è fermo ma di una classe mobile, anche <b>fuori dal campo della camera</b> (persistenza
-        della classe); il resto è <span class="s">statico</span> e non viene pubblicato.</p></div>
-    </div>
-  </section>
-
-  <section>
-    <h2>Gli stessi parametri su sensori diversi</h2>
-    <div class="tablewrap"><table>
-      <tr><th>Dataset</th><th>LiDAR</th><th>Camere</th><th>Profondità per la camera</th><th>Ruolo</th></tr>
-      <tr><td>Laboratorio</td><td>VLP-16</td><td>RealSense RGB-D</td><td>dal sensore</td><td>sviluppo (motion capture)</td></tr>
-      <tr><td>CODa</td><td>OS1-128</td><td>ZED / stereo</td><td>stereo</td><td>sviluppo; seq 2, 3, 18 mai viste</td></tr>
-      <tr><td>KITTI tracking</td><td>HDL-64</td><td>RGB sinistra</td><td>scansione proiettata</td><td>mai visto</td></tr>
-      <tr><td>JRDB</td><td>VLP-16</td><td>5 RGB a 360°</td><td>scansione proiettata</td><td>esposto (usato a novembre)</td></tr>
-      <tr><td>DOALS</td><td>OS1-64, a mano</td><td>nessuna</td><td>—</td><td>mai visto, solo LiDAR</td></tr>
-      <tr><td>ForeLab, più persone</td><td>VLP-16</td><td>RealSense RGB-D</td><td>dal sensore</td><td>da registrare</td></tr>
-    </table></div>
-    <p>Gli altri metodi sono legati a un solo assetto: LV-DOT vuole una camera RGB-D (su CODa all'aperto trova quasi
-      niente), i tracker con CenterPoint vogliono un rilevatore addestrato sul dataset (senza, su CODa il MOTA è negativo),
-      Dynablox e M-detector usano solo il LiDAR e non hanno lo stato "fermo ma mobile".</p>
-  </section>
-
-  <section>
-    <h2>SINS al lavoro: video</h2>
-    <div class="tabs" role="tablist" aria-label="Video" id="tabs"></div>
     <figure>
-      <div class="plate"><video id="vid" controls muted playsinline preload="metadata"></video></div>
-      <figcaption id="cap"></figcaption>
+      <img src="img/robot.jpg" alt="Il robot cingolato Jo con il LiDAR Velodyne in cima, in laboratorio" width="810" height="834">
+      <figcaption>Il robot Jo (LiDAR Velodyne VLP-16 + camera RGB-D). Foto dalla presentazione della tesi.</figcaption>
     </figure>
-    <p class="note" id="vidnote" hidden>Video di <code>paper-v2</code>. Sopra: la camera con i box di SINS (rosso = si muove,
-      arancio = fermo ma mobile). Sotto: la vista dall'alto con la scansione LiDAR, SINS a sinistra, un metodo di confronto a destra,
-      in verde ciò che il dataset annota.</p>
-  </section>
+  </div>
+  <nav class="toc" aria-label="Sezioni">
+    <a href="#idea">Idea</a><a href="#metodo">Metodo</a><a href="#navigazione">Navigazione</a><a href="#test">Come si testa</a>
+    <a href="#lab">Laboratorio</a><a href="#coda">CODa</a><a href="#kitti">KITTI</a><a href="#altri">JRDB · DOALS</a>
+    <a href="#velocita">Velocità</a><a href="#mappa">Mappa</a><a href="#tempo">Tempo reale</a><a href="#ablation">Ablation</a>
+    <a href="#video">Video</a><a href="#limiti">Limiti</a>
+  </nav>
+</header>
 
-  <section>
-    <h2>Gli altri metodi riproducono i loro articoli</h2>
-    <div class="tablewrap"><table>
-      <tr><th>Metodo</th><th>Dove</th><th class="n">nostro</th><th class="n">articolo</th><th>Esito</th></tr>
-      <tr><td>Dynablox</td><td>DOALS, IoU oggetto</td><td class="n">85,7</td><td class="n">86,0</td><td class="yes">riprodotto (3 ripetizioni)</td></tr>
-      <tr><td>M-detector</td><td>KITTI, IoU frame-out</td><td class="n">0,728</td><td class="n">0,746</td><td class="yes">riprodotto (3 ripetizioni)</td></tr>
-      <tr><td>SimpleTrack</td><td>nuScenes val, AMOTA</td><td class="n">0,696</td><td class="n">0,687</td><td class="yes">riprodotto</td></tr>
-      <tr><td>EagerMOT</td><td>KITTI auto, MOTA</td><td class="n">87,3</td><td class="n">87,8</td><td class="yes">coerente</td></tr>
-      <tr><td>DeepFusionMOT</td><td>KITTI auto, HOTA</td><td class="n">77,9</td><td class="n">75,5</td><td class="yes">coerente</td></tr>
-      <tr><td>CenterPoint (pesi CODa)</td><td>CODa, mAP</td><td class="n">pedoni ok</td><td class="n">—</td><td class="no">non confermato: protocollo non dichiarato</td></tr>
-      <tr><td>CMT, BEVFusion</td><td>CODa</td><td class="n">—</td><td class="n">—</td><td class="no">saltati: codice del modello non pubblicato</td></tr>
-    </table></div>
-    <p>Su DOALS, sugli stessi punti annotati (IoU sui punti, 0,5–20 m): Dynablox 0,83, M-detector 0,68 (3 ripetizioni,
-      più basso su tutte le 8 sequenze), CenterPoint senza addestramento su DOALS 0,39. SINS su DOALS, solo LiDAR: 0,59.</p>
-  </section>
+<section aria-label="In sintesi">
+  <div class="kpis">
+    <div><span class="num">96,4</span><small>MOTA in laboratorio (persona con mocap). Il secondo metodo arriva a 67,2.</small></div>
+    <div><span class="num">5 dataset</span><small>stesso comportamento su sensori diversi, senza riaddestrare nulla: laboratorio, CODa, KITTI, JRDB, DOALS.</small></div>
+    <div><span class="num">0,10 m/s</span><small>errore mediano sulla velocità delle persone, il più basso tra tutti i metodi su CODa.</small></div>
+    <div><span class="num">&lt; 100 ms</span><small>per scansione su tutti e 5 i dataset (laptop RTX 4060). Mediana 26–50 ms.</small></div>
+    <div><span class="num">88,8%</span><small>dei “fantasmi” delle persone tolti dalla mappa, tenendo il 97,5% della mappa statica.</small></div>
+  </div>
+</section>
 
-  <section>
-    <h2>Ablation: cosa conta davvero (paper-v2, 4/12)</h2>
-    <p>Un meccanismo spento alla volta, 3 ripetizioni, stesso valutatore delle finali. MOTA contro paper-v2 completo (S2):
-      laboratorio 96,4, CODa sviluppo 59,1, CODa mai viste 55,6, CODa tutte (18 finestre) 57,2. Tra parentesi quadre
-      l'intervallo di confidenza al 95% sulle 18 finestre di CODa: se non contiene lo zero, l'effetto è certo.</p>
-    <div class="tablewrap"><table>
-      <tr><th>Spento</th><th class="n">Laboratorio</th><th class="n">CODa sviluppo</th><th class="n">CODa mai viste</th><th class="n">CODa tutte [IC 95%]</th><th>Lettura</th></tr>
-      <tr><td>decadimento della semantica</td><td class="n">+0,4</td><td class="n">−10,1</td><td class="n">−0,9</td><td class="n"><b>−4,9</b> [−9,9; −1,7]</td><td class="w"><b>serve</b>: senza, i falsi allarmi su CODa crescono della metà (397 → 607 al minuto; sviluppo 329 → 699)</td></tr>
-      <tr><td>disocclusione</td><td class="n">+0,2</td><td class="n">−3,9</td><td class="n">−2,4</td><td class="n"><b>−3,1</b> [−5,4; −1,6]</td><td class="w"><b>serve</b>: lo sfondo che riappare non viene scambiato per moto</td></tr>
-      <tr><td>camere (solo LiDAR)</td><td class="n"><b>−36,8</b></td><td class="n">−6,1</td><td class="n">−1,9</td><td class="n">−3,8 [−8,2; +1,4]</td><td class="w">decisive dove le persone stanno ferme (laboratorio): senza classe una persona ferma non diventa mai "ferma ma mobile"</td></tr>
-      <tr><td>ancora statica</td><td class="n">−2,3 (p 0,06)</td><td class="n">+0,3</td><td class="n">+0,6</td><td class="n">+0,5 [−0,6; +2,0]</td><td class="w">aiuta in laboratorio, neutra su CODa</td></tr>
-      <tr><td>persistenza fuori dal campo della camera</td><td class="n">−0,6</td><td class="n">+2,1</td><td class="n">−0,2</td><td class="n">+0,8 [−0,0; +2,0]</td><td class="w">nessun beneficio misurato su CODa; sui dati di sviluppo senza persistenza va meglio in 8 finestre su 9 (p 0,04): da discutere nel paper</td></tr>
-      <tr><td>foglie connesse in 3D</td><td class="n">−0,2</td><td class="n">−0,5</td><td class="n">−0,5</td><td class="n">−0,5 [−1,7; +0,5]</td><td class="w">effetto piccolo, dentro il rumore</td></tr>
-      <tr><td>assorbimento dei pezzi + limite bus</td><td class="n">−1,1</td><td class="n">−1,1</td><td class="n">+0,1</td><td class="n">−0,4 [−1,4; +0,9]</td><td class="w">piccolo: in paper-v2 le foglie in ritardo danno solo la classe</td></tr>
-      <tr><td>suolo a griglia invece che a piani (solo laboratorio)</td><td class="n">+0,4</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="w">equivalente</td></tr>
-    </table></div>
-    <p class="note"><b>Cambio di sensore</b> su CODa sequenze 0 e 10 (8 finestre, riferimento 54,3): solo ZED −3,2, solo stereo +5,0,
-      entrambi non significativi. <b>Lettura:</b> le camere contano soprattutto dove le persone sono ferme; su CODa i meccanismi
-      che pesano di più sono il decadimento della semantica e la disocclusione. Persistenza fuori campo e ancora statica non
-      mostrano un beneficio su CODa: il paper lo deve dire.</p>
-  </section>
+<!-- ============================ IDEA ============================ -->
+<section id="idea">
+  <h2><span class="k">01 · L’IDEA</span>Fermo non vuol dire statico</h2>
+  <p>I metodi classici dividono il mondo in due: ciò che si muove e ciò che è fermo. Ma una persona in coda, un’auto al semaforo o una bici
+    appoggiata possono ripartire in ogni momento, e il robot deve trattarle diversamente da un muro. SINS assegna a ogni oggetto uno di tre stati:</p>
+  <div class="states">
+    <div style="border-top-color:var(--d)"><span class="lbl d">D · in movimento</span><p>L’oggetto si sta muovendo adesso. SINS ne stima la velocità e la direzione.</p></div>
+    <div style="border-top-color:var(--pd)"><span class="lbl pd">PD · fermo, può muoversi</span><p>Una persona o un veicolo fermo. Resta tracciato con la sua identità, anche quando esce dal campo della camera.</p></div>
+    <div style="border-top-color:var(--s)"><span class="lbl s">S · statico</span><p>Muri, arredi, alberi: ciò che non può muoversi. Va nella mappa e non viene seguito.</p></div>
+  </div>
+  <p>La differenza tra D e PD conta per la navigazione: attorno a chi cammina serve una zona di rispetto allungata nella direzione del moto,
+    attorno a chi è fermo basta un margine uniforme. Attorno allo statico basta la mappa.</p>
+</section>
 
-  <section>
-    <h2>Cosa è stato provato (2–5/12)</h2>
-    <div class="now">
-      <div><span class="tag no">scartato</span><p><b>Auto parcheggiate su KITTI che escono dal campo della camera</b>: nessuna
-        delle due correzioni (moto dei bordi, associazione per impronta) supera la regola su CODa (13/27, 11/27, 4/27; le ultime due
-        peggiorano le sequenze 0 e 10). <b>Resta paper-v2</b>; la perdita delle auto ferme su KITTI dopo l'uscita dal campo è un limite dichiarato.</p></div>
-      <div><span class="tag no">passo 1</span><p><b>Prima la detection</b>: unire i pezzi della stessa maschera YOLO non cambia
-        i veicoli frammentati (66–72%, dentro la variabilità di 12 ripetizioni). Diagnosi: i pezzi in più sono solo LiDAR, quasi tutti
-        dentro l'oggetto vero e affiancati; la foglia YOLO arriva circa 100 ms dopo e dà solo la classe.</p></div>
-      <div><span class="tag no">passo 1b</span><p><b>Foglia in ritardo usata per intero se l'oggetto è fermo</b> (3 ripetizioni):
-        veicoli frammentati nel campo della camera da 67–72% a <b>52–61%</b>, il primo miglioramento vero; ma le persone frammentate
-        salgono da 5% a <b>23%</b>, perché chi cammina piano passa il controllo e il taglio con la foglia vecchia lo spezza. Non adottato.</p></div>
-      <div><span class="tag todo">passo 1c</span><p>Come 1b, ma la foglia in ritardo <b>riunisce i pezzi senza tagliare</b> (3
-        ripetizioni sul Dell, 5/12). <b>Detection molto migliore</b>: veicoli frammentati nel campo della camera da 70–74% a
-        <b>47–51%</b>, con un solo box buono da 19–22% a <b>37–42%</b>; persone invariate. <b>Tracking non migliore</b>: 14 confronti vinti
-        su 27, MOTA 59,9 → 59,8, veto sulla sequenza 16; meglio sulla sequenza 10 (veicoli, +3,2), peggio sulle sequenze 0 e 16 (folla e bici,
-        −2,9 e −1,8). Non adottato; in esame perché peggiora dove c'è folla.</p></div>
-      <div><span class="tag no">memoria della forma</span><p>Quando un oggetto fermo esce dal campo della camera, SINS ricorda la sua
-        superficie vista finora e riunisce i pezzi LiDAR che ci cadono sopra in un solo riquadro. Si cancella se l'oggetto si muove o
-        se il LiDAR vede attraverso. Vale per tutte le classi. Prova (3 ripetizioni sul Dell, 5/12): unisce pezzi in 7 finestre su 9, ma il tracking non migliora (14/27,
-        MOTA −0,7, veto sulle sequenze 10 e 16) e i falsi positivi crescono. <b>Scartata.</b></p></div>
-      <div><span class="tag no">non valida</span><p><b>Prove del 3/12 sul Dell (81 run)</b>: l'immagine Docker usata non conteneva il modulo
-        <code>lap</code>, YOLO andava in errore a ogni fotogramma e i run erano SINS senza semantica. Le finali e l'ablazione (PC del
-        laboratorio) e i run del portatile sono verificati e non toccati. Da ora ogni run viene controllato in automatico (errori nei
-        log, YOLO attivo) e la catena si ferma al primo problema. Rifatte il 5/12 con YOLO attivo: 81 run, tutti controllati.</p></div>
-      <div><span class="tag done">verificato</span><p><b>Paper e codice</b>: tre punti in cui il testo descriveva la fusione in modo
-        diverso dal codice (misura di sovrapposizione, foglie in ritardo, divisione dei punti) sono corretti nel paper; nuova figura
-        della fusione con box calcolati sui punti e regole vere del codice.</p></div>
+<!-- ============================ METODO ============================ -->
+<section id="metodo">
+  <h2><span class="k">02 · IL METODO</span>Come funziona, passo per passo</h2>
+  <figure>
+    <div class="plate"><img src="img/fig_pipeline_v2c.png" alt="Schema a blocchi: LiDAR e camere, geometria, semantica, tracciamento, uscita D/PD/S" width="934" height="291"></div>
+    <figcaption>Tre corsie. <b>Geometria</b> (blu) a ogni scansione LiDAR; <b>semantica</b> (viola) per ogni camera, quando arriva;
+      <b>tracciamento</b> (verde) che unisce tutto nel tempo. Le camere sono facoltative (K ≥ 0): senza camere SINS lavora col solo LiDAR.</figcaption>
+  </figure>
+
+  <div class="steps">
+    <div><h3>Pulizia della nuvola</h3><p>Ritaglio, campionamento a voxel e rimozione del terreno con una griglia di celle (all’aperto) o con i piani di pavimento e pareti (al chiuso).
+      La profondità delle camere entra qui come una seconda nuvola di punti.</p></div>
+    <div><h3>Raggruppamento (DBSCAN)</h3><p>I punti vicini vengono raggruppati in oggetti, separatamente per il LiDAR e per la profondità di ogni camera. Nessuna rete neurale.</p></div>
+    <div><h3>Fusione</h3><p>I gruppi dei diversi sensori che si sovrappongono diventano un solo oggetto. La fusione non aspetta le camere: usa ciò che è arrivato e va avanti.</p></div>
+    <div><h3>Foglie semantiche (YOLO)</h3><p>YOLO segmenta le persone e i veicoli nell’immagine. I punti 3D che cadono nella maschera formano una “foglia”:
+      il gruppo connesso più grande, che ritaglia l’agente dall’oggetto fuso e gli dà la classe. Una foglia in ritardo (oltre 80 ms) serve solo a dare la classe.</p></div>
+    <div><h3>Rifinitura</h3><p>Le foglie separano due persone vicine fuse in un blocco, uniscono i pezzi di un furgone spezzato, staccano la persona dal muro a cui è appoggiata.</p></div>
+    <div><h3>Tracciamento</h3><p>Filtro di Kalman e assegnazione ungherese. Il tracker ragiona sui raggi del LiDAR: se un oggetto sparisce perché qualcosa lo copre,
+      non lo cancella; se il raggio ora attraversa il punto dove stava, sa che se n’è andato (disocclusione).</p></div>
+    <div><h3>Stato e velocità</h3><p>Ogni traccia diventa D, PD o S. La classe vista dalla camera resta alla traccia anche fuori dall’inquadratura,
+      quindi una persona che si ferma alle spalle del robot resta PD, non diventa muro. La velocità viene dal Kalman.</p></div>
+  </div>
+
+  <figure>
+    <div class="plate"><img src="img/fig_leaves.png" alt="Tre pannelli: maschere YOLO sull'immagine, punti della foglia in vista dall'alto, box rifiniti" width="1372" height="470"></div>
+    <figcaption><b>Foglie, su un fotogramma reale del laboratorio.</b> (a) Le maschere di YOLO, una per persona. (b) In vista dall’alto, i punti della foglia
+      di ogni persona (colori) e i box del solo LiDAR (tratteggiati): la persona blu è spezzata in più box sovrapposti. (c) Dopo la rifinitura:
+      un box per persona, il resto (grigio) resta un oggetto senza classe.</figcaption>
+  </figure>
+
+  <figure>
+    <div class="plate"><img src="img/fig_fusion_v3.png" alt="Quattro casi di fusione: corrispondenza, annidamento, oggetto sovra-unito, unione da foglia" width="1507" height="480"></div>
+    <figcaption><b>I quattro casi della fusione.</b> Riga in alto: cosa arriva (punti e box LiDAR in blu, profondità in verde, foglia YOLO in viola).
+      In mezzo: cosa farebbe una fusione basata solo sulla sovrapposizione (un unico blocco grigio). In basso: SINS.
+      (a) due coppie che si corrispondono restano due oggetti; (b) un oggetto dentro un altro resta separato; (c) un blocco che contiene due oggetti
+      della camera viene diviso; (d) tre pezzi coperti dalla stessa foglia vengono uniti in uno.</figcaption>
+  </figure>
+
+  <div class="two">
+    <figure>
+      <div class="plate"><img src="img/fig_occlusion.png" alt="Disocclusione e mancata osservazione spiegata dall'occlusione" width="856" height="219"></div>
+      <figcaption><b>Ragionare sulle occlusioni.</b> (a) Se un raggio ora arriva al muro passando per dove stava la traccia, la traccia si è spostata:
+        non resta un fantasma fermo. (b) Se un oggetto in primo piano copre una traccia ferma, l’assenza di punti è spiegata e la traccia viene tenuta.</figcaption>
+    </figure>
+    <figure>
+      <div class="plate"><img src="img/fig_sensors_bev.png" alt="Vista dall'alto dei cinque allestimenti di sensori" width="1496" height="400"></div>
+      <figcaption><b>Gli stessi parametri su sensori diversi.</b> Cambiano solo le scale (distanze, densità). La percentuale è la parte di orizzonte
+        vista dalle camere: tra 0% (DOALS, solo LiDAR) e 100% (JRDB, 5 camere).</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================ NAVIGAZIONE ============================ -->
+<section id="navigazione">
+  <h2><span class="k">03 · A COSA SERVE</span>Nella navigazione del robot</h2>
+  <div class="two">
+    <figure>
+      <div class="plate narrow"><img src="img/fig_costmap.png" alt="Mappa dei costi con una persona in movimento D e una ferma PD e il percorso che passa dietro la persona in movimento" width="737" height="660"></div>
+      <figcaption>Mappa dei costi prodotta dal livello di navigazione del robot (codice reale, scena di esempio). La persona <b>D</b> cammina verso il basso
+        (freccia): la zona di rischio si allunga davanti a lei. La persona <b>PD</b> ha solo un margine uniforme. Il percorso (tratteggio verde) passa <b>dietro</b> chi cammina.</figcaption>
+    </figure>
+    <div style="display:grid;gap:14px;min-width:0;align-content:start">
+      <p>Sul robot Jo SINS alimenta due cose:</p>
+      <ul>
+        <li><b>La mappa dei costi di Nav2</b>: box letale per D e PD; per D anche una regione di rischio allungata in proporzione alla velocità.</li>
+        <li><b>La mappa SLAM (GLIM)</b>: i punti delle tracce D e PD vengono tolti prima di costruire la mappa, così le persone non lasciano scie.</li>
+      </ul>
+      <p class="note">Nel paper questa parte è un’<b>illustrazione</b>, non un esperimento con numeri: il contributo misurato è la precisione della
+        velocità (sezione Velocità) e la pulizia della mappa (sezione Mappa).</p>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section>
-    <h2>Verso il congelamento dei risultati: venerdì 19/12</h2>
-    <p class="note"><b>Parere di tre revisori simulati (1/12)</b> (due agenti indipendenti e la sessione del paper):
-      la base è buona e ampia (6 dataset, 8 metodi riprodotti, test esatti), ma oggi mancano prove per RAS. Punto debole comune:
-      lo stato "fermo ma mobile", cuore del titolo, è forte solo sul laboratorio, che è dato di sviluppo con una persona;
-      su CODa mai viste SINS è sotto CenterPoint + SimpleTrack (F1 20,7 contro 27,5). Indispensabili: ablation, ForeLab con più
-      persone, latenza di tutti i metodi sulla stessa macchina, stato PD v2, classi corrette per EMMC/DeepFusionMOT,
-      ripetizioni per i confronti fuori dominio.</p>
-    <h3>Velocità degli oggetti in movimento (contributo, per la costmap)</h3>
-    <p class="note">Errore della velocità di SINS contro quella vera, stessi abbinamenti per tutti i metodi. Primo risultato,
-      laboratorio (motion capture), 36 run di SINS v2, 7.266 istanti con la persona in moto (0,3–1 m/s):</p>
-    <div class="tablewrap"><table>
-      <tr><th>Velocità di SINS</th><th class="n">errore velocità, mediana / 90%</th><th class="n">scarto medio</th><th class="n">errore direzione, mediana / 90%</th><th class="n">persona ferma data in moto</th></tr>
-      <tr><td>filtro di Kalman (quella pubblicata)</td><td class="n">0,10 / 0,22 m/s</td><td class="n">+0,09 m/s</td><td class="n">7,9° / 19,8°</td><td class="n">2,5%</td></tr>
-      <tr><td>spostamento negli ultimi 0,5 s</td><td class="n"><b>0,09 / 0,21 m/s</b></td><td class="n">+0,04 m/s</td><td class="n"><b>6,0°</b> / 16,0°</td><td class="n">1,8%</td></tr>
-    </table></div>
-    <p class="note">Il semplice spostamento è un po' più preciso del filtro: da dire. <b>Metodi di confronto sul laboratorio</b>
-      (stessa misura: spostamento negli ultimi 0,5 s, perché nessuno pubblica la propria velocità):</p>
-    <div class="tablewrap"><table>
-      <tr><th>Metodo</th><th class="n">persona in moto trovata</th><th class="n">errore velocità, mediana / 90%</th><th class="n">errore direzione, mediana</th><th class="n">persona ferma data in moto</th></tr>
-      <tr><td><b>SINS v2</b> (36 run)</td><td class="n">99%</td><td class="n"><b>0,09 / 0,21 m/s</b></td><td class="n"><b>6,0°</b></td><td class="n">1,8%</td></tr>
-      <tr><td>CenterPoint CODa + SimpleTrack</td><td class="n">93%</td><td class="n">0,10 / 0,25</td><td class="n">8,9°</td><td class="n">6,0%</td></tr>
-      <tr><td>EMMC (pesi CODa)</td><td class="n">97%</td><td class="n">0,10 / 0,25</td><td class="n">8,5°</td><td class="n">5,3%</td></tr>
-      <tr><td>EagerMOT</td><td class="n">15%</td><td class="n">0,11 / 0,24</td><td class="n">7,9°</td><td class="n">0,8%</td></tr>
-      <tr><td>DeepFusionMOT (pesi CODa)</td><td class="n">9%</td><td class="n">0,13 / 0,26</td><td class="n">9,7°</td><td class="n">3,8%</td></tr>
-      <tr><td>Dynablox</td><td class="n">97%</td><td class="n">0,13 / 0,36</td><td class="n">11,6°</td><td class="n">11,3%</td></tr>
-    </table></div>
-    <p class="note">SINS ha la velocità più precisa e trova quasi sempre la persona in moto. EagerMOT e DeepFusionMOT la
-      trovano raramente: i loro numeri valgono su pochi istanti. LV-DOT e M-detector non hanno tracce, quindi niente velocità.
-      Laboratorio = dati di sviluppo; confronti con 1 run (EMMC, CenterPoint, DeepFusionMOT) o 3. Su CODa, KITTI e JRDB da
-      calcolare.</p>
-    <h2>Cosa manca, e chi lo fa</h2>
-    <div class="now">
-      <div><span class="tag done">laboratorio · 4/12</span><p><b>Ablation finita</b>: numeri nella sezione sopra.</p></div>
-      <div><span class="tag todo">da decidere</span><p><b>Passo 1c</b>: capire perché peggiora dove c'è folla (calcoli sui run già fatti)
-        e, se la causa è chiara, una correzione e una nuova prova prima del 19/12. Altrimenti resta un risultato di detection da riportare.</p></div>
-      <div><span class="tag todo">laboratorio · richiesto</span><p><b>Calcoli su run esistenti</b>: velocità di tutti i metodi su
-        CODa, KITTI e JRDB, stato PD v2 su CODa mai viste, analisi dei fallimenti su KITTI, HOTA su CODa, JRDB e laboratorio.</p></div>
-      <div><span class="tag todo">portatile</span><p><b>Latenza sul tuo PC</b> di quello che verrà adottato; mancano anche Dynablox
-        (4 finestre), M-detector e LV-DOT sul laboratorio. <b>Immagine Docker sul NAS da sostituire</b> con l'ambiente che ha prodotto
-        i risultati (quella salvata non contiene <code>lap</code>).</p></div>
-      <div><span class="tag done">deciso 2/12</span><p><b>KITTI in tempo reale</b>: il limite di 20.000 punti per scansione è
-        un'opzione generale, accesa solo dove paper-v2 non sta nei 100 ms sul portatile, cioè solo su KITTI (21/21 sequenze sotto i
-        100 ms). Con le opzioni spente le uscite sono identiche a paper-v2. Resta da valutare l'accuratezza di KITTI con il limite.</p></div>
-      <div><span class="tag todo">da decidere</span><p><b>Esperimento di navigazione con la velocità</b> (costmap): simulazione,
-        robot vero o entrambi. <b>ForeLab</b> con più persone: data da fissare.</p></div>
-      <div><span class="tag todo">19/12</span><p><b>Congelamento dei risultati.</b> Dopo, solo testo, tabelle e figure.</p></div>
+<!-- ============================ TEST ============================ -->
+<section id="test">
+  <h2><span class="k">04 · COME SI TESTA</span>Dati, metriche, avversari</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Dataset</th><th>Sensori</th><th>Dove</th><th class="n">Fotogrammi annotati</th><th>Ruolo</th></tr></thead>
+    <tbody>
+      <tr><td>Laboratorio (Qualisys)</td><td>VLP-16 + D435 RGB-D</td><td>interno, 6 sequenze, 1 persona col mocap</td><td class="n">2871 (349 s)</td><td>sviluppo</td></tr>
+      <tr><td>CODa 0/10/16</td><td>OS1-128 + stereo + ZED</td><td>campus UT Austin</td><td class="n">2380 (9 finestre)</td><td>sviluppo</td></tr>
+      <tr><td>CODa 11/12</td><td>idem</td><td>campus</td><td class="n">1470</td><td>visti durante lo sviluppo</td></tr>
+      <tr><td>CODa 2/3/18</td><td>idem</td><td>campus</td><td class="n">1950</td><td><b>mai visti</b> (test)</td></tr>
+      <tr><td>KITTI tracking</td><td>HDL-64E + camera</td><td>strada, auto</td><td class="n">7758 (21 seq)</td><td><b>mai visto</b></td></tr>
+      <tr><td>JRDB</td><td>2× VLP-16 + 5 camere</td><td>interni affollati</td><td class="n">7428</td><td>visto</td></tr>
+      <tr><td>DOALS</td><td>OS1-64, nessuna camera</td><td>esterni</td><td class="n">80 scansioni</td><td><b>mai visto</b></td></tr>
+    </tbody></table></div>
+
+  <div class="cards">
+    <div><h3>MOTA</h3><p>La metrica principale. Parte da 100 e toglie oggetti mancati, falsi allarmi e cambi di identità, in proporzione al numero di oggetti veri.
+      Può essere negativa se i falsi superano gli oggetti veri.</p></div>
+    <div><h3>Falsi al minuto</h3><p>Quante volte al minuto il sistema segnala qualcosa che non c’è. Per un robot conta più del recall.</p></div>
+    <div><h3>F1 di stato</h3><p>Quanto bene dice D o PD. Combina precisione e recall per ciascuno dei due stati.</p></div>
+    <div><h3>IoU sui punti</h3><p>Su DOALS, dove le etichette sono per punto: sovrapposizione tra punti detti “in movimento” e punti veri.</p></div>
+  </div>
+
+  <details>
+    <summary>Le regole che ci siamo dati (per non barare)</summary>
+    <div>
+      <ul>
+        <li><b>Congelamento</b>: la versione paper-v2 è fissata; i dati mai visti sono stati usati una sola volta, alla fine. Risultati chiusi il 19/12.</li>
+        <li><b>Niente taratura sul laboratorio</b>: nessun parametro è stato regolato sulle 6 sequenze Qualisys.</li>
+        <li><b>Ogni modifica</b> è fisica, si può spegnere, è spenta di default, vale per tutte le classi e viene provata A/B ×3 su CODa sviluppo.</li>
+        <li><b>Ripetizioni</b>: ogni corsa ripetuta 3 volte (6 in laboratorio), perché i tempi tra i nodi ROS non sono deterministici.
+          Confronti con test di segno, permutazione e bootstrap; “migliore/peggiore” solo se tutti e tre concordano.</li>
+        <li><b>Avversari fedeli</b>: ogni metodo di confronto deve prima riprodurre il punteggio del suo articolo nelle sue condizioni.</li>
+        <li><b>Tempo reale</b> = risultato pronto prima della scansione successiva (&lt; 100 ms a 10 Hz), misurato sul laptop.</li>
+      </ul>
     </div>
-  </section>
+  </details>
 
-  <footer>Aggiornato il 5/12/2026 · paper-v2: sins 220a266, jo_sim 260d806b · piano in eval/PIPELINE_FINAL.md, specifiche in
-    eval/FINAL_RUN_SPEC.md</footer>
+  <details>
+    <summary>Con chi ci confrontiamo (9 metodi)</summary>
+    <div><div class="tablewrap"><table>
+      <thead><tr><th>Metodo</th><th>Tipo</th><th>Addestrato?</th></tr></thead>
+      <tbody>
+        <tr><td>EMMC*</td><td>tracker multi-oggetto su detection CenterPoint</td><td class="w">CenterPoint addestrato su CODa</td></tr>
+        <tr><td>EagerMOT*</td><td>fusione LiDAR + camera</td><td class="w">CenterPoint (CODa) + detector 2D</td></tr>
+        <tr><td>CP + SimpleTrack* (ST)</td><td>detector 3D + tracker</td><td class="w">CenterPoint (CODa)</td></tr>
+        <tr><td>DeepFusionMOT* (DFM)</td><td>fusione 2D/3D</td><td class="w">CenterPoint (CODa)</td></tr>
+        <tr><td>CenterPoint non addestrato</td><td>detector 3D, pesi pubblici</td><td class="w">no (non sul dataset)</td></tr>
+        <tr><td>Dynablox</td><td>mappa volumetrica, oggetti in moto</td><td class="w">no</td></tr>
+        <tr><td>M-detector</td><td>eventi di moto nei punti</td><td class="w">no</td></tr>
+        <tr><td>LV-DOT</td><td>LiDAR + RGB-D per robot (base del vecchio sistema)</td><td class="w">no (YOLO)</td></tr>
+        <tr><td>Xu et al.</td><td>detection di persone LiDAR + camera</td><td class="w">no</td></tr>
+      </tbody></table></div>
+      <p style="font-size:14px;color:var(--ink-2)">* = usa una rete 3D addestrata su CODa. Su CODa giocano in casa; altrove sono usati con gli stessi pesi.</p>
+    </div>
+  </details>
+</section>
+
+<!-- ============================ LAB ============================ -->
+<section id="lab">
+  <h2><span class="k">05 · RISULTATI</span>Laboratorio: posizione vera dal motion capture</h2>
+  <p>Sei sequenze con una persona che cammina, si ferma, esce dal campo della camera; il robot si muove. La posizione vera viene dal sistema Qualisys.</p>
+  <div class="chart" id="ch-lab"><h3>MOTA in laboratorio</h3><div class="sub">più alto è meglio · media delle ripetizioni</div></div>
+  <div class="cards">
+    <div><span class="big">1,1 falsi/min</span><p>contro 12–219 degli altri metodi (DFM 0,6, ma con MOTA 28,6). Il vecchio sistema del robot ne faceva 51,7.</p></div>
+    <div><span class="big">IDF1 97,2</span><p>la persona mantiene la stessa identità per quasi tutta la sequenza.</p></div>
+    <div><span class="big">11 su 11</span><p>soste in cui la persona riparte con lo stesso numero di traccia.</p></div>
+    <div><span class="big">F1: D 95,3 · PD 93,9</span><p>lo stato giusto, sia quando cammina sia quando è ferma.</p></div>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th class="n">Recall</th><th class="n">PD corretto</th><th>Commento</th></tr></thead>
+    <tbody>
+      <tr><td>Dentro il campo della camera</td><td class="n">97,5</td><td class="n">96,4</td><td class="w">la camera dà la classe</td></tr>
+      <tr><td>Fuori dal campo della camera</td><td class="n">95,7</td><td class="n">76,3</td><td class="w">la traccia ricorda la classe; il ricordo regge per lo più, non sempre</td></tr>
+    </tbody></table></div>
+  <p class="note">Il laboratorio è il caso più favorevole (una persona, ambiente noto). Resta nel paper come riserva finché non sarà registrato ForeLab, con più persone (in attesa dei caschetti per il motion capture).</p>
+</section>
+
+<!-- ============================ CODA ============================ -->
+<section id="coda">
+  <h2>CODa: campus universitario, molte persone</h2>
+  <p>Il banco di prova principale. Gli avversari con l’asterisco usano CenterPoint addestrato proprio su CODa: giocano in casa.</p>
+  <div class="legend"><span><i style="background:var(--bar-me)"></i>SINS</span><span><i style="background:var(--bar-tr)"></i>addestrato su CODa (*)</span><span><i style="background:var(--bar-other)"></i>non addestrato su CODa</span></div>
+  <div class="charts3">
+    <div class="chart" id="ch-dev"><h3>Sviluppo 0/10/16</h3><div class="sub">MOTA · 9 finestre</div></div>
+    <div class="chart" id="ch-unseen"><h3>Mai visti 2/3/18</h3><div class="sub">MOTA · 9 finestre</div></div>
+    <div class="chart" id="ch-1112"><h3>Visti 11/12</h3><div class="sub">MOTA · 6 finestre</div></div>
+  </div>
+  <div class="two">
+    <p class="good"><b>Dove SINS vince.</b> Batte nettamente ogni metodo non addestrato su CODa (CenterPoint pubblico, Dynablox, M-detector, DFM).
+      Sui dati mai visti ha meno cambi di identità (152 contro 166–269) e la precisione più alta (86,5% contro 71,9–80,6%).</p>
+    <p class="note"><b>Dove perde.</b> I tracker addestrati su CODa sono davanti sui dati mai visti (EMMC 65,7 contro 55,6) e nettamente su 11/12 (71,4 contro 45,3).
+      Il motivo è il recall: SINS trova circa 2 oggetti su 3. Il messaggio del paper è la versatilità senza addestramento, non la superiorità assoluta.</p>
+  </div>
+  <details>
+    <summary>Per classe e uscite dal campo della camera (CODa mai visti)</summary>
+    <div><div class="tablewrap"><table>
+      <thead><tr><th>Gruppo</th><th class="n">Trovati</th><th class="n">Con la classe giusta</th><th class="n">Precisione</th></tr></thead>
+      <tbody>
+        <tr><td>Persone</td><td class="n">74,9%</td><td class="n">35,9%</td><td class="n">96,1%</td></tr>
+        <tr><td>Veicoli</td><td class="n">42,3%</td><td class="n">29,1%</td><td class="n">73,4%</td></tr>
+        <tr><td>Biciclette</td><td class="n">10,4%</td><td class="n">—</td><td class="n">—</td></tr>
+      </tbody></table></div>
+      <p style="font-size:14px;color:var(--ink-2)">Molte persone sono trovate ma senza classe perché sono fuori dal campo delle camere (che vedono il 23% dell’orizzonte).
+        Dopo un’uscita dal campo, la stessa identità resta nel 92% dei casi; una persona ferma è ancora tracciata dopo 2 s nel 75% dei casi.</p>
+    </div>
+  </details>
+</section>
+
+<!-- ============================ KITTI ============================ -->
+<section id="kitti">
+  <h2>KITTI: strada, auto, sensore mai visto</h2>
+  <p>LiDAR a 64 linee, molto più denso: per stare sotto i 100 ms SINS usa un profilo “tempo reale” (al massimo 20 000 punti per scansione).
+    Costa 2–4 punti di MOTA rispetto al profilo completo, ma 0 corse su 63 superano i 100 ms.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Metodo</th><th class="n">entro 40 m</th><th class="n">entro 25 m</th><th class="n">entro 20 m</th><th>vs SINS</th></tr></thead>
+    <tbody>
+      <tr><td>DeepFusionMOT*</td><td class="n">33,5</td><td class="n">50,0</td><td class="n">63,5</td><td><span class="verdict v-bad">SINS peggio</span></td></tr>
+      <tr class="me"><td>SINS, tempo reale (dichiarato)</td><td class="n">−6,3</td><td class="n">10,1</td><td class="n">20,7</td><td></td></tr>
+      <tr><td>SINS, profilo completo (non in tempo reale)</td><td class="n">−4,5</td><td class="n">13,5</td><td class="n">24,6</td><td></td></tr>
+      <tr><td>Dynablox</td><td class="n">−23,5</td><td class="n">−34,9</td><td class="n">−47,1</td><td><span class="verdict v-eq">comparabile</span></td></tr>
+      <tr><td>CP + SimpleTrack*</td><td class="n">−24,1</td><td class="n">−35,8</td><td class="n">−46,2</td><td><span class="verdict v-eq">comparabile</span></td></tr>
+      <tr><td>EMMC*</td><td class="n">−28,0</td><td class="n">−41,3</td><td class="n">−47,1</td><td><span class="verdict v-eq">comparabile</span></td></tr>
+      <tr><td>M-detector</td><td class="n">−150,2</td><td class="n">−196,1</td><td class="n">−242,8</td><td><span class="verdict v-good">SINS meglio</span></td></tr>
+    </tbody></table></div>
+  <p class="note"><b>KITTI è il punto debole.</b> MOTA vicino a zero perché molti falsi: il 94% dei falsi positivi è su oggetti che la camera etichetta (auto parcheggiate
+    lontane, pedoni non annotati). DeepFusionMOT, pur addestrato su CODa, conferma ogni oggetto con la camera 2D e così scarta i falsi: vince chiaramente.
+    “Comparabile” vuol dire che le differenze non sono statisticamente solide su 21 sequenze. Con il valutatore ufficiale KITTI: HOTA auto 26,1, pedoni 31,5.</p>
+</section>
+
+<!-- ============================ JRDB DOALS ============================ -->
+<section id="altri">
+  <h2>JRDB e DOALS: folla al chiuso, solo LiDAR</h2>
+  <div class="two">
+    <div class="tablewrap"><table>
+      <thead><tr><th>JRDB (folla)</th><th class="n">MOTA</th></tr></thead>
+      <tbody>
+        <tr class="me"><td>SINS</td><td class="n">31,7</td></tr>
+        <tr><td>CP + SimpleTrack*</td><td class="n">26,9</td></tr>
+        <tr><td>Dynablox</td><td class="n">7,4</td></tr>
+        <tr><td>M-detector</td><td class="n">−9,8</td></tr>
+      </tbody></table></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>DOALS (senza camere)</th><th class="n">IoU punti</th></tr></thead>
+      <tbody>
+        <tr><td>Dynablox</td><td class="n">82,2</td></tr>
+        <tr><td>CP + SimpleTrack*</td><td class="n">77,4</td></tr>
+        <tr><td>M-detector</td><td class="n">67</td></tr>
+        <tr class="me"><td>SINS (solo LiDAR)</td><td class="n">59,1</td></tr>
+        <tr><td>CenterPoint non addestrato</td><td class="n">54</td></tr>
+      </tbody></table></div>
+  </div>
+  <p>Su JRDB SINS è davanti (5 sequenze su 6 contro SimpleTrack); EMMC e DFM non supportano la camera panoramica. Su DOALS, senza camere,
+    SINS perde la sua parte semantica e i metodi geometrici pensati per quel caso fanno meglio: lo diciamo apertamente.</p>
+</section>
+
+<!-- ============================ VELOCITA ============================ -->
+<section id="velocita">
+  <h2>Velocità: quanto è giusta la freccia</h2>
+  <p>Per ogni persona in movimento si confronta la velocità stimata con quella vera. SINS è l’unico che pubblica una velocità propria (dal Kalman);
+    per gli altri la deriviamo dalle posizioni. “Moto inventato” = quota di oggetti fermi a cui il metodo attribuisce più di 0,3 m/s: per la navigazione è un falso allarme.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>CODa mai visti</th><th class="n">Errore velocità (mediana)</th><th class="n">Errore direzione</th><th class="n">Moto inventato</th></tr></thead>
+    <tbody>
+      <tr class="me"><td>SINS</td><td class="n">0,10 m/s</td><td class="n">4,0°</td><td class="n">25%</td></tr>
+      <tr><td>CP + SimpleTrack*</td><td class="n">0,11 m/s</td><td class="n">4,1°</td><td class="n">34%</td></tr>
+      <tr><td>EagerMOT*</td><td class="n">0,12 m/s</td><td class="n">4,9°</td><td class="n">50%</td></tr>
+      <tr><td>EMMC*</td><td class="n">0,12 m/s</td><td class="n">4,6°</td><td class="n">53%</td></tr>
+      <tr><td>Dynablox</td><td class="n">0,19 m/s</td><td class="n">7,7°</td><td class="n">38%</td></tr>
+    </tbody></table></div>
+  <ul>
+    <li><b>CODa</b>: errore mediano 0,09–0,10 m/s su tutti e tre i gruppi, il più basso; moto inventato 22–29% contro 24–53%.</li>
+    <li><b>JRDB</b>: 0,10 m/s contro 0,15 di SimpleTrack. <b>Laboratorio</b>: 0,10 m/s, con una velocità sul 99,3% dei fotogrammi in moto.</li>
+    <li><b>KITTI</b>: qui SINS è il peggiore (0,13 m/s, 65% di moto inventato), perché le auto parcheggiate vibrano nelle stime. Nel paper la velocità non si rivendica su KITTI.</li>
+  </ul>
+</section>
+
+<!-- ============================ MAPPA ============================ -->
+<section id="mappa">
+  <h2>Mappa: niente scie di persone</h2>
+  <p>Il robot costruisce una mappa 3D (GLIM) mentre la persona cammina. Senza filtro la persona lascia una scia di “fantasmi”.
+    Misuriamo quanta scia sparisce e quanta mappa statica resta (6 sequenze di laboratorio).</p>
+  <div class="chart" id="ch-map"><h3>Fantasmi tolti dalla mappa</h3><div class="sub">% · più alto è meglio · tra parentesi la mappa statica conservata</div></div>
+  <p>SINS con D+PD toglie più scia di tutti, perché toglie anche la persona quando si ferma; con il solo D si ferma a 77,9%.
+    Tutti i metodi conservano oltre il 97% della mappa statica (il rumore naturale di GLIM tra due corse identiche è 98,6%).</p>
+</section>
+
+<!-- ============================ TEMPO ============================ -->
+<section id="tempo">
+  <h2>Tempo reale</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Dataset</th><th class="n">Ritardo mediano</th><th class="n">p90</th><th class="n">Corse oltre 100 ms</th></tr></thead>
+    <tbody>
+      <tr><td>CODa mai visti</td><td class="n">26 ms</td><td class="n">50 ms</td><td class="n">0 / 27</td></tr>
+      <tr><td>CODa 11/12</td><td class="n">49 ms</td><td class="n">52 ms</td><td class="n">0 / 18</td></tr>
+      <tr><td>Laboratorio</td><td class="n">50 ms</td><td class="n">61 ms</td><td class="n">0 / 36</td></tr>
+      <tr><td>DOALS</td><td class="n">26 ms</td><td class="n">27 ms</td><td class="n">0 / 24</td></tr>
+      <tr><td>JRDB</td><td class="n">17 ms</td><td class="n">25 ms</td><td class="n">0 / 18</td></tr>
+      <tr><td>KITTI, profilo tempo reale</td><td class="n">50 ms</td><td class="n">≤ 100 ms</td><td class="n">0 / 63</td></tr>
+    </tbody></table></div>
+  <p>Ritardo = dall’istante della scansione alle tracce pubblicate. Il budget è 100 ms (LiDAR a 10 Hz). Tra gli avversari, M-detector accumula secondi di ritardo
+    e salta il 33–77% delle scansioni; Dynablox sta al limite (p90 116–118 ms, misura indicativa su CPU).</p>
+</section>
+
+<!-- ============================ ABLATION ============================ -->
+<section id="ablation">
+  <h2><span class="k">06 · ABLATION</span>Cosa conta davvero</h2>
+  <p>Si spegne un pezzo alla volta e si misura quanto cambia la MOTA su CODa (18 finestre) e in laboratorio. Verdetto solo se tutti i test statistici concordano.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Pezzo spento</th><th class="n">CODa</th><th class="n">Lab</th><th>Verdetto</th></tr></thead>
+    <tbody>
+      <tr><td>Decadimento della semantica (la classe sfuma nel tempo)</td><td class="n">−4,9</td><td class="n">+0,4</td><td><span class="verdict v-good">serve</span></td></tr>
+      <tr><td>Disocclusione (raggi che attraversano la vecchia posizione)</td><td class="n">−3,1</td><td class="n">+0,2</td><td><span class="verdict v-good">serve</span></td></tr>
+      <tr><td>Camere (solo LiDAR)</td><td class="n">−3,8</td><td class="n">−36,8</td><td><span class="verdict v-eq">forte in lab, non significativo su CODa</span></td></tr>
+      <tr><td>Persistenza fuori dal campo della camera</td><td class="n">+0,8</td><td class="n">−0,6</td><td><span class="verdict v-eq">comparabile</span></td></tr>
+      <tr><td>Connettività delle foglie</td><td class="n">−0,5</td><td class="n">−0,2</td><td><span class="verdict v-eq">comparabile</span></td></tr>
+      <tr><td>Ancora statica</td><td class="n">+0,5</td><td class="n">−2,3</td><td><span class="verdict v-eq">comparabile</span></td></tr>
+      <tr><td>Vecchia unione dei frammenti</td><td class="n">−0,4</td><td class="n">−1,1</td><td><span class="verdict v-eq">comparabile</span></td></tr>
+    </tbody></table></div>
+  <p>Sensori diversi su CODa 0/10 (8 finestre): solo ZED 51,1, solo stereo 59,2, entrambi 54,3. Differenze non significative: SINS funziona con l’una o l’altra camera.
+    Spegnere la persistenza alza perfino la MOTA in sviluppo (+2,1): serve infatti a mantenere l’identità e la classe fuori dal campo, che la MOTA non vede.</p>
+</section>
+
+<!-- ============================ VIDEO ============================ -->
+<section id="video">
+  <h2><span class="k">07 · VIDEO</span>SINS al lavoro</h2>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Video"></div>
+  <figure>
+    <div class="plate dark"><video id="vid" controls muted playsinline preload="metadata"></video></div>
+    <figcaption id="cap"></figcaption>
+  </figure>
+  <p style="font-size:14px;color:var(--ink-2)">Colori: <span class="d">rosso = in movimento (D)</span>, <span class="pd">arancione = fermo ma mobile (PD)</span>; verde = persone annotate (dove presenti).</p>
+</section>
+
+<!-- ============================ LIMITI ============================ -->
+<section id="limiti">
+  <h2><span class="k">08 · LIMITI</span>Dove sbaglia, e cosa non ha funzionato</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Limite (CODa, tutte le finestre)</th><th class="n">Quanto</th><th>Perché</th></tr></thead>
+    <tbody>
+      <tr><td>Persone senza alcun box</td><td class="n">3,3%</td><td class="w">troppo pochi punti (lontane o coperte)</td></tr>
+      <tr><td>Persona inghiottita in un oggetto vicino</td><td class="n">1,4%</td><td class="w">fusa con un palo o un’altra persona fuori dalla camera</td></tr>
+      <tr><td>Biciclette inghiottite</td><td class="n">10,9%</td><td class="w">22% sui dati mai visti, quasi tutte fuori dal campo della camera</td></tr>
+      <tr><td>Mancati al bordo dei 20 m</td><td class="n">1,6%</td><td class="w">l’oggetto entra ed esce dal raggio valutato</td></tr>
+      <tr><td>Dopo un’uscita dal campo, la traccia rinasce statica</td><td class="n">7–27%</td><td class="w">senza camera non c’è classe; la nuova traccia non eredita quella vecchia</td></tr>
+      <tr><td>Veicoli spezzati in più box</td><td class="n">—</td><td class="w">grandi furgoni vicini al robot (video “veicoli in pezzi”)</td></tr>
+    </tbody></table></div>
+  <details>
+    <summary>Idee provate e scartate (con i numeri)</summary>
+    <div><ul>
+      <li><b>Riaggancio fuori campo (RQ)</b>: MOTA 58,7 → 50,1 su CODa sviluppo. Scartato.</li>
+      <li><b>Taglio a 30 m su KITTI</b>: tiene il 94% dei punti, il ritardo quasi non cambia. Scartato, sostituito dal limite di 20 000 punti.</li>
+      <li><b>Passo 1c e memoria di forma</b>: nessun miglioramento solido nell’A/B ×3; la diagnosi ha escluso che inghiottissero i vicini, ma i falsi in più erano box spostati o doppi. Scartati.</li>
+      <li><b>Maschera della mappa per fotogramma e oracolo</b>: non eseguiti, perché la posa di GLIM e l’odometria differiscono di 0,2–0,5 m e il confronto sarebbe ingiusto.</li>
+    </ul></div>
+  </details>
+  <p class="note"><b>Prossimo esperimento</b>: ForeLab, più persone con il motion capture, quando arrivano i caschetti. Risultati del paper congelati venerdì 19/12/2026.</p>
+</section>
+
+<footer>SINS paper-v2: sins 220a266 (KITTI tempo reale: tag paper-v2-krt f82f5d4), jo_sim 260d806b · risultati in eval/results/final_v2 · laboratorio e Dell per le corse, laptop RTX 4060 per i tempi.</footer>
 </div>
 
 <script>
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function bars(id, rows, lo, hi, opts = {}) {
+  const host = document.getElementById(id), W = 640, L = opts.labelW || 190, R = 56, rh = 26, H = rows.length * rh + 8;
+  const x = v => L + (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * (W - L - R);
+  const fill = k => k === 'me' ? 'var(--bar-me)' : k === 'tr' ? 'var(--bar-tr)' : 'var(--bar-other)';
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${host.querySelector('h3').textContent}">`;
+  if (lo < 0) s += `<line x1="${x(0)}" x2="${x(0)}" y1="0" y2="${H}" stroke="var(--rule)" stroke-width="1.5"/>`;
+  rows.forEach(([lab, v, k, txt], i) => {
+    const y = i * rh + 4, a = x(Math.min(0, v)), b = x(Math.max(0, v)), clipped = v < lo;
+    s += `<text x="${L - 8}" y="${y + 16}" text-anchor="end" ${k === 'me' ? 'font-weight="600"' : ''}>${lab}</text>`;
+    s += `<rect x="${a}" y="${y + 3}" width="${Math.max(1, b - a)}" height="${rh - 9}" rx="2" fill="${fill(k)}"/>`;
+    const lbl = txt || String(v).replace('.', ',') + (clipped ? ' ◂' : '');
+    const tx = v >= 0 ? b + 5 : (clipped ? x(0) + 5 : x(0) + 5);
+    s += `<text class="v ${k === 'me' ? '' : 'dim'}" x="${tx}" y="${y + 16}" ${k === 'me' ? 'font-weight="600"' : ''}>${lbl}</text>`;
+  });
+  host.insertAdjacentHTML('beforeend', s + '</svg>');
+}
+bars('ch-lab', [['SINS', 96.4, 'me'], ['SINS v1 (vecchio)', 82.6], ['CP + SimpleTrack*', 67.2, 'tr'], ['Dynablox', 49.0],
+  ['EagerMOT*', 47.5, 'tr'], ['EMMC*', 45.3, 'tr'], ['DeepFusionMOT*', 28.6, 'tr'], ['Xu et al.', -1.9], ['M-detector', -2.5], ['LV-DOT', -12.7]], -20, 100);
+const sm = { labelW: 128 };
+bars('ch-dev', [['SINS', 58.6, 'me'], ['EMMC*', 57.5, 'tr'], ['EagerMOT*', 52.1, 'tr'], ['CP+ST*', 52.1, 'tr'], ['CP pubblico', 23.9],
+  ['DFM*', 19.2, 'tr'], ['Dynablox', -45.5], ['M-detector', -84.0]], -90, 80, sm);
+bars('ch-unseen', [['SINS', 55.6, 'me'], ['EMMC*', 65.7, 'tr'], ['EagerMOT*', 61.4, 'tr'], ['CP+ST*', 53.8, 'tr'], ['CP pubblico', 17.5],
+  ['DFM*', 22.7, 'tr'], ['Dynablox', 6.3], ['M-detector', -58.4]], -90, 80, sm);
+bars('ch-1112', [['SINS', 45.3, 'me'], ['EMMC*', 71.4, 'tr'], ['EagerMOT*', 48.1, 'tr'], ['CP+ST*', 58.0, 'tr'], ['DFM*', 35.6, 'tr']], -90, 80, sm);
+bars('ch-map', [['SINS D+PD', 88.8, 'me', '88,8 (97,5)'], ['Dynablox', 86.1, '', '86,1 (98,7)'], ['LV-DOT', 85.2, '', '85,2 (98,2)'],
+  ['SINS solo D', 77.9, '', '77,9 (97,4)']], 0, 100, { labelW: 130 });
+
 const VIDEOS = [
-  // paper-v2 videos (4/12): rendered on the Dell from the runs on the NAS with eval/make_coda_video.py / make_video.py.
-  // Each entry: [tab label, 'v/<file>.mp4', caption]. Empty until the files are published with the page.
   ['CODa mai viste', 'v/coda_mai_viste_3w1_vs_emmc.mp4',
-   'CODa sequenza 3, finestra 1, mai usata per sviluppare. In alto la camera con i box di YOLO (grigi) e le tracce di SINS (rosso = in movimento); in basso la vista dall’alto, SINS a sinistra ed EMMC a destra, con le persone annotate in verde. SINS segue la maggior parte dei pedoni annotati; le biciclette parcheggiate a destra non sono rilevate né da SINS né da EMMC.'],
-  ['CODa · bici e veicolo fermi', 'v/coda_0w1_vs_emmc.mp4',
-   'CODa sequenza 0, finestra 1 (usata per lo sviluppo). Il robot passa accanto a biciclette e a un furgone parcheggiati. SINS li segue come “fermi ma che potrebbero muoversi” (arancione); EMMC rileva il furgone ma non le biciclette.'],
+   'CODa sequenza 3, mai usata per sviluppare. In alto la camera con i box di YOLO (grigi) e le tracce di SINS; in basso la vista dall’alto, SINS a sinistra ed EMMC a destra, persone annotate in verde. SINS segue la maggior parte dei pedoni; le bici parcheggiate a destra non sono rilevate né da SINS né da EMMC.'],
+  ['CODa · bici e furgone fermi', 'v/coda_0w1_vs_emmc.mp4',
+   'CODa sequenza 0. Il robot passa accanto a biciclette e a un furgone parcheggiati: SINS li segue come fermi-ma-mobili (arancione); EMMC rileva il furgone ma non le biciclette.'],
   ['Laboratorio · persona ferma', 'v/lab_persona_ferma_1949.mp4',
-   'Laboratorio, sequenza 1949: la persona sta ferma e il robot si muove (protocollo della registrazione). Anello tratteggiato = posizione reale dal mocap, box = traccia di SINS. Nei fotogrammi controllati il box resta arancione (fermo ma potenzialmente mobile) e coincide con l\u2019anello.'],
-  ['Problema · veicoli in pezzi', 'v/coda_10w4_vs_emmc.mp4',
-   'CODa sequenza 10, finestra 4: un limite di SINS. Il furgone viene coperto da più box sovrapposti e, quando passa vicino al robot, a un certo punto non ha nessun box (a sinistra). EMMC lo vede come un unico box. È il caso in cui SINS perde di più.'],
+   'Laboratorio, sequenza 1949: la persona sta ferma mentre il robot si muove. Anello tratteggiato = posizione vera dal mocap, box = traccia di SINS: resta arancione (PD) e coincide con l’anello.'],
+  ['JRDB · caffetteria', 'v/jrdb_cafe.mp4',
+   'JRDB, bytes-cafe: interno affollato, camera frontale sopra e vista dall’alto sotto. Le persone sedute o in fila sono PD (arancione). Video di controllo di fine novembre (profilo precedente al congelamento), senza annotazioni.'],
+  ['KITTI · strada', 'v/kitti_0000.mp4',
+   'KITTI testing 0000: auto parcheggiate lungo la strada, seguite come PD. Mostra anche il limite su KITTI: qualche box su oggetti non annotati. Video di controllo di fine novembre (profilo precedente al congelamento), senza annotazioni.'],
+  ['Limite · furgone in pezzi', 'v/coda_10w4_vs_emmc.mp4',
+   'CODa sequenza 10: un limite di SINS. Il furgone è coperto da più box sovrapposti e, quando passa vicino al robot, per un momento non ha nessun box (a sinistra). EMMC lo vede come un unico box.'],
 ];
 const tabsEl = document.getElementById('tabs'), vid = document.getElementById('vid'), cap = document.getElementById('cap');
 function show(i) {
   [...tabsEl.children].forEach((b, k) => b.setAttribute('aria-selected', k === i ? 'true' : 'false'));
   vid.src = VIDEOS[i][1]; cap.textContent = VIDEOS[i][2]; vid.load();
 }
-if (VIDEOS.length) {
-  VIDEOS.forEach((v, i) => { const b = document.createElement('button'); b.setAttribute('role', 'tab'); b.textContent = v[0];
-    b.addEventListener('click', () => show(i)); tabsEl.appendChild(b); });
-  document.getElementById('vidnote').hidden = false;
-  show(0);
-} else {
-  vid.closest('figure').hidden = true;
-  cap.textContent = '';
-}
+VIDEOS.forEach((v, i) => { const b = document.createElement('button'); b.setAttribute('role', 'tab'); b.textContent = v[0];
+  b.addEventListener('click', () => show(i)); tabsEl.appendChild(b); });
+show(0);
 </script>
