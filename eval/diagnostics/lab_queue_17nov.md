@@ -1851,3 +1851,9 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
   all 54 runs. All 18 windows: FN 22.0% of 67152 person rows; causes: published as static 36%, swallowed / merged 28%,
   displaced 1-2.5 m 14%, no detection 11%, detected no track 6%, track not published 5%. In FOV: swallowed 45%, static 24%;
   out of FOV: static 41%, swallowed 21%. Dev: static 32%, displaced 21%; unseen: static 38%, swallowed 33% (3_w1, 2_w3 crowds).
+- EXITCLASS CODa verdict (eval/scripts/analysis/exitclass_cmp.py -> eval/results/dev/exitclass/coda/exitclass_verdict.{json,log}):
+  e3 XC vs B0 wins 19/27 (p 0.026) = ADOPT by the rule (at the threshold), pooled MOTA 58.4 -> 59.1 (+0.7), no seq veto (seq0
+  58.6 -> 61.0, seq10 51.6 -> 53.3, seq16 63.4 -> 62.8). Testing frames 16/27 (no), e3ib 15/27 (no), pdprev 19/27 (+1.7), state
+  19/27. FP 1327 -> 1217, FN 3746 -> 3756, IDSW 138 -> 149; F1 PD state 50.6 -> 49.5, pdprev 40.2 -> 43.5; F1 D 90.2 -> 90.4.
+  Heirs: 108 over 27 runs (0 in w2, 16 max). Exit losses gap 0.5: landing on a static re-born track 24/49 (49%) -> 16/48 (33%).
+  Latency identical (median 50, p90 max 126, 3 runs > 100 in both arms). 16_w1 dominates the variance (+70 / +296 / -269 err).
