@@ -6,7 +6,9 @@ failure stops the chain, so a broken environment costs one run, not a night.
 Checks (exit 1 with the reasons on stdout if any FAILS; warnings only print):
   1. det.log has no Python exception from a SINS node: 'Traceback', 'Error in inference', 'ModuleNotFoundError',
      'No module named', 'ImportError', '[ERROR]' (the shutdown tracebacks of the replay helpers in adapter.log/stereo.log
-     are not checked: they are the normal SIGINT exit)
+     are not checked: they are the normal SIGINT exit). 08/12: the tf2_buffer line "Do not call canTransform or lookupTransform
+     with a timeout unless you are using another thread" is not counted as [ERROR]: it is in every paper-v2 lab final (5 per run,
+     S2 1942/1945/1947 r1 checked), a ROS warning logged at ERROR level, not a failure
   2. the run bag has the SINS outputs: fused detections and tracks with >= 90% of the scans of the busiest of them
   3. YOLO alive (unless --no-yolo, for LiDAR-only arms): every /yolo_seg_track/*/detections topic in the bag has
      >= 50% as many messages as the fused detections, and at least one camera topic exists
@@ -33,6 +35,7 @@ def main():
     if not det.exists(): fail.append('det.log missing')
     else:
         txt = det.read_text(errors='replace')
+        txt = '\n'.join(l for l in txt.splitlines() if 'Do not call canTransform or lookupTransform with a timeout' not in l)
         for pat in ('Traceback', 'Error in inference', 'ModuleNotFoundError', 'No module named', 'ImportError', '[ERROR]'):
             n = txt.count(pat)
             if n: fail.append(f'det.log: {n} x "{pat}"; first: ' + txt[txt.index(pat):txt.index(pat) + 160].replace('\n', ' | '))

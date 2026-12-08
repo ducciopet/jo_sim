@@ -1,0 +1,1648 @@
+{
+ "rule": "Where are the missed persons lost? (laptop request 07/12, item B; scoring only, existing S2 finals)\nCODa dev (9 windows) + unseen 2/3/18 (9 windows), S2 reps 1-3 (selected run per <item>_r<k>/selected.json), e3 view exactly as\nthe finals (coda_eval.py build_gt + filter_pred with the config stored in each S2 e3 JSON; merged level, 1 m Hungarian match on\nthe 10 Hz grid = harness.metrics.evaluate). Every GT row of class Pedestrian (range <= 20 m, npts >= 1: the e3 rules) that is a\nFN is classified by the pipeline stage where it is lost, checked from the output backwards (first that applies):\n  6 swallowed   a published D/PD box contains the GT centre, or a published D/PD within 1 m was matched to another GT (one box\n                for two agents)\n  5 displaced   a published D/PD centre within 1-2.5 m (published, but beyond the 1 m gate)\n  4 static      a /sins/tracker/tracks track with state 'static' within 1 m / box containing the centre (published as static)\n  3 unpublished a dynamic/PD track on /sins/tracker/tracks within 1 m that is not on the obstacle topic this tick (gates of the\n                obstacle publisher). Tracks the tracker does not publish at all (unconfirmed) are not visible: they fall in 2\n  2 no track    a fused detection (/sins/dbscan_detector/fused/detections3d) within 1 m or containing the centre, no track\n  1 no detection nothing within 1 m\nMessages: the latest at or before the grid time within 0.3 s (as sample_pred's max_pred_age). In/out of the camera FOV from the\nGT row's in_fov (nearest annotation of that id).\n-> eval/results/final_v2/analysis/person_misses_7dec.{json,md}",
+ "causes": {
+  "1": "no detection",
+  "2": "detected, no track",
+  "3": "track not published",
+  "4": "published as static",
+  "5": "displaced (1-2.5 m)",
+  "6": "swallowed / merged"
+ },
+ "runs": [
+  {
+   "split": "dev",
+   "window": "w1",
+   "rep": 1,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda/w1_r1/S2_v2_coda0_w1",
+   "fn_check": {
+    "here": 276,
+    "json": 276
+   },
+   "person_rows": {
+    "out": 389
+   },
+   "person_fn": {
+    "out": 2
+   },
+   "causes": {
+    "out:2": 1,
+    "out:4": 1
+   }
+  },
+  {
+   "split": "dev",
+   "window": "w1",
+   "rep": 2,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda/w1_r2/S2r2_v2_coda0_w1",
+   "fn_check": {
+    "here": 267,
+    "json": 267
+   },
+   "person_rows": {
+    "out": 389
+   },
+   "person_fn": {
+    "out": 2
+   },
+   "causes": {
+    "out:2": 2
+   }
+  },
+  {
+   "split": "dev",
+   "window": "w1",
+   "rep": 3,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda/w1_r3/S2r3_v2_coda0_w1",
+   "fn_check": {
+    "here": 255,
+    "json": 255
+   },
+   "person_rows": {
+    "out": 389
+   },
+   "person_fn": {
+    "out": 2
+   },
+   "causes": {
+    "out:2": 1,
+    "out:4": 1
+   }
+  },
+  {
+   "split": "dev",
+   "window": "w2",
+   "rep": 1,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda/w2_r1/S2_v2_coda0_w2",
+   "fn_check": {
+    "here": 72,
+    "json": 72
+   },
+   "person_rows": {
+    "out": 248
+   },
+   "person_fn": {
+    "out": 28
+   },
+   "causes": {
+    "out:4": 18,
+    "out:5": 10
+   }
+  },
+  {
+   "split": "dev",
+   "window": "w2",
+   "rep": 2,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda/w2_r2/S2r2_v2_coda0_w2",
+   "fn_check": {
+    "here": 68,
+    "json": 68
+   },
+   "person_rows": {
+    "out": 248
+   },
+   "person_fn": {
+    "out": 24
+   },
+   "causes": {
+    "out:5": 10,
+    "out:4": 11,
+    "out:1": 1,
+    "out:6": 1,
+    "out:3": 1
+   }
+  },
+  {
+   "split": "dev",
+   "window": "w2",
+   "rep": 3,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda/w2_r3/S2r3_v2_coda0_w2",
+   "fn_check": {
+    "here": 76,
+    "json": 76
+   },
+   "person_rows": {
+    "out": 248
+   },
+   "person_fn": {
+    "out": 32
+   },
+   "causes": {
+    "out:4": 26,
+    "out:5": 4,
+    "out:3": 1,
+    "out:2": 1
+   }
+  },
+  {
+   "split": "dev",
+   "window": "w3",
+   "rep": 1,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda/w3_r1/S2_v2_coda0_w3",
+   "fn_check": {
+    "here": 15,
+    "json": 15
+   },
+   "person_rows": {
+    "out": 212
+   },
+   "person_fn": {
+    "out": 15
+   },
+   "causes": {
+    "out:1": 4,
+    "out:5": 6,
+    "out:6": 5
+   }
+  },
+  {
+   "split": "dev",
+   "window": "w3",
+   "rep": 2,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda/w3_r2/S2r2_v2_coda0_w3",
+   "fn_check": {
+    "here": 16,
+    "json": 16
+   },
+   "person_rows": {
+    "out": 212
+   },
+   "person_fn": {
+    "out": 16
+   },
+   "causes": {
+    "out:1": 4,
+    "out:5": 6,
+    "out:6": 6
+   }
+  },
+  {
+   "split": "dev",
+   "window": "w3",
+   "rep": 3,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda/w3_r3/S2r3_v2_coda0_w3",
+   "fn_check": {
+    "here": 15,
+    "json": 15
+   },
+   "person_rows": {
+    "out": 212
+   },
+   "person_fn": {
+    "out": 15
+   },
+   "causes": {
+    "out:1": 4,
+    "out:5": 6,
+    "out:6": 5
+   }
+  },
+  {
+   "split": "dev",
+   "window": "10_w1",
+   "rep": 1,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda/10_w1_r1/S2_v2_coda10_w1",
+   "fn_check": {
+    "here": 154,
+    "json": 154
+   },
+   "person_rows": {
+    "out": 290,
+    "in": 26
+   },
+   "person_fn": {
+    "out": 46,
+    "in": 3
+   },
+   "causes": {
+    "out:3": 46,
+    "in:2": 3
+   }
+  },
+  {
+   "split": "dev",
+   "window": "10_w1",
+   "rep": 2,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda/10_w1_r2/S2r2_v2_coda10_w1",
+   "fn_check": {
+    "here": 164,
+    "json": 164
+   },
+   "person_rows": {
+    "out": 290,
+    "in": 26
+   },
+   "person_fn": {
+    "out": 46,
+    "in": 3
+   },
+   "causes": {
+    "out:3": 46,
+    "in:2": 3
+   }
+  },
+  {
+   "split": "dev",
+   "window": "10_w1",
+   "rep": 3,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda/10_w1_r3/S2r3_v2_coda10_w1",
+   "fn_check": {
+    "here": 165,
+    "json": 165
+   },
+   "person_rows": {
+    "out": 290,
+    "in": 26
+   },
+   "person_fn": {
+    "out": 58,
+    "in": 3
+   },
+   "causes": {
+    "out:3": 46,
+    "out:4": 12,
+    "in:2": 3
+   }
+  },
+  {
+   "split": "dev",
+   "window": "10_w2",
+   "rep": 1,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda/10_w2_r1/S2_v2_coda10_w2",
+   "fn_check": {
+    "here": 590,
+    "json": 590
+   },
+   "person_rows": {
+    "out": 371,
+    "in": 476
+   },
+   "person_fn": {
+    "out": 239,
+    "in": 351
+   },
+   "causes": {
+    "out:3": 27,
+    "out:1": 18,
+    "out:5": 51,
+    "out:6": 44,
+    "out:4": 90,
+    "out:2": 9,
+    "in:5": 78,
+    "in:2": 63,
+    "in:4": 200,
+    "in:1": 5,
+    "in:6": 5
+   }
+  },
+  {
+   "split": "dev",
+   "window": "10_w2",
+   "rep": 2,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda/10_w2_r2/S2r2_v2_coda10_w2",
+   "fn_check": {
+    "here": 573,
+    "json": 573
+   },
+   "person_rows": {
+    "out": 371,
+    "in": 476
+   },
+   "person_fn": {
+    "out": 227,
+    "in": 346
+   },
+   "causes": {
+    "out:4": 89,
+    "out:1": 28,
+    "out:5": 22,
+    "out:3": 22,
+    "out:2": 17,
+    "out:6": 49,
+    "in:2": 51,
+    "in:4": 212,
+    "in:1": 7,
+    "in:5": 71,
+    "in:6": 5
+   }
+  },
+  {
+   "split": "dev",
+   "window": "10_w2",
+   "rep": 3,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda/10_w2_r3/S2r3_v2_coda10_w2",
+   "fn_check": {
+    "here": 586,
+    "json": 586
+   },
+   "person_rows": {
+    "out": 371,
+    "in": 476
+   },
+   "person_fn": {
+    "out": 242,
+    "in": 344
+   },
+   "causes": {
+    "out:3": 27,
+    "out:1": 19,
+    "out:5": 42,
+    "out:4": 97,
+    "out:6": 50,
+    "out:2": 7,
+    "in:4": 210,
+    "in:5": 85,
+    "in:2": 38,
+    "in:3": 4,
+    "in:6": 6,
+    "in:1": 1
+   }
+  },
+  {
+   "split": "dev",
+   "window": "10_w3",
+   "rep": 1,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda/10_w3_r1/S2_v2_coda10_w3",
+   "fn_check": {
+    "here": 18,
+    "json": 18
+   },
+   "person_rows": {
+    "out": 179,
+    "in": 191
+   },
+   "person_fn": {
+    "in": 17,
+    "out": 1
+   },
+   "causes": {
+    "in:2": 11,
+    "out:4": 1,
+    "in:4": 4,
+    "in:1": 2
+   }
+  },
+  {
+   "split": "dev",
+   "window": "10_w3",
+   "rep": 2,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda/10_w3_r2/S2r2_v2_coda10_w3",
+   "fn_check": {
+    "here": 13,
+    "json": 13
+   },
+   "person_rows": {
+    "out": 179,
+    "in": 191
+   },
+   "person_fn": {
+    "in": 12,
+    "out": 1
+   },
+   "causes": {
+    "in:2": 7,
+    "out:4": 1,
+    "in:4": 3,
+    "in:1": 2
+   }
+  },
+  {
+   "split": "dev",
+   "window": "10_w3",
+   "rep": 3,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda/10_w3_r3/S2r3_v2_coda10_w3",
+   "fn_check": {
+    "here": 14,
+    "json": 14
+   },
+   "person_rows": {
+    "out": 179,
+    "in": 191
+   },
+   "person_fn": {
+    "in": 13,
+    "out": 1
+   },
+   "causes": {
+    "in:2": 8,
+    "out:4": 1,
+    "in:4": 3,
+    "in:1": 2
+   }
+  },
+  {
+   "split": "dev",
+   "window": "10_w4",
+   "rep": 1,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda/10_w4_r1/S2_v2_coda10_w4",
+   "fn_check": {
+    "here": 369,
+    "json": 369
+   },
+   "person_rows": {
+    "in": 488,
+    "out": 1240
+   },
+   "person_fn": {
+    "out": 247,
+    "in": 11
+   },
+   "causes": {
+    "out:1": 18,
+    "in:2": 8,
+    "out:2": 8,
+    "in:1": 1,
+    "out:4": 68,
+    "out:5": 29,
+    "out:6": 124,
+    "in:4": 1,
+    "in:3": 1
+   }
+  },
+  {
+   "split": "dev",
+   "window": "10_w4",
+   "rep": 2,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda/10_w4_r2/S2r2_v2_coda10_w4",
+   "fn_check": {
+    "here": 400,
+    "json": 400
+   },
+   "person_rows": {
+    "in": 488,
+    "out": 1240
+   },
+   "person_fn": {
+    "out": 247,
+    "in": 13
+   },
+   "causes": {
+    "out:1": 18,
+    "in:5": 1,
+    "in:2": 4,
+    "out:2": 8,
+    "in:4": 6,
+    "in:1": 1,
+    "out:4": 68,
+    "out:5": 29,
+    "out:6": 124,
+    "in:3": 1
+   }
+  },
+  {
+   "split": "dev",
+   "window": "10_w4",
+   "rep": 3,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda/10_w4_r3/S2r3_v2_coda10_w4",
+   "fn_check": {
+    "here": 420,
+    "json": 420
+   },
+   "person_rows": {
+    "in": 488,
+    "out": 1240
+   },
+   "person_fn": {
+    "out": 251,
+    "in": 16
+   },
+   "causes": {
+    "out:1": 18,
+    "in:5": 2,
+    "in:2": 11,
+    "out:2": 8,
+    "in:1": 1,
+    "out:4": 70,
+    "out:5": 31,
+    "out:6": 124,
+    "in:4": 1,
+    "in:3": 1
+   }
+  },
+  {
+   "split": "dev",
+   "window": "10_w5",
+   "rep": 1,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda/10_w5_r1/S2_v2_coda10_w5",
+   "fn_check": {
+    "here": 121,
+    "json": 121
+   },
+   "person_rows": {
+    "out": 610,
+    "in": 145
+   },
+   "person_fn": {
+    "out": 97,
+    "in": 4
+   },
+   "causes": {
+    "out:3": 6,
+    "out:1": 70,
+    "out:2": 13,
+    "in:2": 4,
+    "out:5": 1,
+    "out:4": 7
+   }
+  },
+  {
+   "split": "dev",
+   "window": "10_w5",
+   "rep": 2,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda/10_w5_r2/S2r2_v2_coda10_w5",
+   "fn_check": {
+    "here": 118,
+    "json": 118
+   },
+   "person_rows": {
+    "out": 610,
+    "in": 145
+   },
+   "person_fn": {
+    "out": 97,
+    "in": 4
+   },
+   "causes": {
+    "out:3": 6,
+    "out:1": 70,
+    "out:2": 13,
+    "in:2": 4,
+    "out:5": 1,
+    "out:4": 7
+   }
+  },
+  {
+   "split": "dev",
+   "window": "10_w5",
+   "rep": 3,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda/10_w5_r3/S2r3_v2_coda10_w5",
+   "fn_check": {
+    "here": 110,
+    "json": 110
+   },
+   "person_rows": {
+    "out": 610,
+    "in": 145
+   },
+   "person_fn": {
+    "out": 97,
+    "in": 4
+   },
+   "causes": {
+    "out:3": 6,
+    "out:1": 70,
+    "out:2": 13,
+    "in:2": 4,
+    "out:5": 1,
+    "out:4": 7
+   }
+  },
+  {
+   "split": "dev",
+   "window": "16_w1",
+   "rep": 1,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda/16_w1_r1/S2_v2_coda16_w1",
+   "fn_check": {
+    "here": 2060,
+    "json": 2060
+   },
+   "person_rows": {
+    "in": 1689,
+    "out": 2292
+   },
+   "person_fn": {
+    "out": 318,
+    "in": 162
+   },
+   "causes": {
+    "out:2": 13,
+    "out:4": 45,
+    "out:5": 105,
+    "out:1": 72,
+    "in:1": 29,
+    "in:2": 25,
+    "in:4": 38,
+    "in:3": 10,
+    "in:6": 12,
+    "out:3": 34,
+    "in:5": 48,
+    "out:6": 49
+   }
+  },
+  {
+   "split": "dev",
+   "window": "16_w1",
+   "rep": 2,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda/16_w1_r2/S2r2_v2_coda16_w1",
+   "fn_check": {
+    "here": 2051,
+    "json": 2051
+   },
+   "person_rows": {
+    "in": 1689,
+    "out": 2292
+   },
+   "person_fn": {
+    "out": 319,
+    "in": 160
+   },
+   "causes": {
+    "out:4": 48,
+    "out:2": 12,
+    "out:5": 106,
+    "out:1": 71,
+    "in:1": 29,
+    "in:2": 22,
+    "in:4": 40,
+    "in:3": 10,
+    "in:6": 8,
+    "out:3": 34,
+    "in:5": 51,
+    "out:6": 48
+   }
+  },
+  {
+   "split": "dev",
+   "window": "16_w1",
+   "rep": 3,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda/16_w1_r3/S2r3_v2_coda16_w1",
+   "fn_check": {
+    "here": 2052,
+    "json": 2052
+   },
+   "person_rows": {
+    "in": 1689,
+    "out": 2292
+   },
+   "person_fn": {
+    "out": 327,
+    "in": 161
+   },
+   "causes": {
+    "out:2": 16,
+    "out:4": 48,
+    "out:5": 109,
+    "out:1": 69,
+    "in:1": 29,
+    "in:2": 21,
+    "in:4": 43,
+    "in:3": 10,
+    "in:6": 7,
+    "out:3": 34,
+    "in:5": 51,
+    "out:6": 51
+   }
+  },
+  {
+   "split": "unseen",
+   "window": "2_w1",
+   "rep": 1,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda_new/2_w1_r1/S2_v2_coda2_w1",
+   "fn_check": {
+    "here": 0,
+    "json": 0
+   },
+   "person_rows": {
+    "out": 188
+   },
+   "person_fn": {},
+   "causes": {}
+  },
+  {
+   "split": "unseen",
+   "window": "2_w1",
+   "rep": 2,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda_new/2_w1_r2/S2r2_v2_coda2_w1",
+   "fn_check": {
+    "here": 0,
+    "json": 0
+   },
+   "person_rows": {
+    "out": 188
+   },
+   "person_fn": {},
+   "causes": {}
+  },
+  {
+   "split": "unseen",
+   "window": "2_w1",
+   "rep": 3,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda_new/2_w1_r3/S2r3_v2_coda2_w1",
+   "fn_check": {
+    "here": 0,
+    "json": 0
+   },
+   "person_rows": {
+    "out": 188
+   },
+   "person_fn": {},
+   "causes": {}
+  },
+  {
+   "split": "unseen",
+   "window": "2_w2",
+   "rep": 1,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda_new/2_w2_r1/S2_v2_coda2_w2",
+   "fn_check": {
+    "here": 1212,
+    "json": 1212
+   },
+   "person_rows": {
+    "out": 668,
+    "in": 532
+   },
+   "person_fn": {
+    "in": 97,
+    "out": 273
+   },
+   "causes": {
+    "in:2": 5,
+    "out:5": 30,
+    "in:4": 5,
+    "in:5": 12,
+    "out:1": 8,
+    "out:4": 193,
+    "out:6": 20,
+    "in:6": 75,
+    "out:2": 19,
+    "out:3": 3
+   }
+  },
+  {
+   "split": "unseen",
+   "window": "2_w2",
+   "rep": 2,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda_new/2_w2_r2/S2r2_v2_coda2_w2",
+   "fn_check": {
+    "here": 1239,
+    "json": 1239
+   },
+   "person_rows": {
+    "out": 668,
+    "in": 532
+   },
+   "person_fn": {
+    "in": 113,
+    "out": 274
+   },
+   "causes": {
+    "in:2": 28,
+    "out:2": 22,
+    "in:4": 9,
+    "out:5": 30,
+    "in:5": 11,
+    "out:1": 10,
+    "out:6": 15,
+    "in:6": 65,
+    "out:4": 195,
+    "out:3": 2
+   }
+  },
+  {
+   "split": "unseen",
+   "window": "2_w2",
+   "rep": 3,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda_new/2_w2_r3/S2r3_v2_coda2_w2",
+   "fn_check": {
+    "here": 1221,
+    "json": 1221
+   },
+   "person_rows": {
+    "out": 668,
+    "in": 532
+   },
+   "person_fn": {
+    "in": 99,
+    "out": 281
+   },
+   "causes": {
+    "in:2": 9,
+    "out:5": 26,
+    "in:4": 5,
+    "in:5": 15,
+    "out:1": 11,
+    "out:4": 205,
+    "out:6": 18,
+    "in:6": 70,
+    "out:2": 18,
+    "out:3": 3
+   }
+  },
+  {
+   "split": "unseen",
+   "window": "2_w3",
+   "rep": 1,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda_new/2_w3_r1/S2_v2_coda2_w3",
+   "fn_check": {
+    "here": 939,
+    "json": 939
+   },
+   "person_rows": {
+    "in": 618,
+    "out": 1737
+   },
+   "person_fn": {
+    "in": 300,
+    "out": 356
+   },
+   "causes": {
+    "in:1": 1,
+    "in:4": 50,
+    "out:1": 10,
+    "out:4": 119,
+    "out:2": 10,
+    "in:2": 9,
+    "in:5": 9,
+    "in:6": 224,
+    "out:6": 108,
+    "out:5": 101,
+    "out:3": 8,
+    "in:3": 7
+   }
+  },
+  {
+   "split": "unseen",
+   "window": "2_w3",
+   "rep": 2,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda_new/2_w3_r2/S2r2_v2_coda2_w3",
+   "fn_check": {
+    "here": 925,
+    "json": 925
+   },
+   "person_rows": {
+    "in": 618,
+    "out": 1737
+   },
+   "person_fn": {
+    "in": 295,
+    "out": 349
+   },
+   "causes": {
+    "in:1": 1,
+    "in:4": 45,
+    "out:1": 11,
+    "out:4": 97,
+    "out:2": 17,
+    "in:2": 4,
+    "out:6": 111,
+    "out:5": 108,
+    "in:5": 10,
+    "in:6": 228,
+    "in:3": 7,
+    "out:3": 5
+   }
+  },
+  {
+   "split": "unseen",
+   "window": "2_w3",
+   "rep": 3,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda_new/2_w3_r3/S2r3_v2_coda2_w3",
+   "fn_check": {
+    "here": 947,
+    "json": 947
+   },
+   "person_rows": {
+    "in": 618,
+    "out": 1737
+   },
+   "person_fn": {
+    "in": 297,
+    "out": 367
+   },
+   "causes": {
+    "in:1": 1,
+    "in:4": 49,
+    "out:1": 10,
+    "out:4": 118,
+    "out:2": 10,
+    "in:2": 6,
+    "in:5": 12,
+    "out:5": 108,
+    "in:6": 222,
+    "out:6": 115,
+    "out:3": 6,
+    "in:3": 7
+   }
+  },
+  {
+   "split": "unseen",
+   "window": "2_w4",
+   "rep": 1,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda_new/2_w4_r1/S2_v2_coda2_w4",
+   "fn_check": {
+    "here": 925,
+    "json": 925
+   },
+   "person_rows": {
+    "out": 608,
+    "in": 322
+   },
+   "person_fn": {
+    "out": 424,
+    "in": 15
+   },
+   "causes": {
+    "out:3": 31,
+    "out:1": 17,
+    "out:2": 20,
+    "out:4": 304,
+    "out:6": 26,
+    "out:5": 26,
+    "in:4": 8,
+    "in:2": 3,
+    "in:6": 3,
+    "in:5": 1
+   }
+  },
+  {
+   "split": "unseen",
+   "window": "2_w4",
+   "rep": 2,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda_new/2_w4_r2/S2r2_v2_coda2_w4",
+   "fn_check": {
+    "here": 984,
+    "json": 984
+   },
+   "person_rows": {
+    "out": 608,
+    "in": 322
+   },
+   "person_fn": {
+    "out": 420,
+    "in": 17
+   },
+   "causes": {
+    "out:3": 30,
+    "out:1": 17,
+    "out:2": 19,
+    "out:4": 301,
+    "out:6": 27,
+    "out:5": 26,
+    "in:4": 8,
+    "in:2": 2,
+    "in:6": 3,
+    "in:5": 4
+   }
+  },
+  {
+   "split": "unseen",
+   "window": "2_w4",
+   "rep": 3,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda_new/2_w4_r3/S2r3_v2_coda2_w4",
+   "fn_check": {
+    "here": 978,
+    "json": 978
+   },
+   "person_rows": {
+    "out": 608,
+    "in": 322
+   },
+   "person_fn": {
+    "out": 396,
+    "in": 17
+   },
+   "causes": {
+    "out:3": 30,
+    "out:1": 12,
+    "out:2": 14,
+    "out:4": 237,
+    "out:6": 61,
+    "out:5": 42,
+    "in:4": 7,
+    "in:2": 3,
+    "in:6": 3,
+    "in:5": 4
+   }
+  },
+  {
+   "split": "unseen",
+   "window": "3_w1",
+   "rep": 1,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda_new/3_w1_r1/S2_v2_coda3_w1",
+   "fn_check": {
+    "here": 929,
+    "json": 929
+   },
+   "person_rows": {
+    "out": 2498,
+    "in": 1380
+   },
+   "person_fn": {
+    "in": 318,
+    "out": 564
+   },
+   "causes": {
+    "in:6": 260,
+    "out:5": 6,
+    "out:4": 207,
+    "out:6": 196,
+    "out:3": 25,
+    "in:1": 15,
+    "out:1": 104,
+    "out:2": 26,
+    "in:2": 15,
+    "in:5": 18,
+    "in:3": 6,
+    "in:4": 4
+   }
+  },
+  {
+   "split": "unseen",
+   "window": "3_w1",
+   "rep": 2,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda_new/3_w1_r2/S2r2_v2_coda3_w1",
+   "fn_check": {
+    "here": 950,
+    "json": 950
+   },
+   "person_rows": {
+    "out": 2498,
+    "in": 1380
+   },
+   "person_fn": {
+    "in": 316,
+    "out": 587
+   },
+   "causes": {
+    "in:6": 260,
+    "out:5": 6,
+    "out:4": 226,
+    "out:6": 197,
+    "out:3": 26,
+    "in:1": 15,
+    "out:1": 103,
+    "out:2": 29,
+    "in:2": 19,
+    "in:5": 16,
+    "in:4": 1,
+    "in:3": 5
+   }
+  },
+  {
+   "split": "unseen",
+   "window": "3_w1",
+   "rep": 3,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda_new/3_w1_r3/S2r3_v2_coda3_w1",
+   "fn_check": {
+    "here": 979,
+    "json": 979
+   },
+   "person_rows": {
+    "out": 2498,
+    "in": 1380
+   },
+   "person_fn": {
+    "in": 313,
+    "out": 637
+   },
+   "causes": {
+    "in:6": 261,
+    "out:5": 28,
+    "out:4": 245,
+    "out:6": 203,
+    "out:3": 30,
+    "in:1": 14,
+    "out:1": 103,
+    "out:2": 28,
+    "in:2": 14,
+    "in:5": 14,
+    "in:3": 6,
+    "in:4": 4
+   }
+  },
+  {
+   "split": "unseen",
+   "window": "3_w2",
+   "rep": 1,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda_new/3_w2_r1/S2_v2_coda3_w2",
+   "fn_check": {
+    "here": 217,
+    "json": 217
+   },
+   "person_rows": {
+    "out": 1283,
+    "in": 587
+   },
+   "person_fn": {
+    "in": 84,
+    "out": 103
+   },
+   "causes": {
+    "in:1": 29,
+    "out:6": 37,
+    "out:1": 45,
+    "out:5": 9,
+    "out:4": 11,
+    "out:2": 1,
+    "in:3": 1,
+    "in:6": 51,
+    "in:4": 1,
+    "in:2": 2
+   }
+  },
+  {
+   "split": "unseen",
+   "window": "3_w2",
+   "rep": 2,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda_new/3_w2_r2/S2r2_v2_coda3_w2",
+   "fn_check": {
+    "here": 217,
+    "json": 217
+   },
+   "person_rows": {
+    "out": 1283,
+    "in": 587
+   },
+   "person_fn": {
+    "out": 104,
+    "in": 83
+   },
+   "causes": {
+    "out:4": 15,
+    "in:1": 29,
+    "out:6": 35,
+    "out:1": 45,
+    "out:5": 9,
+    "in:3": 1,
+    "in:6": 51,
+    "in:2": 2
+   }
+  },
+  {
+   "split": "unseen",
+   "window": "3_w2",
+   "rep": 3,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda_new/3_w2_r3/S2r3_v2_coda3_w2",
+   "fn_check": {
+    "here": 218,
+    "json": 218
+   },
+   "person_rows": {
+    "out": 1283,
+    "in": 587
+   },
+   "person_fn": {
+    "out": 104,
+    "in": 84
+   },
+   "causes": {
+    "out:4": 15,
+    "in:1": 29,
+    "out:6": 35,
+    "out:1": 45,
+    "out:5": 9,
+    "in:3": 1,
+    "in:6": 51,
+    "in:4": 1,
+    "in:2": 2
+   }
+  },
+  {
+   "split": "unseen",
+   "window": "18_w1",
+   "rep": 1,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda_new/18_w1_r1/S2_v2_coda18_w1",
+   "fn_check": {
+    "here": 384,
+    "json": 384
+   },
+   "person_rows": {
+    "out": 906,
+    "in": 53
+   },
+   "person_fn": {
+    "out": 384
+   },
+   "causes": {
+    "out:4": 182,
+    "out:2": 22,
+    "out:5": 83,
+    "out:6": 87,
+    "out:1": 2,
+    "out:3": 8
+   }
+  },
+  {
+   "split": "unseen",
+   "window": "18_w1",
+   "rep": 2,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda_new/18_w1_r2/S2r2_v2_coda18_w1",
+   "fn_check": {
+    "here": 385,
+    "json": 385
+   },
+   "person_rows": {
+    "out": 906,
+    "in": 53
+   },
+   "person_fn": {
+    "out": 384,
+    "in": 1
+   },
+   "causes": {
+    "out:4": 182,
+    "out:2": 22,
+    "out:5": 83,
+    "out:6": 87,
+    "in:4": 1,
+    "out:1": 2,
+    "out:3": 8
+   }
+  },
+  {
+   "split": "unseen",
+   "window": "18_w1",
+   "rep": 3,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda_new/18_w1_r3/S2r3_v2_coda18_w1",
+   "fn_check": {
+    "here": 386,
+    "json": 386
+   },
+   "person_rows": {
+    "out": 906,
+    "in": 53
+   },
+   "person_fn": {
+    "out": 384,
+    "in": 2
+   },
+   "causes": {
+    "out:4": 182,
+    "out:2": 22,
+    "out:5": 83,
+    "out:6": 87,
+    "in:4": 1,
+    "out:1": 2,
+    "in:1": 1,
+    "out:3": 8
+   }
+  },
+  {
+   "split": "unseen",
+   "window": "18_w2",
+   "rep": 1,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda_new/18_w2_r1/S2_v2_coda18_w2",
+   "fn_check": {
+    "here": 45,
+    "json": 45
+   },
+   "person_rows": {
+    "in": 88,
+    "out": 157
+   },
+   "person_fn": {
+    "out": 27,
+    "in": 2
+   },
+   "causes": {
+    "out:3": 9,
+    "out:2": 10,
+    "out:4": 6,
+    "in:2": 1,
+    "in:1": 1,
+    "out:1": 1,
+    "out:5": 1
+   }
+  },
+  {
+   "split": "unseen",
+   "window": "18_w2",
+   "rep": 2,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda_new/18_w2_r2/S2r2_v2_coda18_w2",
+   "fn_check": {
+    "here": 44,
+    "json": 44
+   },
+   "person_rows": {
+    "in": 88,
+    "out": 157
+   },
+   "person_fn": {
+    "out": 26,
+    "in": 2
+   },
+   "causes": {
+    "out:3": 9,
+    "out:2": 9,
+    "out:4": 6,
+    "in:2": 1,
+    "in:1": 1,
+    "out:1": 1,
+    "out:5": 1
+   }
+  },
+  {
+   "split": "unseen",
+   "window": "18_w2",
+   "rep": 3,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda_new/18_w2_r3/S2r3_v2_coda18_w2",
+   "fn_check": {
+    "here": 44,
+    "json": 44
+   },
+   "person_rows": {
+    "in": 88,
+    "out": 157
+   },
+   "person_fn": {
+    "out": 26,
+    "in": 2
+   },
+   "causes": {
+    "out:3": 9,
+    "out:2": 9,
+    "out:4": 6,
+    "in:2": 1,
+    "in:1": 1,
+    "out:1": 1,
+    "out:5": 1
+   }
+  },
+  {
+   "split": "unseen",
+   "window": "18_w3",
+   "rep": 1,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda_new/18_w3_r1/S2_v2_coda18_w3",
+   "fn_check": {
+    "here": 466,
+    "json": 466
+   },
+   "person_rows": {
+    "out": 1286,
+    "in": 627
+   },
+   "person_fn": {
+    "out": 384,
+    "in": 28
+   },
+   "causes": {
+    "out:3": 45,
+    "out:1": 67,
+    "out:4": 192,
+    "out:2": 20,
+    "out:6": 31,
+    "in:5": 3,
+    "in:1": 4,
+    "out:5": 29,
+    "in:2": 2,
+    "in:4": 19
+   }
+  },
+  {
+   "split": "unseen",
+   "window": "18_w3",
+   "rep": 2,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda_new/18_w3_r2/S2r2_v2_coda18_w3",
+   "fn_check": {
+    "here": 469,
+    "json": 469
+   },
+   "person_rows": {
+    "out": 1286,
+    "in": 627
+   },
+   "person_fn": {
+    "out": 385,
+    "in": 30
+   },
+   "causes": {
+    "out:4": 217,
+    "out:1": 67,
+    "out:2": 22,
+    "out:3": 15,
+    "out:6": 34,
+    "in:5": 3,
+    "in:1": 4,
+    "out:5": 30,
+    "in:2": 4,
+    "in:4": 19
+   }
+  },
+  {
+   "split": "unseen",
+   "window": "18_w3",
+   "rep": 3,
+   "run": "/mnt/nas-imperatore/datasets_SINS/derived/sins_final_v2/coda_new/18_w3_r3/S2r3_v2_coda18_w3",
+   "fn_check": {
+    "here": 462,
+    "json": 462
+   },
+   "person_rows": {
+    "out": 1286,
+    "in": 627
+   },
+   "person_fn": {
+    "out": 380,
+    "in": 28
+   },
+   "causes": {
+    "out:3": 43,
+    "out:1": 64,
+    "out:4": 180,
+    "in:5": 4,
+    "out:2": 24,
+    "out:6": 37,
+    "in:1": 4,
+    "out:5": 32,
+    "in:4": 19,
+    "in:2": 1
+   }
+  }
+ ],
+ "summary": {
+  "dev": {
+   "in": {
+    "person_rows": 9045,
+    "fn": 1627,
+    "fn_share": 0.1798783858485351,
+    "causes": {
+     "no detection": 109,
+     "detected, no track": 290,
+     "track not published": 37,
+     "published as static": 761,
+     "displaced (1-2.5 m)": 387,
+     "swallowed / merged": 43
+    },
+    "cause_share": {
+     "no detection": 0.06699446834665028,
+     "detected, no track": 0.1782421634910879,
+     "track not published": 0.022741241548862937,
+     "published as static": 0.4677320221266134,
+     "displaced (1-2.5 m)": 0.23786109403810696,
+     "swallowed / merged": 0.02642901044867855
+    }
+   },
+   "out": {
+    "person_rows": 17493,
+    "fn": 2997,
+    "fn_share": 0.1713256731263934,
+    "causes": {
+     "no detection": 554,
+     "detected, no track": 142,
+     "track not published": 336,
+     "published as static": 716,
+     "displaced (1-2.5 m)": 569,
+     "swallowed / merged": 680
+    },
+    "cause_share": {
+     "no detection": 0.18485151818485152,
+     "detected, no track": 0.047380714047380715,
+     "track not published": 0.11211211211211211,
+     "published as static": 0.23890557223890557,
+     "displaced (1-2.5 m)": 0.18985652318985652,
+     "swallowed / merged": 0.22689356022689355
+    }
+   },
+   "all": {
+    "person_rows": 26538,
+    "fn": 4624,
+    "fn_share": 0.1742407114326626,
+    "causes": {
+     "no detection": 663,
+     "detected, no track": 432,
+     "track not published": 373,
+     "published as static": 1477,
+     "displaced (1-2.5 m)": 956,
+     "swallowed / merged": 723
+    },
+    "cause_share": {
+     "no detection": 0.14338235294117646,
+     "detected, no track": 0.09342560553633218,
+     "track not published": 0.08066608996539792,
+     "published as static": 0.3194204152249135,
+     "displaced (1-2.5 m)": 0.20674740484429066,
+     "swallowed / merged": 0.15635813148788927
+    }
+   }
+  },
+  "unseen": {
+   "in": {
+    "person_rows": 12621,
+    "fn": 2543,
+    "fn_share": 0.20148958085730131,
+    "causes": {
+     "no detection": 150,
+     "detected, no track": 133,
+     "track not published": 41,
+     "published as static": 256,
+     "displaced (1-2.5 m)": 136,
+     "swallowed / merged": 1827
+    },
+    "cause_share": {
+     "no detection": 0.058985450255603616,
+     "detected, no track": 0.05230043255996854,
+     "track not published": 0.016122689736531654,
+     "published as static": 0.1006685017695635,
+     "displaced (1-2.5 m)": 0.053480141565080616,
+     "swallowed / merged": 0.718442784113252
+    }
+   },
+   "out": {
+    "person_rows": 27993,
+    "fn": 7619,
+    "fn_share": 0.2721751866538063,
+    "causes": {
+     "no detection": 758,
+     "detected, no track": 393,
+     "track not published": 353,
+     "published as static": 3641,
+     "displaced (1-2.5 m)": 907,
+     "swallowed / merged": 1567
+    },
+    "cause_share": {
+     "no detection": 0.09948812180076126,
+     "detected, no track": 0.051581572384827405,
+     "track not published": 0.04633153957212233,
+     "published as static": 0.47788423677647984,
+     "displaced (1-2.5 m)": 0.11904449402808767,
+     "swallowed / merged": 0.2056700354377215
+    }
+   },
+   "all": {
+    "person_rows": 40614,
+    "fn": 10162,
+    "fn_share": 0.25020928743782933,
+    "causes": {
+     "no detection": 908,
+     "detected, no track": 526,
+     "track not published": 394,
+     "published as static": 3897,
+     "displaced (1-2.5 m)": 1043,
+     "swallowed / merged": 3394
+    },
+    "cause_share": {
+     "no detection": 0.0893524896673883,
+     "detected, no track": 0.0517614642786853,
+     "track not published": 0.038771895296201536,
+     "published as static": 0.3834875024601456,
+     "displaced (1-2.5 m)": 0.10263727612674671,
+     "swallowed / merged": 0.3339893721708325
+    }
+   }
+  },
+  "all": {
+   "in": {
+    "person_rows": 21666,
+    "fn": 4170,
+    "fn_share": 0.1924674605372473,
+    "causes": {
+     "no detection": 259,
+     "detected, no track": 423,
+     "track not published": 78,
+     "published as static": 1017,
+     "displaced (1-2.5 m)": 523,
+     "swallowed / merged": 1870
+    },
+    "cause_share": {
+     "no detection": 0.06211031175059952,
+     "detected, no track": 0.10143884892086331,
+     "track not published": 0.01870503597122302,
+     "published as static": 0.24388489208633093,
+     "displaced (1-2.5 m)": 0.12541966426858514,
+     "swallowed / merged": 0.44844124700239807
+    }
+   },
+   "out": {
+    "person_rows": 45486,
+    "fn": 10616,
+    "fn_share": 0.23339049377830542,
+    "causes": {
+     "no detection": 1312,
+     "detected, no track": 535,
+     "track not published": 689,
+     "published as static": 4357,
+     "displaced (1-2.5 m)": 1476,
+     "swallowed / merged": 2247
+    },
+    "cause_share": {
+     "no detection": 0.12358703843255464,
+     "detected, no track": 0.0503956292388847,
+     "track not published": 0.06490203466465712,
+     "published as static": 0.4104182366239638,
+     "displaced (1-2.5 m)": 0.13903541823662396,
+     "swallowed / merged": 0.21166164280331576
+    }
+   },
+   "all": {
+    "person_rows": 67152,
+    "fn": 14786,
+    "fn_share": 0.22018703836073386,
+    "causes": {
+     "no detection": 1571,
+     "detected, no track": 958,
+     "track not published": 767,
+     "published as static": 5374,
+     "displaced (1-2.5 m)": 1999,
+     "swallowed / merged": 4117
+    },
+    "cause_share": {
+     "no detection": 0.10624915460570811,
+     "detected, no track": 0.06479101853104288,
+     "track not published": 0.0518733937508454,
+     "published as static": 0.36345191397267684,
+     "displaced (1-2.5 m)": 0.13519545516028675,
+     "swallowed / merged": 0.27843906397944
+    }
+   }
+  }
+ }
+}

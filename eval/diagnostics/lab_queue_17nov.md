@@ -1837,3 +1837,17 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
 - KRT (full MOTA -6.3 / 10.1 / 20.7 at 40 / 25 / 20 m) vs: Dynablox +17.1 / +45.0 / +67.8 comparable (wins 7, 10, 14 /21);
   M-detector +144.6 / +207.1 / +264.8 SINS better (19/21 each); ST +17.8 / +45.9 / +67.0 comparable; EMMC +21.6 / +51.4 / +67.9
   comparable; DFM -39.9 / -39.9 / -42.8 SINS worse (1, 1, 2 /21). Same verdicts as with S2 at every range.
+
+## 80. EXITCLASS A/B (v3 point 3, user OK 07/12) + missed persons by cause (B)
+- chain_exitclass_ab.sh 07/12 22:10 - 08/12 01:59: CODa dev B0/XC x3 complete (54 runs, NAS sins_final/dev/exitclass/coda);
+  XC rep 1 heirs 47 (> 0: no early stop). Lab: every run stopped at 1942 by run_sanity on 5 tf2_buffer "[ERROR] Do not call
+  canTransform ... with a timeout" lines, which every paper-v2 lab final also has (5 per run): run_sanity.py now ignores that
+  line (08/12); the 6 stopped runs are in bags/final_scratch/lab_xc_failed_sanity/ (pass the fixed check, not used). paper-v2
+  restored, every node identical to the backup. Lab restart (user "riparti" 08/12): chain_exitclass_lab.sh, after freeing disk
+  (user OK: 19 GB of old dev lab runs bags/lab_qualisys/runs -> NAS derived/lab_dev_runs_archive/runs, checksum-verified, then
+  removed locally).
+- B: eval/scripts/analysis/person_misses.py -> final_v2/analysis/person_misses_7dec.{json,md}: S2 CODa dev + unseen, 3 reps, e3
+  merged; per FN Pedestrian row the stage where it is lost (checked from the output backwards). FN totals equal the e3 JSONs in
+  all 54 runs. All 18 windows: FN 22.0% of 67152 person rows; causes: published as static 36%, swallowed / merged 28%,
+  displaced 1-2.5 m 14%, no detection 11%, detected no track 6%, track not published 5%. In FOV: swallowed 45%, static 24%;
+  out of FOV: static 41%, swallowed 21%. Dev: static 32%, displaced 21%; unseen: static 38%, swallowed 33% (3_w1, 2_w3 crowds).
