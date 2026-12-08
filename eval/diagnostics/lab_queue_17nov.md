@@ -1870,3 +1870,12 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
   B0 rerun (detector binary differs from EXITCLASS: md5 e839ca84; tracker 1fe4abe9 unchanged).
 - chain_lateunique_ab.sh started 08/12 12:43: CODa dev B0/LU x3 alternated, early stop on 0 compensated leaves after LU rep 1,
   then lab x3, then paper-v2 restore with node check. NAS sins_final/dev/lateunique, results eval/results/dev/lateunique. ~6-7 h.
+- Done 08/12 18:40 (CODa 54 + lab 36 runs, all sanity OK; LU rep 1 compensated 4899 > 0, no early stop). paper-v2 restored
+  (220a266), every node identical to the backup. Verdict (eval/scripts/analysis/lateunique_cmp.py ->
+  eval/results/dev/lateunique/lateunique_verdict.{json,log}): REJECT. e3 LU vs B0 wins 14/27 (p 0.50), pooled MOTA 58.6 -> 57.8
+  (-0.9), seq16 VETO (64.6 -> 61.2; 16_w1 +249 / +210 / +186 err in all reps), seq10 +2.4, seq0 flat. Testing frames 11/27,
+  pdprev 13/27 (-2.1). FP 1395 -> 1323, FN 3653 -> 3708, IDSW 136 -> 264 (x1.9); F1 PD state 53.3 -> 51.6, pdprev 44.0 -> 39.6,
+  F1 D 90.3 -> 89.6. Late leaves (27 LU runs): compensated 16440, ambiguous 5405 (24.7% of the gated), class-only 3971.
+  Missed persons (e3 merged, person_misses rules, FN check 0 mismatches): FN 17.3% -> 17.8%; swallowed 731 -> 724 (16.0% ->
+  15.3% of FN), published as static 1397 -> 1548. Latency same (median 50 / 49, p90 max 127 / 150). Lab: pooled MOTA B0 95.3 /
+  95.4 / 97.2 (96.0), LU 96.5 / 95.4 / 93.7 (95.2), 1950 bimodal in both arms (LU r3 80.4); lab compensated 5-445 per run.
