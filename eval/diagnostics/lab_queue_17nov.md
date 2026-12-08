@@ -1857,3 +1857,9 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
   19/27. FP 1327 -> 1217, FN 3746 -> 3756, IDSW 138 -> 149; F1 PD state 50.6 -> 49.5, pdprev 40.2 -> 43.5; F1 D 90.2 -> 90.4.
   Heirs: 108 over 27 runs (0 in w2, 16 max). Exit losses gap 0.5: landing on a static re-born track 24/49 (49%) -> 16/48 (33%).
   Latency identical (median 50, p90 max 126, 3 runs > 100 in both arms). 16_w1 dominates the variance (+70 / +296 / -269 err).
+- EXITCLASS lab (chain_exitclass_lab.sh 08/12 10:06 - 12:34, sins 618e6da, tracker 1fe4abe9 as CODa): 36 runs, all sanity OK.
+  Heirs 0 in all 18 XC runs (the switch never fires on the lab: no camera exits with a static re-born track there), so B0 and XC
+  run the same logic and any difference is run noise. Pooled MOTA (6 seqs, mocap main) B0 97.2 / 96.7 / 95.0 (mean 96.3), XC
+  95.3 / 95.4 / 97.1 (mean 95.9); per seq identical up to noise except 1950, bimodal in both arms (B0 97.3 / 95.5 / 87.7, XC
+  86.7 / 88.1 / 97.8). No regression. -> eval/results/dev/exitclass/lab/lab_noreg.json. paper-v2 restored (220a266), every node
+  identical to the backup. EXITCLASS complete: CODa ADOPT at the threshold, lab neutral; adoption into v3 is the laptop's call.
