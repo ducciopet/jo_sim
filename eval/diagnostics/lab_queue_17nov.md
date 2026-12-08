@@ -1863,3 +1863,10 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
   95.3 / 95.4 / 97.1 (mean 95.9); per seq identical up to noise except 1950, bimodal in both arms (B0 97.3 / 95.5 / 87.7, XC
   86.7 / 88.1 / 97.8). No regression. -> eval/results/dev/exitclass/lab/lab_noreg.json. paper-v2 restored (220a266), every node
   identical to the backup. EXITCLASS complete: CODa ADOPT at the threshold, lab neutral; adoption into v3 is the laptop's call.
+
+## 81. LATEUNIQUE A/B (V4, laptop request 08/12, user OK "Sì, lancia" in the lab session)
+- sins v3-lateunique 13fb23d (618e6da lineage + dbscan_csr fast path default off + fusion_late_leaves_unique_track default off).
+  Profiles coda_v3lu / lab_v3lu differ from the v2 profiles only by fusion_late_leaves_motion_comp + _unique_track (checked).
+  B0 rerun (detector binary differs from EXITCLASS: md5 e839ca84; tracker 1fe4abe9 unchanged).
+- chain_lateunique_ab.sh started 08/12 12:43: CODa dev B0/LU x3 alternated, early stop on 0 compensated leaves after LU rep 1,
+  then lab x3, then paper-v2 restore with node check. NAS sins_final/dev/lateunique, results eval/results/dev/lateunique. ~6-7 h.
