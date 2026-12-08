@@ -53,10 +53,10 @@ Single source of truth for who does what. Every session updates **its own rows**
 | U7 | user | keep the current 6-seq lab experiment in the paper (per-state, velocity vs mocap, map, Xu, v1 internal) | — | — | **decided 6/12: yes, as fallback until ForeLab is recorded and scored** |
 | U1 | user | ForeLab multi-person recording date | — | — | 5/12: no date, waiting for the mocap helmets |
 | U2 | user | Exp 8 protocol | — | — | **decided 6/12: no quantitative Exp 8; costmap layer described + qualitative fig:costmap (screenshot from the earlier robot run / thesis, file from the user)** |
-| V1 | lab | v3 point 3 "exit class heir" A/B: B0 vs XC (coda_v3xc), CODa dev x3 + lab x3 check; sins v3-exitclass 618e6da (switch default off); rule 19/27 + no veto, plus exit-loss "static re-born" share | NAS | **user OK needed in the lab session** | requested 7/12 (laptop smoke: lab 1947 clean, 0 heirs, expected) |
+| V1 | lab | v3 point 3 "exit class heir" A/B: B0 vs XC (coda_v3xc), CODa dev x3 + lab x3 check; sins v3-exitclass 618e6da (switch default off); rule 19/27 + no veto, plus exit-loss "static re-born" share | NAS | **user OK needed in the lab session** | done 8/12: CODa 19/27 adopt at threshold (+0.7), lab neutral (0 heirs), lab_noreg.json |
 | V2 | lab | scoring only: where the missed persons are lost (no detection / detection without track / track unconfirmed / published static / displaced / swallowed), S2 CODa dev + unseen | existing runs | scoring only | requested 7/12 |
 | V3 | laptop | v3 point 6: exact-output DBSCAN speed-up (contiguous grid + parallel core counts), bitwise cluster identity check, then KITTI latency without point budget (needs KITTI bags: NAS) | — | — | in progress 7/12 |
-| V4 | laptop | v3 point 1 variant: late leaves moved by the track velocity onto the next scan (1b/1c covered only still objects; NC not adopted 5/12) | — | — | in progress 7/12 |
+| V4 | laptop → lab | v3 point 1: the late-leaf motion switch already existed (758189b, M/MF rejected 10/11); NEW = uniqueness gate fusion_late_leaves_unique_track (sins 13fb23d, branch v3-lateunique). Lab: A/B x3 CODa dev coda_v3lu vs v2 (e3 rule, 19/27 + no veto) + lab no-regression lab_v3lu, then restore paper-v2. NEEDS user OK typed in the lab session | sins 13fb23d | — | ready 8/12, waiting OK |
 
 ## NAS hand-off paths
 - Cross-domain baseline outputs: derived/baselines_ext/crossdomain/{EMMC,DFM,ST}/<dataset>/ (new runs in new folders, e.g. crossdomain_motofix/).
