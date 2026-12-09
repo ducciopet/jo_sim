@@ -1,0 +1,267 @@
+{
+ "rule": "LAPTOP variant (9/12): same procedure for ST, DFM, LVDOT, whose outputs exist only on the laptop (bags/*_out), GT/odom from bags/coda.\nHOTA / DetA / AssA for the \"n/a\" baseline cells of the paper's CODa dev + exposed 11/12 table (laptop request 9/12).\nScoring only, existing outputs. Same procedure as the a9_rescore of 05/12: coda_eval.py with the args stored in each original e3\nJSON (eval/results/coda_e3/<TAG>_<w>.json), output paths moved to the NAS copy, GT/odom from NAS coda_windows; pooled with\nmake_final_tables.pooled() (merged level, hota_alpha sums). A rescore is accepted only if fp/fn/idsw/num_gt equal the original.\nControl: EMMC (outputs NAS baselines_out/eagermot_mc_out) must reproduce the table's EMMC HOTA (dev 62.0, exposed 61.0).\nAvailability on this PC / NAS (searched 9/12):\n  EagerMOT 1 cam (EM): NAS baselines_out/eagermot_lab_laptop/eagermot_coda<w>.csv  -> rescored\n  CenterPoint CODa + SimpleTrack (ST, bags/unimt_out/unimt_coda<w>_tracks.csv), DeepFusionMOT (DFM, bags/deepfusionmot_out/),\n  LV-DOT exposed (LVDOT, bags/lvdot_out/lvdota_coda1x_*.bag): not on this PC nor the NAS (only seq 2/3/18 copies) -> not computable.\n-> eval/results/final_v2/analysis/hota_baselines_9dec.{json,md}",
+ "rescore_checks": [
+  [
+   "ST",
+   "w1",
+   "identical"
+  ],
+  [
+   "ST",
+   "w2",
+   "identical"
+  ],
+  [
+   "ST",
+   "w3",
+   "identical"
+  ],
+  [
+   "ST",
+   "10_w1",
+   "identical"
+  ],
+  [
+   "ST",
+   "10_w2",
+   "identical"
+  ],
+  [
+   "ST",
+   "10_w3",
+   "identical"
+  ],
+  [
+   "ST",
+   "10_w4",
+   "identical"
+  ],
+  [
+   "ST",
+   "10_w5",
+   "identical"
+  ],
+  [
+   "ST",
+   "16_w1",
+   "identical"
+  ],
+  [
+   "ST",
+   "11_w1",
+   "identical"
+  ],
+  [
+   "ST",
+   "11_w2",
+   "identical"
+  ],
+  [
+   "ST",
+   "11_w3",
+   "identical"
+  ],
+  [
+   "ST",
+   "12_w1",
+   "identical"
+  ],
+  [
+   "ST",
+   "12_w2",
+   "identical"
+  ],
+  [
+   "ST",
+   "12_w3",
+   "identical"
+  ],
+  [
+   "DFM",
+   "w1",
+   "identical"
+  ],
+  [
+   "DFM",
+   "w2",
+   "identical"
+  ],
+  [
+   "DFM",
+   "w3",
+   "identical"
+  ],
+  [
+   "DFM",
+   "10_w1",
+   "identical"
+  ],
+  [
+   "DFM",
+   "10_w2",
+   "identical"
+  ],
+  [
+   "DFM",
+   "10_w3",
+   "identical"
+  ],
+  [
+   "DFM",
+   "10_w4",
+   "identical"
+  ],
+  [
+   "DFM",
+   "10_w5",
+   "identical"
+  ],
+  [
+   "DFM",
+   "16_w1",
+   "identical"
+  ],
+  [
+   "DFM",
+   "11_w1",
+   "identical"
+  ],
+  [
+   "DFM",
+   "11_w2",
+   "identical"
+  ],
+  [
+   "DFM",
+   "11_w3",
+   "identical"
+  ],
+  [
+   "DFM",
+   "12_w1",
+   "identical"
+  ],
+  [
+   "DFM",
+   "12_w2",
+   "identical"
+  ],
+  [
+   "DFM",
+   "12_w3",
+   "identical"
+  ],
+  [
+   "LVDOT",
+   "w1",
+   "identical"
+  ],
+  [
+   "LVDOT",
+   "w2",
+   "identical"
+  ],
+  [
+   "LVDOT",
+   "w3",
+   "identical"
+  ],
+  [
+   "LVDOT",
+   "10_w1",
+   "identical"
+  ],
+  [
+   "LVDOT",
+   "10_w2",
+   "identical"
+  ],
+  [
+   "LVDOT",
+   "10_w3",
+   "identical"
+  ],
+  [
+   "LVDOT",
+   "10_w4",
+   "identical"
+  ],
+  [
+   "LVDOT",
+   "10_w5",
+   "identical"
+  ],
+  [
+   "LVDOT",
+   "11_w1",
+   "identical"
+  ],
+  [
+   "LVDOT",
+   "11_w2",
+   "identical"
+  ],
+  [
+   "LVDOT",
+   "11_w3",
+   "identical"
+  ],
+  [
+   "LVDOT",
+   "12_w1",
+   "identical"
+  ],
+  [
+   "LVDOT",
+   "12_w2",
+   "identical"
+  ],
+  [
+   "LVDOT",
+   "12_w3",
+   "identical"
+  ]
+ ],
+ "cells": {
+  "dev ST": {
+   "check": "fp/fn/idsw/num_gt identical in all windows",
+   "mota": 52.1,
+   "idf1": 72.9,
+   "hota": 61.7,
+   "deta": 50.1,
+   "assa": 76.0
+  },
+  "dev DFM": {
+   "check": "fp/fn/idsw/num_gt identical in all windows",
+   "mota": 19.2,
+   "idf1": 32.8,
+   "hota": 31.6,
+   "deta": 16.8,
+   "assa": 59.3
+  },
+  "exposed 11/12 ST": {
+   "check": "fp/fn/idsw/num_gt identical in all windows",
+   "mota": 58.0,
+   "idf1": 75.3,
+   "hota": 59.2,
+   "deta": 54.6,
+   "assa": 64.2
+  },
+  "exposed 11/12 DFM": {
+   "check": "fp/fn/idsw/num_gt identical in all windows",
+   "mota": 35.6,
+   "idf1": 50.0,
+   "hota": 39.4,
+   "deta": 30.8,
+   "assa": 50.6
+  },
+  "exposed 11/12 LVDOT": {
+   "check": "fp/fn/idsw/num_gt identical in all windows",
+   "mota": 0.0,
+   "idf1": 0.1,
+   "hota": 0.8,
+   "deta": 1.9,
+   "assa": 0.4
+  }
+ }
+}
