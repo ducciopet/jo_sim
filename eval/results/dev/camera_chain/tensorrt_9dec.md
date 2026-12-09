@@ -19,3 +19,11 @@
    - The stuck state is the resolvePendingLeaves backlog: when more than 4 frames are pending, ONE frame is forced out per call and the backlog stays at 4, so the leaves stay ~400 ms late.
    - Likely trigger: the mask ring lagging the detections (3.7 MB best-effort mask images), so mask_ok never holds.
    - The same state occurs under load on the lab PC (13/108 lab runs, no MOTA effect). Fix after the freeze.
+4. **Leaf-sync stall: cause found and fixed** (sins 3c5a4f8, switches default off).
+   - Diagnostic: when a frame is forced out, det_ok = 1 and mask_ok = 0, with the newest mask 0.4-2.7 s behind the newest detection. The 3.7 MB masks, received best effort, stopped arriving.
+   - Fix: yolo_mask_reliable (reliable, keep last 3) + yolo_leaf_sync_own_mask (the mask of the frame's own detection; queue cap 2).
+   - Reproduced with the faster YOLO order: stock stuck in 2/2 runs, fixed healthy in 2/2.
+5. **outputs_first, re-measured with the fix:** image to detections 29-30 ms with or without it, image to leaf 51-52 ms in both. No gain: dropped.
+6. **Depth processing is not on the leaf's critical path.** The leaf is built right after the raw cloud is read and filtered by range, before the voxel / crop / publish of the processed cloud (~20 ms).
+   - The leaf waits for the YOLO detections (~16 ms) and the 3.7 MB mask (detections to leaf ~19 ms, of which ~8 ms is the build).
+   - Possible trims: a smaller mask message (uint8 / uint16 labels instead of int32) and a faster leaf build, ~10 ms at most. That is not enough for on-time leaves (they would need ~30 ms less); the retro fusion is the answer.
