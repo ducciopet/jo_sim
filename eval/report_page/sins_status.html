@@ -484,7 +484,12 @@ footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule)
       <li><b>Taglio a 30 m su KITTI</b>: tiene il 94% dei punti, il ritardo quasi non cambia. Scartato, sostituito dal limite di 20 000 punti.</li>
       <li><b>Passo 1c e memoria di forma</b>: scartati dopo l’A/B ×3 su CODa sviluppo. Per il 1c la diagnosi ha mostrato che i falsi allarmi in più erano box spostati o doppi.</li>
       <li><b>Maschera della mappa per fotogramma e oracolo</b>: non eseguiti, perché la posa di GLIM e l’odometria differiscono di 0,2–0,5 m e il confronto sarebbe ingiusto.</li>
+      <li><b>Foglie in ritardo spostate con la velocità della traccia</b> (provato il 10/11, riprovato l’8/12 spostando solo quando c’è una sola traccia vicina): 14/27 finestre su CODa sviluppo, MOTA −0,9, veto sulla sequenza 16, cambi di identità quasi raddoppiati. Le persone inghiottite nei gruppi non calano (731 → 724). Scartato.</li>
     </ul></div>
+  </details>
+  <details>
+    <summary>Provato dopo il congelamento, lasciato come lavoro futuro</summary>
+    <div><p><b>Classe ereditata all’uscita dal campo della camera</b>: la traccia rinata senza classe, nel punto in cui una persona è stata persa da poco, prende la sua classe e resta un agente fermo invece che statico. Su CODa sviluppo vince esattamente alla soglia (19/27, MOTA +0,7; uscite rinate statiche dal 49% al 33%), sui soli fotogrammi di test no (16/27); sul laboratorio è neutro. Troppo poco per rifare tutte le corse finali: i risultati della pagina restano quelli di SINS senza questa modifica.</p></div>
   </details>
   <p class="note"><b>Prossimo esperimento</b>: ForeLab, più persone con il motion capture, quando arrivano i caschetti. Risultati del paper congelati venerdì 19/12/2026.</p>
 </section>
