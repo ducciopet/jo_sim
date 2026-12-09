@@ -1879,3 +1879,13 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
   Missed persons (e3 merged, person_misses rules, FN check 0 mismatches): FN 17.3% -> 17.8%; swallowed 731 -> 724 (16.0% ->
   15.3% of FN), published as static 1397 -> 1548. Latency same (median 50 / 49, p90 max 127 / 150). Lab: pooled MOTA B0 95.3 /
   95.4 / 97.2 (96.0), LU 96.5 / 95.4 / 93.7 (95.2), 1950 bimodal in both arms (LU r3 80.4); lab compensated 5-445 per run.
+
+## 82. V3 fast DBSCAN KITTI identity check + NAS backup (laptop request 9/12; run with user OK "Sì, lancia" in the lab session)
+- Backup: jo_sim pulled (c99d39be); COORDINATION.md + report_page/sins_status.html + img/ (7) -> NAS claude_handoff/
+  laptop_backup_9dec/ (md5 verified, 9 files; v/ not in git, skipped as asked).
+- chain_fastdbscan_kitti.sh 09/12 12:11 - 13:46: sins v3-fastdbscan f4933ac (detector md5 101fbf49), profile kitti_v3dbv (sins/cfg,
+  untracked) = kitti_tracking_v2 (no point budget) + dbscan_csr_threads 4 + dbscan_csr_verify true. 21 KITTI seqs x1 (+9 harness
+  reruns on p90 flags, expected: verify runs both paths), sanity OK. paper-v2 restored (220a266), every node identical to backup.
+- Result (eval/results/dev/fastdbscan/kitti_verify.{log,json}, last verify line per run): 0 mismatching calls out of 459364
+  (20 selected runs) / 692237 (all 29 runs incl. reruns). Mean per call reference 0.51 ms vs fast 0.37 ms (x1.38 on this PC;
+  per seq x1.2-1.5, 0020 0.94 -> 0.63). 0012 has no verify line: 78 scans < the 100-scan log period (not a failure).
