@@ -1889,3 +1889,12 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
 - Result (eval/results/dev/fastdbscan/kitti_verify.{log,json}, last verify line per run): 0 mismatching calls out of 459364
   (20 selected runs) / 692237 (all 29 runs incl. reruns). Mean per call reference 0.51 ms vs fast 0.37 ms (x1.38 on this PC;
   per seq x1.2-1.5, 0020 0.94 -> 0.63). 0012 has no verify line: 78 scans < the 100-scan log period (not a failure).
+
+## 83. RETROFUSION A/B (V6, laptop request 9/12; user OK "Sì, il controllo aspetta" in the lab session) - STOPPED
+- chain_retrofusion_ab.sh started 09/12 17:24 (sins e9290a5, detector md5 bf0896aa, tracker 1fe4abe9; coda_v3rf / lab_v3rf = v2 +
+  fusion_retro_leaves only, checked) while another user's FIDO job (run_fido.py, 8 workers, foreign CPU ~1255%, load1 14-22) ran.
+- The load gate waited the full 2 h per run, then ran "loaded": B0 w1 r1 latency median 153 / p90 551 ms, drops 7%; B0 w2 r1
+  failed sanity (YOLO 203-205 messages for 450 scans: starved), which ended B0 rep 1. Stopped by the lab session 21:34 (own
+  processes only; FIDO untouched); paper-v2 rebuilt (220a266), every node identical to the backup.
+- No valid run. Partial outputs kept, not used: NAS sins_final/dev/retrofusion/coda/B0/w1_r1, bags/final_scratch/coda/B0_v2_coda0_w2*.
+  To be relaunched from scratch (same script) when the PC is free, with a new user OK.
