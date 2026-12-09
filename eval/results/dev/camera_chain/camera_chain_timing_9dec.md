@@ -12,3 +12,8 @@
    - Every earlier laptop log (CODa LS/MM2/HB runs, lab 1947 smoke): 92-100%.
    - Hypothesis: load makes the YOLO input queue back up (subscription depth 10 at 30 Hz, about 330 ms), and it does not recover.
    - Audit of the lab-PC final runs requested (leaf_sync_audit_9dec): is the bimodal 1950 the desync runs?
+4. **Lab-PC audit (leaf_sync_audit_9dec, a1a5c6b3): the hypothesis is rejected.**
+   - The 10 low-MOTA runs (all 1950, 80.4-88.1) have no desync: min within tol is 91-99%.
+   - The desync occurs in 13 of 108 lab runs (1945 ×10, 1952 ×3) and never recovers, but those runs keep normal MOTA (96.1-99.6, 93.3-93.8).
+   - CODa: 72 runs, no desync.
+   - So the 1950 bimodality has another cause. The desync is a robustness bug in the camera input queue with no measured effect on the results; the fix (newest-frame input) is left for after the freeze.
