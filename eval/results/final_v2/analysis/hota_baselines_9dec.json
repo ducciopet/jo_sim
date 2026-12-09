@@ -1,0 +1,225 @@
+{
+ "rule": "HOTA / DetA / AssA for the \"n/a\" baseline cells of the paper's CODa dev + exposed 11/12 table (laptop request 9/12).\nScoring only, existing outputs. Same procedure as the a9_rescore of 05/12: coda_eval.py with the args stored in each original e3\nJSON (eval/results/coda_e3/<TAG>_<w>.json), output paths moved to the NAS copy, GT/odom from NAS coda_windows; pooled with\nmake_final_tables.pooled() (merged level, hota_alpha sums). A rescore is accepted only if fp/fn/idsw/num_gt equal the original.\nControl: EMMC (outputs NAS baselines_out/eagermot_mc_out) must reproduce the table's EMMC HOTA (dev 62.0, exposed 61.0).\nAvailability on this PC / NAS (searched 9/12):\n  EagerMOT 1 cam (EM): NAS baselines_out/eagermot_lab_laptop/eagermot_coda<w>.csv  -> rescored\n  CenterPoint CODa + SimpleTrack (ST, bags/unimt_out/unimt_coda<w>_tracks.csv), DeepFusionMOT (DFM, bags/deepfusionmot_out/),\n  LV-DOT exposed (LVDOT, bags/lvdot_out/lvdota_coda1x_*.bag): not on this PC nor the NAS (only seq 2/3/18 copies) -> not computable.\n-> eval/results/final_v2/analysis/hota_baselines_9dec.{json,md}",
+ "rescore_checks": [
+  [
+   "EMMC",
+   "w1",
+   "identical"
+  ],
+  [
+   "EMMC",
+   "w2",
+   "identical"
+  ],
+  [
+   "EMMC",
+   "w3",
+   "identical"
+  ],
+  [
+   "EMMC",
+   "10_w1",
+   "identical"
+  ],
+  [
+   "EMMC",
+   "10_w2",
+   "identical"
+  ],
+  [
+   "EMMC",
+   "10_w3",
+   "identical"
+  ],
+  [
+   "EMMC",
+   "10_w4",
+   "identical"
+  ],
+  [
+   "EMMC",
+   "10_w5",
+   "identical"
+  ],
+  [
+   "EMMC",
+   "16_w1",
+   "identical"
+  ],
+  [
+   "EMMC",
+   "11_w1",
+   "identical"
+  ],
+  [
+   "EMMC",
+   "11_w2",
+   "identical"
+  ],
+  [
+   "EMMC",
+   "11_w3",
+   "identical"
+  ],
+  [
+   "EMMC",
+   "12_w1",
+   "identical"
+  ],
+  [
+   "EMMC",
+   "12_w2",
+   "identical"
+  ],
+  [
+   "EMMC",
+   "12_w3",
+   "identical"
+  ],
+  [
+   "EM",
+   "w1",
+   "identical"
+  ],
+  [
+   "EM",
+   "w2",
+   "identical"
+  ],
+  [
+   "EM",
+   "w3",
+   "identical"
+  ],
+  [
+   "EM",
+   "10_w1",
+   "identical"
+  ],
+  [
+   "EM",
+   "10_w2",
+   "identical"
+  ],
+  [
+   "EM",
+   "10_w3",
+   "identical"
+  ],
+  [
+   "EM",
+   "10_w4",
+   "identical"
+  ],
+  [
+   "EM",
+   "10_w5",
+   "identical"
+  ],
+  [
+   "EM",
+   "16_w1",
+   "identical"
+  ],
+  [
+   "EM",
+   "11_w1",
+   "identical"
+  ],
+  [
+   "EM",
+   "11_w2",
+   "identical"
+  ],
+  [
+   "EM",
+   "11_w3",
+   "identical"
+  ],
+  [
+   "EM",
+   "12_w1",
+   "identical"
+  ],
+  [
+   "EM",
+   "12_w2",
+   "identical"
+  ],
+  [
+   "EM",
+   "12_w3",
+   "identical"
+  ]
+ ],
+ "cells": {
+  "dev EMMC": {
+   "check": "fp/fn/idsw/num_gt identical in all windows",
+   "mota": 57.5,
+   "idf1": 71.3,
+   "hota": 62.0,
+   "deta": 52.8,
+   "assa": 73.0
+  },
+  "dev EM": {
+   "check": "fp/fn/idsw/num_gt identical in all windows",
+   "mota": 52.1,
+   "idf1": 67.7,
+   "hota": 59.9,
+   "deta": 49.4,
+   "assa": 72.7
+  },
+  "exposed 11/12 EMMC": {
+   "check": "fp/fn/idsw/num_gt identical in all windows",
+   "mota": 71.4,
+   "idf1": 74.1,
+   "hota": 61.0,
+   "deta": 60.9,
+   "assa": 61.2
+  },
+  "exposed 11/12 EM": {
+   "check": "fp/fn/idsw/num_gt identical in all windows",
+   "mota": 48.1,
+   "idf1": 61.2,
+   "hota": 55.2,
+   "deta": 46.9,
+   "assa": 65.2
+  }
+ },
+ "original_mota_idf1": {
+  "dev EM": {
+   "mota": 52.1,
+   "idf1": 67.7
+  },
+  "dev ST": {
+   "mota": 52.1,
+   "idf1": 72.9
+  },
+  "dev DFM": {
+   "mota": 19.2,
+   "idf1": 32.8
+  },
+  "dev LVDOT": "missing windows",
+  "exposed 11/12 EM": {
+   "mota": 48.1,
+   "idf1": 61.2
+  },
+  "exposed 11/12 ST": {
+   "mota": 58.0,
+   "idf1": 75.3
+  },
+  "exposed 11/12 DFM": {
+   "mota": 35.6,
+   "idf1": 50.0
+  },
+  "exposed 11/12 LVDOT": {
+   "mota": 0.0,
+   "idf1": 0.1,
+   "tp_gt_fp": [
+    251,
+    9957,
+    4
+   ]
+  }
+ }
+}
