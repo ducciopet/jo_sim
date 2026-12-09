@@ -15,7 +15,6 @@ F = '/mnt/nas-imperatore/datasets_SINS/derived/'
 SETS = [  # name, subtitle, bags, base frame candidates, camera topic prefixes, half-size [m], fraction of the sequence
     ('Laboratory', 'VLP-16 + D435 (RGB-D)', [F+'lab_qualisys/bags_benchmark/duccio_test_20260519_1950_0'], ['base_link'], ['/front_camera/camera/color'], 8, float(__import__('os').environ.get('LABF', 0.3))),
     ('CODa', 'OS1-128 + stereo pair + ZED', [F+'coda_windows/coda0_w1', F+'coda_windows/coda0_w1_stereo'], ['base_link'], ['/front_camera/camera/color', '/stereo_camera/camera/color'], 22, 0.5),
-    ('KITTI', 'HDL-64E + colour camera', [F+'final_inputs/kitti/0001'], ['base_link'], ['/cam2/camera/color'], 30, 0.4),
     ('JRDB', 'VLP-16 (upper) + 5 colour cameras', [F+'final_inputs/jrdb/'+__import__('os').environ.get('JSEQ', 'tressider2')], ['base_link'], ['/cam0/camera/color', '/cam2/camera/color', '/cam4/camera/color', '/cam6/camera/color', '/cam8/camera/color'], 12, float(__import__('os').environ.get('JF', 0.5))),
     ('DOALS', 'OS1-64, no camera', [F+'final_inputs/doals/hauptgebaeude_1'], ['base_link'], [], 20, 0.5),
 ]
@@ -97,7 +96,7 @@ def panel(ax, name, sub, bags, bases, cams, H, frac):
     ax.text(0.5, 1.0, (rf'$\mathbf{{{cover/3.6:.0f}\%}}$' if hf else ''), transform=ax.transAxes, ha='center', va='bottom', fontsize=6.5, color='0.35')
     return len(Pb), int(seen.sum())
 plt.rcParams['font.family'] = 'sans-serif'
-fig, axs = plt.subplots(1, 5, figsize=(7.48, 2.0))
+fig, axs = plt.subplots(1, len(SETS), figsize=(7.48, 2.45))   # 4 panels: KITTI out of the first submission (user 9/12)
 ONLY = __import__('os').environ.get('ONLY')
 for ax, s in zip(axs, SETS):
     if ONLY and s[0] != ONLY: ax.axis('off'); continue
