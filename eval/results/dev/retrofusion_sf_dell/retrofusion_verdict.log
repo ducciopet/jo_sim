@@ -1,0 +1,35 @@
+=== 1) decision rule RF vs B0
+e3           wins 4/27 (L 23, T 0) p 1.000 no | pooled MOTA B0 59.8 RF 43.7 (-16.1) | seq0 64.1->55.0 VETO, seq10 52.6->28.7 VETO, seq16 63.9->51.6 VETO
+   delta err per window (r1 r2 r3): w1:+262 +156 +81 | w2:-51 +3 -16 | w3:+22 -1 -3 | 10_w1:+231 +412 +192 | 10_w2:+71 +34 +53 | 10_w3:+27 +138 +266 | 10_w4:+415 +447 +632 | 10_w5:+138 +116 +119 | 16_w1:+678 +595 +1043
+e3/test      wins 3/27 (L 22, T 2) p 1.000 no | pooled MOTA B0 58.5 RF 38.5 (-20.0) | seq0 65.2->53.2 VETO, seq10 53.4->24.0 VETO, seq16 60.6->45.8 VETO
+   delta err per window (r1 r2 r3): w1:+41 +32 +24 | w2:-10 -1 -6 | w3:+4 +0 +0 | 10_w1:+33 +54 +29 | 10_w2:+4 +10 +13 | 10_w3:+7 +18 +37 | 10_w4:+75 +84 +112 | 10_w5:+32 +29 +30 | 16_w1:+111 +87 +165
+e3ib         wins 4/27 (L 23, T 0) p 1.000 no | pooled MOTA B0 61.1 RF 46.4 (-14.7) | seq0 66.0->58.1 VETO, seq10 55.4->35.1 VETO, seq16 64.0->51.7 VETO
+e3ib/test    wins 3/27 (L 22, T 2) p 1.000 no | pooled MOTA B0 59.8 RF 41.6 (-18.2) | seq0 66.2->55.2 VETO, seq10 56.6->31.5 VETO, seq16 60.6->45.8 VETO
+pdprev       wins 4/27 (L 23, T 0) p 1.000 no | pooled MOTA B0 50.4 RF 37.6 (-12.8) | seq0 48.8->40.9 VETO, seq10 45.7->25.2 VETO, seq16 54.1->44.3 VETO
+pdprev/test  wins 3/27 (L 22, T 2) p 1.000 no | pooled MOTA B0 47.7 RF 32.4 (-15.2) | seq0 46.6->37.7 VETO, seq10 43.4->19.8 VETO, seq16 51.4->39.3 VETO
+state        wins 4/27 (L 23, T 0) p 1.000 no | pooled MOTA B0 60.9 RF 44.2 (-16.6) | seq0 64.9->55.2 VETO, seq10 53.7->29.1 VETO, seq16 65.2->52.6 VETO
+B0 reruns used 0 manifest keys ['date', 'host', 'gpu', 'sins_commit', 'jo_sim_commit', 'profile', 'profile_md5', 'yolo_weights_md5', 'load1_start', 'load1_end', 'replay_rate', 'input_scans', 'outputs', 'dropped_pct', 'rerun_of', 'container', 'load_gate', 'load_during', 'latency_ms', 'flags', 'rerun_needed']
+RF reruns used 0 manifest keys ['date', 'host', 'gpu', 'sins_commit', 'jo_sim_commit', 'profile', 'profile_md5', 'yolo_weights_md5', 'load1_start', 'load1_end', 'replay_rate', 'input_scans', 'outputs', 'dropped_pct', 'rerun_of', 'container', 'load_gate', 'load_during', 'latency_ms', 'flags', 'rerun_needed']
+
+=== 2) pooled counts and state F1
+B0: MOTA 59.8 (59.2-60.4) FP 1174.0 (1115.0-1232.0) FN 3707.7 (3702.0-3719.0) IDSW 158.0 (142.0-182.0) | F1 PD state 52.6 (52.3-53.0) pdprev 45.3 (42.3-48.7) | F1 D state 90.5 (90.3-90.7)
+RF: MOTA 43.7 (40.3-46.1) FP 2705.0 (2412.0-3096.0) FN 3678.7 (3649.0-3707.0) IDSW 676.0 (657.0-691.0) | F1 PD state 50.3 (49.4-51.1) pdprev 42.9 (41.3-44.8) | F1 D state 89.4 (89.3-89.5)
+=== 3) retro counters (RF, last log line per run)
+{'seeded': 20288, 'split': 9133, 'parts': 19403} runs without counters: []
+=== 4) missed persons by cause (e3 merged)
+FN mismatches: 0
+B0 person rows 26538 FN 4617 (17.4%) swallowed 728 (15.8% of FN) {'no detection': 670, 'detected, no track': 359, 'track not published': 368, 'published as static': 1511, 'displaced (1-2.5 m)': 981, 'swallowed / merged': 728}
+RF person rows 26538 FN 4572 (17.2%) swallowed 701 (15.3% of FN) {'no detection': 664, 'detected, no track': 362, 'track not published': 350, 'published as static': 1527, 'displaced (1-2.5 m)': 968, 'swallowed / merged': 701}
+=== 5) latency / drops
+B0 {'n': 0, 'med': None, 'p90_med': None, 'drop_max': 1.33}
+RF {'n': 0, 'med': None, 'p90_med': None, 'drop_max': 1.83}
+=== 6) lab no-regression (mocap main)
+B0 {'1942': 98.5, '1945': 99.3, '1947': 96.1, '1949': 100.0, '1950': 96.4, '1952': 93.8} pooled 97.13 {'fp': 0, 'fn': 83, 'idsw': 0, 'num_gt': 2890}
+B0r2 {'1942': 98.5, '1945': 99.6, '1947': 95.9, '1949': 99.7, '1950': 96.4, '1952': 93.1} pooled 97.02 {'fp': 4, 'fn': 82, 'idsw': 0, 'num_gt': 2890}
+B0r3 {'1942': 98.5, '1945': 99.3, '1947': 95.5, '1949': 100.0, '1950': 86.8, '1952': 93.8} pooled 95.16 {'fp': 4, 'fn': 135, 'idsw': 1, 'num_gt': 2890}
+RF {'1942': 98.5, '1945': 94.1, '1947': 94.9, '1949': -5.8, '1950': 67.7, '1952': 93.8} pooled 78.89 {'fp': 291, 'fn': 151, 'idsw': 168, 'num_gt': 2890}
+RFr2 {'1942': 98.5, '1945': 99.1, '1947': 90.0, '1949': 19.5, '1950': 69.4, '1952': 93.6} pooled 81.7 {'fp': 183, 'fn': 211, 'idsw': 135, 'num_gt': 2890}
+RFr3 {'1942': 97.3, '1945': 98.6, '1947': 95.8, '1949': -1.6, '1950': 64.9, '1952': 93.6} pooled 79.69 {'fp': 256, 'fn': 145, 'idsw': 186, 'num_gt': 2890}
+B0 mean pooled 96.4
+RF mean pooled 80.1
+lab RF retro seeded/split/parts {'20260519_1942_r1': [349, 2, 4], '20260519_1945_r1': [0, 0, 0], '20260519_1947_r1': [219, 25, 50], '20260519_1949_r1': [460, 355, 710], '20260519_1950_r1': [247, 213, 426], '20260519_1952_r1': [13, 7, 14], '20260519_1942_r2': [347, 2, 4], '20260519_1945_r2': [0, 0, 0], '20260519_1947_r2': [226, 29, 58], '20260519_1949_r2': [365, 274, 548], '20260519_1950_r2': [264, 208, 416], '20260519_1952_r2': [8, 3, 6], '20260519_1942_r3': [351, 7, 14], '20260519_1945_r3': [0, 0, 0], '20260519_1947_r3': [219, 24, 48], '20260519_1949_r3': [464, 408, 816], '20260519_1950_r3': [269, 214, 428], '20260519_1952_r3': [3, 5, 10]}
