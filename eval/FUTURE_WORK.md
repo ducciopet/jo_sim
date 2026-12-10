@@ -1,0 +1,51 @@
+# Future work: lines already started (tracker, updated 10/12/2026)
+
+The paper is frozen on paper-v2 (sins 220a266). Everything below lives **after** the paper.
+
+- Code lives on sins branches; every switch is default off, so paper-v2 behaviour is unchanged.
+- Decision rule: CODa dev A/B ×3, 19/27 paired wins and no per-sequence veto.
+- Update this file whenever a line moves. The paper's future-work sentences are listed at the end.
+
+## In progress
+
+| # | Line | Where (code / profiles) | Status | Next step |
+|---|---|---|---|---|
+| 1 | **Scan leaf**: YOLO masks applied to the scan's own LiDAR points, aligned in time and space (pose at image stamp, skew/distortion, ByteTrack-velocity motion compensation, own-scan wait, edge leaves give class only) | sins `v4-scanleaf` (34d1cfa → abc0031); profiles `coda_v4sl*`; notes `eval/results/dev/scanleaf/scanleaf_10dec.md` | V7 (fixed stereo 0.1) stopped 21/81. V7b (online offset, stereo start 0.35) **rejected as run**: 10/27, MOTA −2.3, veto seq 16. Seq 10 improved (+1.7). The likely confound is the wrong stereo offset outside seq 10. | **V7c** with the measured per-sequence offsets (`coda_v4slx`, `coda_v4slx10`, F variants) is prepared on the Dell and waits for the user's OK in the Dell session |
+| 2 | **Footprint cut**: a leaf cuts its object by footprint at any height (masks miss legs) | same branch, `yolo_refine_footprint_cut`; arms SLF / SLWF / SLXF | Reduces the person splits seen with on-time leaves, but has not won on its own | Judged inside V7c |
+| 3 | **Camera time offset, online estimator** (`yolo_scan_leaf_offset_auto`): scale-free mask-vs-LiDAR centroid score over −1..+1 s, switching only on a clear, significant minimum | `v4-scanleaf` 0c84b28 | Follows injected shifts correctly (+0.2 s recovered, KITTI 0). **Not reliable in absolute value**: it gave front −0.95 in V7b and +0.35 on seq 16, where the GT says about 0 | Validate against the GT-vs-YOLO offsets per window (item 4) before any use; consider it a calibration tool rather than an always-on switch |
+| 4 | **CODa camera offsets, measured** (GT boxes vs YOLO, per window) | `eval/analysis/coda_cam_offset` (03856600) | Front ZED aligned (−0.1..0 s). Stereo +0.3..0.5 s on seq 10, about 0 elsewhere. Seq 0 / 2_w1 not scored (GT–odometry frame issue?) | Fix seq 0. Then either restamp the seq-10 stereo bags (conversion bug in `coda_stereo_bag.py`) or keep per-sequence offsets. Decide with the user whether this needs a note in the paper (it affects every camera-based method equally) |
+| 5 | **YOLO `outputs_only`**: detections and mask published first, no annotated image | `v4-scanleaf` | Stereo own-scan leaves 40–64% → 93–97% | Keep with the scan leaf; measure latency on the laptop |
+| 6 | **Leaf-sync stall fix** (reliable masks + own-detection mask) | sins 3c5a4f8 (`yolo_mask_reliable`, `yolo_leaf_sync_own_mask`) | Verified (stuck 2/2 → healthy 2/2); in every V7 profile | Turn on in the next released version |
+| 7 | **Exit-class heir**: a track born outside the FOV near a lost classified track inherits its class | sins `v3-exitclass` 618e6da, `coda_v3xc` | **Passed** on CODa dev (19/27, MOTA +0.7, no veto); not in the paper (freeze) | Candidate for the next version, together with whatever V7c gives |
+
+## Planned, not started (user's design, 10/12)
+
+| # | Line | Notes |
+|---|---|---|
+| 8 | **Multi-view car box + memory**: accumulate the mask-selected LiDAR points of one ByteTrack id over views into a complete box; keep parked cars in memory after FOV exit | Needs on-time masks (item 1). Shape memory SM was rejected on 5/12: there the memory is built only from same-instant mask points, is never life support, and merges before association |
+| 9 | **Motion onset out of FOV**: memory-anchored detection of a parked car that starts moving (rigid offset of its clusters, freed old position), giving footprint, velocity and D | Anchored to a known object, unlike the velocity grouping R12P rejected on 13/11 |
+| 10 | **Merge vehicle fragments after FOV exit by common velocity** (user's idea) | Restricted to pieces of a known moving object (item 9); R12P (global motion groups) lost 14.6 on seq 0 |
+| 11 | **ByteTrack as prior for 3D tracking/classification** (instant 2D motion, identity) | Partly used (motion compensation in item 1); not yet a tracker prior |
+| 12 | Lighter mask message (8/16-bit labels), faster leaf build | About −10 ms. Only worth it if item 1 needs it |
+
+## Closed (kept for the record)
+
+- **Retro fusion (V6).** Rejected 10/12: MOTA 59.8 → 43.7, over-splits single persons.
+- **Late-leaf unique gate (V4).** Rejected 8/12.
+- **Fast DBSCAN.** Identical output, gain too small.
+- **TensorRT FP16.** Not adopted: inference 6.1 → 3.5 ms at 640; outputs shift at 1280.
+- **KITTI.** Real-time profile `paper-v2-krt` exists; KITTI is out of the first submission (text in `SINS_paper/reserve/`); re-add if reviewers ask.
+
+## Experiments still to record
+
+- **ForeLab**, 4 people with mocap: paper Exp 4 and static-map Exp 5 (GLIM maps for none / Dynablox / LV-DOT / SINS D / SINS D+PD). Waiting for the mocap helmets.
+
+## Repository
+
+- `ducciopet/sins` is public: README, `cfg/paper_*`, release `paper-v2` with demo clips.
+- To decide: license; the `jo_msgs` dependency is not public.
+
+## Paper future-work sentences (keep consistent)
+
+- Using late YOLO masks to split the clusters they cover (from V6).
+- Add items 1/8/9 when results exist.
