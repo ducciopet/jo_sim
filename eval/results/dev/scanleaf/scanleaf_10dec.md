@@ -29,3 +29,14 @@
 
 6. **Person splits.** An on-time leaf now cuts the cluster. The upper body is classed and the legs/lower part (outside the mask) become a second box, while B0's late leaves only labelled. The footprint cut reduces this, but it is not gone.
 7. **Next.** A/B x3 on 9 CODa dev windows (Dell, needs the user's OK there), arms B0 / SLO / SLF, detection gate + e3 rule. The laptop disk is full (3.7 GB free), so dev windows cannot be staged here.
+
+## Automatic image-time offset (user 10/12: must be automatic on a robot), sins cb8a9d7
+8. **Why the stamps cannot be used.** The stamp itself is wrong in a dataset or driver error, so only the data can reveal the offset. The estimator: for an older scan, every candidate c in -1..+1 s (0.05 steps) projects the scan, with the camera pose at image stamp + c, into the image whose stamp + c is nearest the scan. Per YOLO mask, it measures the distance between the mask's pixel centroid and the image centroid of the LiDAR part that falls most in the mask, in mask widths. Candidates are compared on the same scan, the scores decay over time, and the offset switches only on a clear minimum (>= 4% of a mask width below the curve mean) that beats the current offset by more than twice its standard error.
+9. **Rejected scores.** Mask/LiDAR F1 and depth-to-LiDAR distance both drift with forward motion: an object-size or depth-scale error looks like a time shift. The centroid score is scale-free.
+10. **Validation.**
+    - KITTI 0001 (hardware-synchronised): sharp minimum at 0.00 s (-16% vs neighbours -13%); the offset is kept at 0.
+    - CODa 10_w1 with a known +0.2 s error on the stereo stamps (YOLO `test_stamp_shift`): the curve minimum moves from 0.35-0.40 to 0.15-0.20, i.e. by -0.2; front unchanged.
+11. **CODa values.**
+    - Stereo: about +0.35 s, not +0.1 as judged from the overlays (those were too coarse to tell).
+    - Front ZED: flat curve, estimate stays near 0 (-0.1).
+    - So V7 on the Dell (fixed stereo 0.1) uses a wrong stereo offset. Profiles coda_v4slw / coda_v4slwf: estimator on, stereo start 0.35.
