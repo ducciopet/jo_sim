@@ -40,3 +40,18 @@
     - Stereo: about +0.35 s, not +0.1 as judged from the overlays (those were too coarse to tell).
     - Front ZED: flat curve, estimate stays near 0 (-0.1).
     - So V7 on the Dell (fixed stereo 0.1) uses a wrong stereo offset. Profiles coda_v4slw / coda_v4slwf: estimator on, stereo start 0.35.
+
+## V7b verdict (Dell, 10/12 21:50; logs on NAS derived/sins_final/dev/scanleaf2_dell/scanleaf_verdict_{SLW,SLWF}.log)
+
+82 runs, all SANITY OK; paper-v2 restored on the Dell (nodes identical).
+
+| arm | e3 wins | pooled MOTA (B0 59.3) | per sequence (seq 0 / 10 / 16) | FP | IDSW | PD F1 |
+|---|---|---|---|---|---|---|
+| SLW | 10/27 | 57.0 (-2.3) | 61.3 / 53.0 / 58.8, **VETO 16** | 1209 -> 1396 | 162 -> 258 | 53.2 -> 50.9 |
+| SLWF | 9/27 | 58.0 (-1.3) | 63.2 / 51.7 / 61.3, **VETO 16** | 1209 -> 1406 | 162 -> 193 | 53.2 -> 51.4 |
+
+**Both arms are rejected.**
+- **Seq 16** (stereo camera only) carries the loss: +300..+380 errors per run in SLW.
+- **The likely confound is the stereo offset.** V7b starts stereo at 0.35 s, but the GT-vs-YOLO measurement (eval/analysis/coda_cam_offset) gives about 0 s on seq 16 and seq 2/3/11/12/18, and +0.3..0.5 s only on seq 10. The online estimator moved it in only a few runs.
+- **Seq 10**, where 0.35 s is right, improves in both arms: 51.3 -> 53.0 (SLW) and 51.7 (SLWF).
+- **Next fair test (V7c):** the per-sequence measured offsets fixed (stereo 0.4 on seq 10, 0 elsewhere; front 0), with the online estimator off.
