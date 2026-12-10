@@ -64,3 +64,4 @@ Single source of truth for who does what. Every session updates **its own rows**
 - Cross-domain baseline outputs: derived/baselines_ext/crossdomain/{EMMC,DFM,ST}/<dataset>/ (new runs in new folders, e.g. crossdomain_motofix/).
 - Ablation runs: as the finals, under a new tag per arm (e.g. ABL_<arm>).
 - Scored results: jo_sim eval/results/final_v2/<topic>/ (git).
+| V7 | laptop → Dell | scan leaf (user 10/12: LiDAR points into YOLO masks at scan time, temporal+spatial alignment, ByteTrack): sins v4-scanleaf 66b9680; laptop smoke 10_w1 done (eval/results/dev/scanleaf/scanleaf_10dec.md; CODa stereo frames one scan late, +0.1 s). Dell A/B x3 CODa dev B0 coda_v2sf / SLO coda_v4slo / SLF coda_v4slf, detection gate + e3 rule | sins v4-scanleaf | NEEDS user OK typed in the Dell session | prepared 10/12, waiting OK |
