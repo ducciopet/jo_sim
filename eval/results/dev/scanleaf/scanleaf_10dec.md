@@ -109,3 +109,12 @@ Dell run 11:17-15:32, 54 runs all sanity OK, max drops 1.17% both arms; scoring 
 Pooled (e3, mean of 3): FP 1278 -> 1265, FN 3700 -> 3693, IDSW 161 -> 142. Missed persons: displaced 997 -> 1079, swallowed 730 -> 704, published static 1437 -> 1452, no detection 668 -> 676.
 
 Reading: the rejoin fix removed the V7c identity damage (IDSW now below B0: 142 vs 161; V7c SLX 243), so the stacked-residue diagnosis was right. But the scan leaf itself is not a clear gain: +0.3 MOTA, 14/27, seq 16 test vetoed; persons displaced by the cut rise (+82). Not adopted; switches stay default off. Best partial signal: seq 0 (+2.2) and pdprev (+1.8).
+
+## Cut audit (11/12, user question: how many cut objects were really merged?) — eval/scripts/analysis/cut_audit.py -> cut_audit.{csv,md}
+
+V7d SLXR logs (det.log 'ACCEPTED ... fused obj BEFORE cut'), wall time aligned to bag time with the published fused detections (offset 0.6-0.9 s, 67-100% of sampled cuts land on a fused detection within 0.3 m); GT agents at the nearest annotated frame. w2, w3 have no cuts in the logs. ~4840 cuts per rep.
+- person (3450/rep): pre-cut box already fits the GT person (within +0.5 m) 86%; merged with another agent 0%, with clutter 1%; no GT agent within 0.7 m 12%.
+- bicycle (614/rep): fits 85%, two+ agents 11% (racks), no GT 5%.
+- vehicle (777/rep): fits 39%, no GT agent within 0.7 m 60% (partial views: leaf centre far from the GT centre, or unannotated parked vehicles — not separated here).
+- leaf box narrower than the pre-cut box by > 0.2 m: 26-29% for every class.
+Reading: almost every cut acts on an object that was already right; truly merged objects are ~1-2% (bikes in racks 11%). Supports a conditional cut (only with physical evidence of a merge), user design 11/12.
