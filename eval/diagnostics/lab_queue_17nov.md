@@ -1898,3 +1898,29 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
   processes only; FIDO untouched); paper-v2 rebuilt (220a266), every node identical to the backup.
 - No valid run. Partial outputs kept, not used: NAS sins_final/dev/retrofusion/coda/B0/w1_r1, bags/final_scratch/coda/B0_v2_coda0_w2*.
   To be relaunched from scratch (same script) when the PC is free, with a new user OK.
+
+## 84. D8 LV-DOT CODa rerun, faithful input: lab setup + pilot 2_w3 (laptop request 11/12; user OK "Ok" in the lab session)
+- Setup:
+  - git pulled to 72e5cd12, which contains 0ea69261;
+  - lvdot-noetic:upstream loaded from the NAS docker_images tar (md5 dbc0c301 OK, 10.1 GB);
+  - new venv ~/.venvs/lvdot_d8 (rosbags 0.11.7, numpy 2.5.2, PyYAML 6.0.3, opencv-python-headless 5.1.0), because sins_eval has no cv2.
+- Lab copies (paths only, the Dell files untouched):
+  - eval/baselines/safe_rm_lab.sh (refuses /mnt/nas-imperatore; local root bags/final_scratch/lvdot_d8);
+  - eval/baselines/lvdot/run_lvdot_coda_{d8,v3}_lab.sh;
+  - scratch bags/final_scratch/lvdot_d8, with coda -> NAS coda_windows (read only).
+- NAS lvdot/coda_v3/crashes.log already holds 2 lines from 15:36 (d8F1_coda2_w3 rc=127, the Dell's attempt that never started).
+- Pilot: run_lvdot_coda_d8_lab.sh coda2_w3 pilotF1_coda2_w3, local only (bags/final_scratch/lvdot_d8/lvdot_out, not archived).
+  1. Odom z zeroed: 385 messages, before min 14.90 / max 15.58 m, now all 0.
+  2. YOLO receives images:
+     - the launch remaps the YOLO node's hard-coded /camera/color/image_raw to /front_camera/...;
+     - detector.log prints "Color image topic: /front_camera/camera/color/image_raw" (coda_v2: /camera/color/image_raw);
+     - the YOLO node logs to ~/.ros (output="log"), so detector.log has no per-image line. The only YOLO trace there is upstream's
+       vis_callback cv_bridge KeyError 16, which kills only the debug-image timer and is present in the coda_v2 log too. It is
+       raised only after an image was received and detected (img_detected), so it proves YOLO got images.
+  3. Tracked boxes per frame:
+     - tracked_bboxes: mean 18.2 (max 43), 570/574 messages non-empty;
+     - dynamic_bboxes: mean 2.9, 483/574 non-empty;
+     - old coda_v2 lvdotF1_coda2_w3: 0 in all 1167 messages.
+- Caveat: the run was loaded (foreign load1 about 19-20 of 20 cores).
+  - The output rate was 574 messages over the 38.5 s window (about 15 Hz), against 1167 (about 30 Hz) in coda_v2.
+  - LV-DOT's 0.033 s timers lose half the cycles under this load, so the 45 runs should wait for a quiet PC (or the user decides).
