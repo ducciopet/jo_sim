@@ -55,3 +55,16 @@
 - **The likely confound is the stereo offset.** V7b starts stereo at 0.35 s, but the GT-vs-YOLO measurement (eval/analysis/coda_cam_offset) gives about 0 s on seq 16 and seq 2/3/11/12/18, and +0.3..0.5 s only on seq 10. The online estimator moved it in only a few runs.
 - **Seq 10**, where 0.35 s is right, improves in both arms: 51.3 -> 53.0 (SLW) and 51.7 (SLWF).
 - **Next fair test (V7c):** the per-sequence measured offsets fixed (stereo 0.4 on seq 10, 0 elsewhere; front 0), with the online estimator off.
+
+## V7c verdict (Dell, 11/12 04:30) — rejected as run
+
+Per-sequence measured offsets (stereo +0.4 on seq 10, 0 elsewhere; front 0; estimator off). Chain 81/81 sanity OK, own-scan leaves missed max 2/300, paper-v2 restored on the Dell (220a266). Authoritative logs: NAS derived/sins_final/dev/scanleaf3_dell/scanleaf_verdict_{SLX,SLXF}.log.
+
+| Arm | e3 wins | pooled MOTA (B0 58.9) | IDSW (B0 134.7) | FP (B0 1330) | veto |
+|---|---|---|---|---|---|
+| SLX  | 11/27 | 57.7 (-1.2) | 243.0 | 1364 | seq 16 (64.4 -> 60.6) |
+| SLXF | 10/27 | 59.2 (+0.3) | 196.0 | 1257 | seq 16 (64.4 -> 63.0) |
+
+- Seq 0 improves strongly in both arms (60.1 -> 64.3 / 63.6); seq 10 slightly (+0.5 / +1.4); seq 16 loses in every rep.
+- ID switches rise +45..80% in both arms: the main cost. Published-as-static persons also rise (1368 -> 1526 / 1487).
+- So the wrong offset was not the whole story (V7b confound removed, verdict unchanged). Next: diagnose IDSW and seq 16 on existing outputs before any new run.
