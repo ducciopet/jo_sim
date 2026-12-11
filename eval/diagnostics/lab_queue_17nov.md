@@ -1924,3 +1924,16 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
 - Caveat: the run was loaded (foreign load1 about 19-20 of 20 cores).
   - The output rate was 574 messages over the 38.5 s window (about 15 Hz), against 1167 (about 30 Hz) in coda_v2.
   - LV-DOT's 0.033 s timers lose half the cycles under this load, so the 45 runs should wait for a quiet PC (or the user decides).
+
+## 85. D8 LV-DOT CODa rerun: 45 runs done (user chose "Lancia subito" despite the load)
+- run_lvdot_coda_v3_lab.sh ran 16:26-17:28 on 11/12. 45/45 runs passed on the first try (no crash, no "process has died").
+- Each bag is archived on NAS derived/baselines_ext/lvdot/coda_v3/lvdotF<rep>_<window>.bag. MD5SUMS.txt has 45 lines; logs are in logs/<name>/.
+- crashes.log still holds only the Dell's 2 lines from 15:36.
+- Every run records /yolo_detector/detected_bounding_boxes as well (commit 697f62e0).
+  - 2_w3 r1: YOLO non-empty in 52/1114 messages (0.07 persons per message). Tracked boxes 17.2 per message, dynamic 2.7.
+  - 2_w1: YOLO 0 persons (the GT has no pedestrian in_fov).
+  - YOLO person recall is therefore low but non-zero. This is upstream inference: a 352x352 stretch, no letterbox, yolo11n.
+- Caveat to declare: the runs were made under foreign load (load1 about 18-20 of 20 cores). The pilot's output rate was about 15 Hz,
+  against about 30 Hz in coda_v2.
+- Scoring (e3 / pdprev / state / state_raw as eval_final) is not done here; it is left to the laptop.
+- Local scratch bags/final_scratch/lvdot_d8 is kept (the d8F* bags and the pilot). powerprofile is back to balanced.
