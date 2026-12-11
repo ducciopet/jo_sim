@@ -118,3 +118,9 @@ V7d SLXR logs (det.log 'ACCEPTED ... fused obj BEFORE cut'), wall time aligned t
 - vehicle (777/rep): fits 39%, no GT agent within 0.7 m 60% (partial views: leaf centre far from the GT centre, or unannotated parked vehicles — not separated here).
 - leaf box narrower than the pre-cut box by > 0.2 m: 26-29% for every class.
 Reading: almost every cut acts on an object that was already right; truly merged objects are ~1-2% (bikes in racks 11%). Supports a conditional cut (only with physical evidence of a merge), user design 11/12.
+
+## Gated cut (V7e, prepared 11/12, user: "prepara il taglio condizionato") — sins v4-cutgate, switch `yolo_refine_cut_gated` (default off)
+
+An on-time leaf always labels its object and joins its fragments; it CUTS only with evidence of a merge: (a) >= 20% of the points outside the leaf footprint AND a footprint longer than the class can be (person 1.0, bicycle 2.0, motorbike 2.5, car 5.5, truck 12, bus 14 m), (b) object taller than the leaf by > 1 m, (c) another leaf centre of the same camera/scan inside the object. Counters in the 'fused leaves' log line (kept whole / sideways / tall / multi-leaf).
+Offline estimate on V7d SLXR rep-1 logs (eval/scripts/analysis/cut_gate_estimate.py; side trigger approximated by footprint area): objects cut 100% -> 4.4% (person 5.3%, bicycle 2.8%, vehicles 1-1.4%); without the class-size term 20-46%. The multi-leaf trigger almost never fires on CODa (racked bikes are already separate objects).
+Profiles coda_v4slg (= v4slxr + gate) and coda_v4slg10 (= v4slx10r + gate). Laptop smoke not possible (CODa bags not local, disk 3.6 GB free): Dell smoke 16_w1 rep 1 first (counters, MOTA vs V7d), then A/B x3 B0 vs SLG, rule 19/27 + veto; needs the user OK in the Dell session.
