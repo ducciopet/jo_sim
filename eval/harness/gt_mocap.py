@@ -68,13 +68,14 @@ def inverse(a):
 
 # ── GT tracks ───────────────────────────────────────────────────────────────
 
-def body_speed(body, half_window=0.5, max_gap=0.3):
-    """Centred-difference horizontal speed over [t-w, t+w] at each sample (NaN where undefined)."""
+def body_speed(body, half_window=0.5, max_gap=0.3, trailing=False):
+    """Centred-difference horizontal speed over [t-w, t+w] at each sample (NaN where undefined).
+    trailing=True (review sensitivity check 11/12, default off): causal difference over [t-w, t]."""
     t = body[:, 0]
-    tp, tm = t + half_window, t - half_window
+    tp, tm = (t, t - half_window) if trailing else (t + half_window, t - half_window)
     xp, yp = np.interp(tp, t, body[:, 1]), np.interp(tp, t, body[:, 2])
     xm, ym = np.interp(tm, t, body[:, 1]), np.interp(tm, t, body[:, 2])
-    v = np.hypot(xp - xm, yp - ym) / (2 * half_window)
+    v = np.hypot(xp - xm, yp - ym) / (tp - tm)
     # undefined if the window leaves the data or spans a tracking dropout
     gaps = np.diff(t) > max_gap
     gap_t0, gap_t1 = t[:-1][gaps], t[1:][gaps]
@@ -85,7 +86,7 @@ def body_speed(body, half_window=0.5, max_gap=0.3):
     return v
 
 
-def gt_tracks(bodies, dyn_speed=0.3, half_window=0.5, max_gap=0.3, cls='person'):
+def gt_tracks(bodies, dyn_speed=0.3, half_window=0.5, max_gap=0.3, cls='person', trailing=False):
     """{name: [t, x, y, z, yaw]} -> unified GT tracks (mocap frame); track_id = index in sorted names.
 
     Samples whose speed is undefined (sequence edges, dropouts) are dropped, so the
@@ -94,7 +95,7 @@ def gt_tracks(bodies, dyn_speed=0.3, half_window=0.5, max_gap=0.3, cls='person')
     for gid, name in enumerate(sorted(bodies)):
         b = bodies[name]
         ids[gid] = name
-        v = body_speed(b, half_window, max_gap)
+        v = body_speed(b, half_window, max_gap, trailing)
         for (t, x, y, z, yaw), s in zip(b, v):
             if not np.isfinite(s):
                 continue

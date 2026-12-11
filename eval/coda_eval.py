@@ -142,7 +142,7 @@ def build_gt(gt_csv, odom, a):
     ped = obj
     bodies = {int(i): g.sort_values('t_ns')[['t_ns', 'x', 'y', 'z', 'yaw']].to_numpy(float) * [1e-9, 1, 1, 1, 1]
               for i, g in ped.groupby('track_id')}
-    gt, _ = gt_tracks(bodies, dyn_speed=a.dyn_speed)        # sorted names = ids, so map back
+    gt, _ = gt_tracks(bodies, dyn_speed=a.dyn_speed, trailing=getattr(a, 'gt_speed_trailing', False))        # sorted names = ids, so map back
     names = sorted(bodies)
     cls = ped.groupby('track_id')['class'].first().to_dict()
     gt['track_id'] = [names[i] for i in gt['track_id']]
@@ -318,6 +318,8 @@ def main():
                     help="score only the annotated frames of this split of CODa's official per-frame split "
                          "(metadata/<seq>.json ObjectTracking); 'testing' = frames never used to train the learned baselines")
     ap.add_argument('--coda-root', default=os.path.join(os.environ.get('NASROOT', '/mnt/nas-imperatore/datasets_SINS'), 'CODa'))
+    ap.add_argument('--gt-speed-trailing', action='store_true',
+                    help='(review check 11/12, default off) GT speed from the causal window [t-0.5, t] instead of the centred [t-0.5, t+0.5]')
     ap.add_argument('--out')
     a = ap.parse_args()
     if a.camera_only and not a.cam_json:
