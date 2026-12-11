@@ -93,3 +93,19 @@ outputs `idsw_diag.log`, `idsw_diag_events.csv`, `idsw_diag_runs.csv`, `idsw_dia
 | ref. V7c B0, mean of 3 | 64.4 | 45 | | | 19 | |
 
 450 pieces rejoined. Stacked pairs back to the B0 level; FN +57 (to check in the A/B). Next: Dell A/B x3 B0 vs SLXR (coda_v4slxr, seq 10: coda_v4slx10r, sins 1da7d01), needs the user OK in the Dell session.
+
+## V7d verdict (11/12, Dell, B0 vs SLXR x3, sins 1da7d01): REJECTED under rule 19/27
+
+Dell run 11:17-15:32, 54 runs all sanity OK, max drops 1.17% both arms; scoring scanleaf_cmp.py ARMSEL "B0 SLXR" TAGDIR=scanleaf4_dell (NAS derived/sins_final/dev/scanleaf4_dell/V7D_DELL_SUMMARY.txt, scanleaf_verdict_SLXR.{log,json}).
+
+| view | wins | MOTA B0 -> SLXR | note |
+|---|---|---|---|
+| e3 | 14/27 (p 0.50) | 59.0 -> 59.3 (+0.3) | seq0 61.1->63.3, seq10 51.3->51.9, seq16 64.1->63.7 |
+| e3 test | 13/27 | 57.3 -> 56.9 (-0.3) | **veto seq 16** (61.6 -> 60.3) |
+| e3ib | 14/27 | 60.2 -> 60.6 | e3ib test veto seq 16 |
+| pdprev | 15/27 | 47.7 -> 49.5 (+1.8) | test 44.5 -> 45.8 |
+| state | 14/27 | 60.1 -> 60.5 | F1 PD 52.9 -> 51.5, D 90.3 -> 90.4; pdprev F1 PD 40.0 -> 43.2 |
+
+Pooled (e3, mean of 3): FP 1278 -> 1265, FN 3700 -> 3693, IDSW 161 -> 142. Missed persons: displaced 997 -> 1079, swallowed 730 -> 704, published static 1437 -> 1452, no detection 668 -> 676.
+
+Reading: the rejoin fix removed the V7c identity damage (IDSW now below B0: 142 vs 161; V7c SLX 243), so the stacked-residue diagnosis was right. But the scan leaf itself is not a clear gain: +0.3 MOTA, 14/27, seq 16 test vetoed; persons displaced by the cut rise (+82). Not adopted; switches stay default off. Best partial signal: seq 0 (+2.2) and pdprev (+1.8).
