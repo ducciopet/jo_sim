@@ -1,0 +1,4 @@
+D8 scripts prepared on the Dell (11/12), NOT run (Dell cannot start GPU containers: NVIDIA userspace 580.196.07 vs kernel module 580.178.04). Not committed/pushed (the Dell does not push to GitHub).
+Layout in sins_baselines: lvdot/* -> eval/baselines/lvdot/, safe_rm.sh -> eval/baselines/safe_rm.sh.
+zero_odom_z.py + run_lvdot_coda_d8.sh = the two sensor-interface changes (odom z -> 0; color_image_topic -> /front_camera/camera/color/image_raw); run_lvdot_coda_v3.sh = driver (windows 2_w1-4, 3_w1-2, 18_w1-3 stereo; 11_w1-3, 12_w1-3 ZED; reps 1-3; WINDOWS=/REPS= for a pilot; paths are Dell paths: B=$HOME/sins_baselines/bags, evalenv python, CODa root, NAS out lvdot/coda_v3: adapt for the lab).
+Untested beyond: input staging + parameter file generation (colour topic, 574x480, ground/roof 0.2/2.0 verified); the docker run itself never started here.
