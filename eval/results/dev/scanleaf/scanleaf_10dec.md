@@ -68,3 +68,18 @@ Per-sequence measured offsets (stereo +0.4 on seq 10, 0 elsewhere; front 0; esti
 - Seq 0 improves strongly in both arms (60.1 -> 64.3 / 63.6); seq 10 slightly (+0.5 / +1.4); seq 16 loses in every rep.
 - ID switches rise +45..80% in both arms: the main cost. Published-as-static persons also rise (1368 -> 1526 / 1487).
 - So the wrong offset was not the whole story (V7b confound removed, verdict unchanged). Next: diagnose IDSW and seq 16 on existing outputs before any new run.
+
+## V7c diagnosis (11/12, laptop, existing outputs only): the extra ID switches are stacked residues of the leaf cut
+
+Scripts `eval/scripts/analysis/idsw_diag.py` (IDSW events, count checked = coda_eval 51/51 on B0 16_w1 r1) and `idsw_stacked.py`;
+outputs `idsw_diag.log`, `idsw_diag_events.csv`, `idsw_diag_runs.csv`, `idsw_diag_stacked.csv` here.
+
+- Extra IDSW are in the camera FOV (B0 96 -> SLX 201 / SLXF 153 per rep; outside FOV unchanged ~40), mostly persons (53 -> 127 / 82), and of kind
+  "swap" (11 -> 70 / 37): the GT object is held by two live tracks 0.1-0.3 m apart that alternate (ping-pong 49 -> 151 / 92).
+- Concentrated in 16_w1 (45 -> 136 / 83) and 10_w4 (19 -> 46 / 44); w1 improves (41 -> 24 / 28). Track counts and short-lived tracks unchanged.
+- Cause at the detector: two fused detections stacked on one object (centres < 0.4 m), B0 57 -> SLX 457 -> SLXF 263 per rep (16_w1: 19 -> 345 -> 200);
+  88% are a person-classed leaf object + an unclassed piece. Example 16_w1 r1 GT 4, t 7-8 s: B0 one object 1.05 x 0.71 x 1.5 m; SLX the leaf
+  cut gives the person 0.65 x 0.42 x 1.15 m (z 2.28) and leaves a 1.06 x 0.73 x 0.4 m piece at z 3.03, published dynamic as a second track.
+  SLXF (footprint cut) halves it but the piece is wider than the leaf footprint, so part stays.
+- Proposed fix (physical, switchable, default off): after a leaf cut, a leftover piece of the same cluster whose horizontal centre lies inside
+  the leaf object's footprint (+ margin) and that no other leaf claims rejoins the leaf object: two objects do not stand stacked on one footprint.
