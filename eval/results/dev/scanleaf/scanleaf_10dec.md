@@ -83,3 +83,13 @@ outputs `idsw_diag.log`, `idsw_diag_events.csv`, `idsw_diag_runs.csv`, `idsw_dia
   SLXF (footprint cut) halves it but the piece is wider than the leaf footprint, so part stays.
 - Proposed fix (physical, switchable, default off): after a leaf cut, a leftover piece of the same cluster whose horizontal centre lies inside
   the leaf object's footprint (+ margin) and that no other leaf claims rejoins the leaf object: two objects do not stand stacked on one footprint.
+
+## Rejoin stacked pieces (sins 650458c, `yolo_refine_rejoin_stacked`), Dell smoke 11/12, 16_w1 rep 1, one run per arm (not a verdict)
+
+| run | MOTA | IDSW | FP | FN | stacked pairs | swaps |
+|---|---|---|---|---|---|---|
+| SLX (same build) | 61.3 | 145 | 254 | 2034 | 344 | 55 |
+| SLXR | 64.4 | 50 | 99 | 2091 | 18 | 4 |
+| ref. V7c B0, mean of 3 | 64.4 | 45 | | | 19 | |
+
+450 pieces rejoined. Stacked pairs back to the B0 level; FN +57 (to check in the A/B). Next: Dell A/B x3 B0 vs SLXR (coda_v4slxr, seq 10: coda_v4slx10r, sins 1da7d01), needs the user OK in the Dell session.
