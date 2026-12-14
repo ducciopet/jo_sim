@@ -1947,3 +1947,11 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
   - Foreign load was low at the start (load1 about 1.3).
 - VM: chain_vehmem_lab.sh queued at 19:18. It runs from a copy in bags/final_scratch/logs, identical to origin/sins, because the repo is
   not pulled during a chain. It waits for vehbox.done, then builds fe97a8b.
+- VB incident (found 19:19): G0 rep 1 stopped after w1.
+  - Cause: stale bags/coda/runs/G0_v2_coda<w>.done markers from 18/11, left by a run that crashed before cleanup. run_coda skipped
+    the run, then make_manifest failed on the missing bag and exited that run_final call.
+  - The same collision existed for G0r2/G0r3/SA/SAr2/SAr3 (53 markers in all). They and their _logs were moved, not deleted, to
+    bags/final_scratch/stale_done_18nov at 19:19, before SA r1 started. SA r1 w1 then ran normally (SANITY OK).
+  - G0 r1 completion (8 windows w2..16_w1, same binary and profile) is queued after VM:
+    eval/scripts/final/chain_vehbox_g0r1_fix.sh (log vbfix.log). It waits for vehmem.done, checks the md5 equals the VB runs, and
+    restores paper-v2. User OK typed in the lab session.
