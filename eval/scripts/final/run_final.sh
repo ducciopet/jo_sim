@@ -50,7 +50,8 @@ do_() { echo "+ $*"; [ "$DRY" = 1 ] || eval "$@" || { echo "FAILED: $*"; exit 1;
 guard() { [ $(df -B1G --output=avail / | tail -1) -lt 3 ] && { echo "DISK < 3 GB, stop"; exit 1; }; }
 inputs() {   # names of the input folders/files of one item (bag, odom, gt...) as the dataset runner expects them
   case $DS in
-    coda|coda_new) c=$1; [[ $c == *_* ]] || c=0_$c; echo "coda$c coda${c}_stereo coda${c}_odom coda${c}_gt.csv coda${c}_gt.json" ;;
+    coda|coda_new) c=$1; [[ $c == *_* ]] || c=0_$c; st=_stereo; [ "$STEREO_TC" = 1 ] && [[ $c == 10_* ]] && st=_stereo_tc   # 14/12 seq 10 time-corrected stereo
+      echo "coda$c coda${c}$st coda${c}_odom coda${c}_gt.csv coda${c}_gt.json" ;;
     kitti) echo "$1 ${1}_odom ${1}_gt.csv ${1}_gt.json ${1}_cam.json" ;;
     doals) echo "$1 ${1}_odom ${1}_doals_gt.json" ;;
     jrdb)  echo "$1 ${1}_odom ${1}_gt.csv ${1}_gt.json ${1}_pano.csv" ;;
