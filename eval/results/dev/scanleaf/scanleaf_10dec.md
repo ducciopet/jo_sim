@@ -159,3 +159,11 @@ Net person FN B0 4562 -> SLG 4598 (+36, +0.8%). Next: why a group member's track
 - Track's last position vs that detection: B0 median 0.01 / p75 0.33 / p90 1.08 m; SLG 0.19 / 1.13 / 1.95 m: in SLG the track is further from the person when it misses.
 - Centre jitter of matched person tracks (scan to scan): identical (median 0.055 m, p90 0.135; all 9 windows 0.063/0.164 vs 0.064/0.170): no spurious-velocity effect from the leaf.
 Open: why the SLG track sits >1 m from its person in those moments (velocity at FOV exit? class gates?). Size: +36 person FN of 26 538 rows overall; low priority vs latency (problem 1).
+
+### The slide, shown (14/12) — video_lost_track.py -> video_person18_16w1.mp4; plot_lost_episode.py, plot_lost_points.py, exit_class_v7e.py
+- On 16_w1 the whole displaced excess is ONE person: person 18 (B0 130, SLG 255 rows over 3 reps; person 17, who walks 1 m beside it, 39 -> 18). 10_w2 (+37) not yet looked at.
+- Person 18 is in the camera FOV only 11.0-15.9 s, partly visible (detector boxes 0.55-0.9 m tall). Both arms give it track #1897 at 15.5 s.
+  B0: the tracker classifies #1897 'person' (late leaf, depth-leaf-direct) and keeps it published until 24.2 s, then #2280.
+  SLG: the detector labels the object on time 5 times (ACCEPTED), but the tracker never logs a person classification for #1897; out of the FOV the track flickers and ends ~18.5 s. From 18.7 to 21.8 s no own track (the nearest published box is person 17's at 1.2-1.3 m -> 'displaced'); then a new track #2004 that drifts onto an unannotated LOW object moving 0.7 m beside the person (LiDAR points near the ground), and is counted displaced once > 1 m.
+- Not systematic: over all 9 windows, person tracks classified at FOV exit B0 63/69 (91%), SLG 65/69 (94%); kept 2 s later 71% both.
+Open: why the tracker did not classify #1897 in SLG although the detector labelled it 5 times (votes below N_D? labels landed on detections associated to other tracks?).
