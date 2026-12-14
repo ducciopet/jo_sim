@@ -49,3 +49,10 @@ The paper is frozen on paper-v2 (sins 220a266). Everything below lives **after**
 
 - Using late YOLO masks to split the clusters they cover (from V6).
 - Add items 1/8/9 when results exist.
+
+## ByteTrack 2D information in the tracker (user 14/12, not started)
+Today the 2D ByteTrack id reaches the tracker (yolo_track_id in the detection's class hypothesis score) and is used only to decay semantic evidence (decaySemanticEvidence). Ideas, each physical, switchable, default off, A/B x3:
+1. Carry class (and identity) across a 3D track switch when the 2D id is the same (V7e person 18 on 16_w1: class lost at #1696 -> #1897 1 s before the FOV exit).
+2. Early dynamic state from camera motion evidence (user): a ByteTrack track whose image box moves consistently (ego-motion compensated with depth / LiDAR range) gives motion evidence before the LiDAR velocity is confident, so the 3D track can be initialised dynamic without waiting N_D scans. Measure the D-state delay (first D publication vs GT onset) before and after.
+3. Join 3D fragments that carry the same 2D id; split a cluster that carries two 2D ids.
+4. Keep identity through short 3D occlusions while the 2D id persists.
