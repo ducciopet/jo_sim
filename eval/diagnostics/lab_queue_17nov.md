@@ -1937,3 +1937,13 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
   against about 30 Hz in coda_v2.
 - Scoring (e3 / pdprev / state / state_raw as eval_final) is not done here; it is left to the laptop.
 - Local scratch bags/final_scratch/lvdot_d8 is kept (the d8F* bags and the pilot). powerprofile is back to balanced.
+
+## 86. VB (one box per vehicle) running, VM (vehicle memory) queued (laptop requests 14/12; user OKs also typed in the lab session)
+- VB: chain_vehbox_lab.sh started 14/12 17:59.
+  - VEHBOX START at 18:00:21: sins fa7e229, detector md5 e10c9694f333, tracker md5 1fe4abe98a75.
+  - First item: SANITY OK G0_v2_coda0_w1.
+  - coda10_w1_stereo_tc was staged from the NAS (rsync, no [TBD] fallback).
+  - By 19:18, 19 runs had SANITY OK and 0 had failed; the chain was in arm AP r1.
+  - Foreign load was low at the start (load1 about 1.3).
+- VM: chain_vehmem_lab.sh queued at 19:18. It runs from a copy in bags/final_scratch/logs, identical to origin/sins, because the repo is
+  not pulled during a chain. It waits for vehbox.done, then builds fe97a8b.
