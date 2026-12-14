@@ -142,3 +142,12 @@ Gate counters as expected (smoke 16_w1: kept whole 95%).
 Reading: gating the cut turned the scan leaf from +0.3 (V7d) to +1.1 MOTA, with FP, FN and IDSW all down, but only 16/27 windows: below the rule. The one cost left is persons displaced 1-2.5 m (+136, also +82 in V7d). With cuts now rare (5%), the likely source is the fragment join of the on-time leaf (a fragment inside the mask box joins the person and shifts its centre) or the coda_v4 timing profile itself — to be checked on the logs before any new run.
 Fragment joins per arm (sum of 3 reps, V7E_DELL_SUMMARY counters): SLG joins many more fragments into the leaf object than B0, e.g. 16_w1 391 vs 1, 10_w1 785 vs 146, 10_w4 406 vs 44 (B0's late leaves are class-only, 2286-6108 per window, so B0 almost never joins). Prime suspect for the +136 displaced persons: a fragment inside the mask box joins the person and shifts the centre. Next check (no run): match the joins to displaced FN rows.
 **User decision 14/12: gated cut ADOPTED** ("se vince 16/27 va bene, è giusto il taglio condizionato") for the post-paper line; SLG (sins v4-cutgate 608c0bf) is the new reference for scan-leaf work. Paper stays on paper-v2.
+
+## Displaced persons, V7e (14/12, problem 2) — eval/scripts/analysis/displaced_diag.py -> displaced_diag.{json,md}
+
+Totals reproduce the Dell (B0 992, SLG 1128). The fragment-join hypothesis is NOT supported:
+- person boxes > 1.2 m among displaced: B0 87, SLG 59 (fewer); offset along the motion: 205 vs 204 (no lag change);
+- +102 of the +136 are OUT of the camera FOV (leaves do not act there); the detector has the person within 1 m in 846 vs 712 cases: the shift is at tracker/publish level;
+- concentrated in 16_w1 (463 -> 562) and 10_w2 (395 -> 432); other windows equal.
+- 16_w1 / 10_w2: the nearby published box is almost never the person's own track: it is ANOTHER agent's matched track (16_w1 SLG 540 of 572), and the person had been tracked before ('seen'). So 'displaced' here = a person in a group lost its own track (outside the FOV, median 5.3 s after exit in SLG 16_w1) while a neighbour's track is 1-2.5 m away; the cause classifier puts it before 'detected, no track' (403 -> 343 in SLG).
+Net person FN B0 4562 -> SLG 4598 (+36, +0.8%). Next: why a group member's track ends after FOV exit more often in SLG (track end events of those ids, 16_w1); tracker log event types on 16_w1 r1 show no obvious difference.
