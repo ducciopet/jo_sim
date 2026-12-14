@@ -151,3 +151,11 @@ Totals reproduce the Dell (B0 992, SLG 1128). The fragment-join hypothesis is NO
 - concentrated in 16_w1 (463 -> 562) and 10_w2 (395 -> 432); other windows equal.
 - 16_w1 / 10_w2: the nearby published box is almost never the person's own track: it is ANOTHER agent's matched track (16_w1 SLG 540 of 572), and the person had been tracked before ('seen'). So 'displaced' here = a person in a group lost its own track (outside the FOV, median 5.3 s after exit in SLG 16_w1) while a neighbour's track is 1-2.5 m away; the cause classifier puts it before 'detected, no track' (403 -> 343 in SLG).
 Net person FN B0 4562 -> SLG 4598 (+36, +0.8%). Next: why a group member's track ends after FOV exit more often in SLG (track end events of those ids, 16_w1); tracker log event types on 16_w1 r1 show no obvious difference.
+
+### Following the lost tracks on 16_w1 (14/12) — eval/scripts/analysis/lost_group_tracks.py -> lost_group_tracks.{json,md}; track_jitter_v7e.py
+- Displaced on 16_w1 per rep: B0 149/160/154, SLG 186/190/186: real (+30-40 per rep), yet SLG still has fewer total errors on 16_w1 (-97/-26/-34).
+- Episodes (person matched to its own track, then unmatched out of FOV): B0 265, SLG 270, same; ~80% the track is briefly absent and the person is re-acquired by the SAME track (226/244 vs 231/249), median 2 ticks (0.2 s). SLG episodes are slightly longer: 848 -> 945 unmatched ticks.
+- Detector at those ticks: own person-sized detection 299 -> 399 (+100); shared with another person 168 -> 162; none 310 -> 308. So not merges and not missing detections: the track misses its own clean detection for 1-3 ticks.
+- Track's last position vs that detection: B0 median 0.01 / p75 0.33 / p90 1.08 m; SLG 0.19 / 1.13 / 1.95 m: in SLG the track is further from the person when it misses.
+- Centre jitter of matched person tracks (scan to scan): identical (median 0.055 m, p90 0.135; all 9 windows 0.063/0.164 vs 0.064/0.170): no spurious-velocity effect from the leaf.
+Open: why the SLG track sits >1 m from its person in those moments (velocity at FOV exit? class gates?). Size: +36 person FN of 26 538 rows overall; low priority vs latency (problem 1).
