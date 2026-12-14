@@ -22,7 +22,7 @@ The paper is frozen on paper-v2 (sins 220a266). Everything below lives **after**
 
 | # | Line | Notes |
 |---|---|---|
-| 8 | **Multi-view car box + memory**: accumulate the mask-selected LiDAR points of one ByteTrack id over views into a complete box; keep parked cars in memory after FOV exit | Needs on-time masks (item 1). Shape memory SM was rejected on 5/12: there the memory is built only from same-instant mask points, is never life support, and merges before association |
+| 8 | **Multi-view car box + memory** (14/12: started as `track_vehicle_memory`, sins v5-vehmem fe97a8b, chain VM after VB; VB re-tests the old switches fragment merge / absorb pieces / shape assoc on the new base): accumulate the mask-selected LiDAR points of one ByteTrack id over views into a complete box; keep parked cars in memory after FOV exit | Needs on-time masks (item 1). Shape memory SM was rejected on 5/12: there the memory is built only from same-instant mask points, is never life support, and merges before association |
 | 9 | **Motion onset out of FOV**: memory-anchored detection of a parked car that starts moving (rigid offset of its clusters, freed old position), giving footprint, velocity and D | Anchored to a known object, unlike the velocity grouping R12P rejected on 13/11 |
 | 10 | **Merge vehicle fragments after FOV exit by common velocity** (user's idea) | Restricted to pieces of a known moving object (item 9); R12P (global motion groups) lost 14.6 on seq 0 |
 | 11 | **ByteTrack as prior for 3D tracking/classification** (instant 2D motion, identity) | Partly used (motion compensation in item 1); not yet a tracker prior |
