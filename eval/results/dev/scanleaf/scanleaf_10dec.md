@@ -124,3 +124,20 @@ Reading: almost every cut acts on an object that was already right; truly merged
 An on-time leaf always labels its object and joins its fragments; it CUTS only with evidence of a merge: (a) >= 20% of the points outside the leaf footprint AND a footprint longer than the class can be (person 1.0, bicycle 2.0, motorbike 2.5, car 5.5, truck 12, bus 14 m), (b) object taller than the leaf by > 1 m, (c) another leaf centre of the same camera/scan inside the object. Counters in the 'fused leaves' log line (kept whole / sideways / tall / multi-leaf).
 Offline estimate on V7d SLXR rep-1 logs (eval/scripts/analysis/cut_gate_estimate.py; side trigger approximated by footprint area): objects cut 100% -> 4.4% (person 5.3%, bicycle 2.8%, vehicles 1-1.4%); without the class-size term 20-46%. The multi-leaf trigger almost never fires on CODa (racked bikes are already separate objects).
 Profiles coda_v4slg (= v4slxr + gate) and coda_v4slg10 (= v4slx10r + gate). Laptop smoke not possible (CODa bags not local, disk 3.6 GB free): Dell smoke 16_w1 rep 1 first (counters, MOTA vs V7d), then A/B x3 B0 vs SLG, rule 19/27 + veto; needs the user OK in the Dell session.
+
+## V7e verdict (Dell, 11/12 16:09 -> ~20:30, B0 coda_v2sf vs SLG x3, sins 608c0bf): NOT adopted under rule 19/27, best scan-leaf result so far
+
+54 runs SANITY OK, 0 reruns, max drops 1.33 / 1.83%; chain stopped once after rep 1 for a bug in the Dell's own check (0/0 counters on w2 read as missing), fixed and resumed, rep 1 kept. Files: NAS derived/sins_final/dev/cutgate_dell/{V7E_DELL_SUMMARY.txt, scanleaf_verdict_SLG.{log,json}}.
+
+| view | wins | pooled MOTA B0 -> SLG | per sequence (0 / 10 / 16) |
+|---|---|---|---|
+| e3 | 16/27 (p 0.22) | 59.1 -> 60.3 (+1.1) | 56.0->63.1, 52.8->52.1, 64.6->65.5 |
+| e3 test | 13/27 | 57.6 -> 58.4 (+0.8) | 53.7->63.5, 53.0->51.9, 62.3->62.0 |
+| e3ib | 17/27 | 60.3 -> 62.0 (+1.7) | |
+| pdprev | 15/27 | 49.4 -> 50.9 (+1.5) | seq 16 53.1->57.0 |
+| state | 16/27 | 60.3 -> 61.4 (+1.2) | |
+
+Pooled e3 (mean of 3): FP 1274 -> 1201, FN 3695 -> 3646, IDSW 151 -> 132; F1 PD state 53.5 -> 53.7, pdprev 44.2 -> 46.1, D 90.4 -> 90.5. No sequence veto (largest per-sequence loss: seq 10 test -1.1). Missed persons: displaced (1-2.5 m) 992 -> 1128 (+136), detected-no-track 403 -> 343, swallowed 731 -> 701, published static 1414 -> 1392.
+Gate counters as expected (smoke 16_w1: kept whole 95%).
+Reading: gating the cut turned the scan leaf from +0.3 (V7d) to +1.1 MOTA, with FP, FN and IDSW all down, but only 16/27 windows: below the rule. The one cost left is persons displaced 1-2.5 m (+136, also +82 in V7d). With cuts now rare (5%), the likely source is the fragment join of the on-time leaf (a fragment inside the mask box joins the person and shifts its centre) or the coda_v4 timing profile itself — to be checked on the logs before any new run.
+Fragment joins per arm (sum of 3 reps, V7E_DELL_SUMMARY counters): SLG joins many more fragments into the leaf object than B0, e.g. 16_w1 391 vs 1, 10_w1 785 vs 146, 10_w4 406 vs 44 (B0's late leaves are class-only, 2286-6108 per window, so B0 almost never joins). Prime suspect for the +136 displaced persons: a fragment inside the mask box joins the person and shifts the centre. Next check (no run): match the joins to displaced FN rows.
