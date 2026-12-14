@@ -4,6 +4,7 @@
 # RealSense-style streams), with the dataset's own profile env:=coda and the factory calibration (no online ICP).
 # STEREO=1: second camera 'stereo_camera' = CODa cam0/cam1 (one frame per scan, eval/datasets/coda_stereo_bag.py ->
 # coda0_<w>_stereo), depth computed online by stereo_depth_node.py.
+# STEREO_SUFFIX (14/12, default _stereo): another stereo bag of the window, e.g. _stereo_tc = time-corrected (coda_stereo_bag.py --time-offset).
 # usage (container): TAG=t0 [STEREO=1] bash /home/ros/bags/replay/run_coda.sh [w1 w2 w3 | 10_w1 11_w2 ...]     env V2_EXTRA: more launch args
 D=/home/ros/bags/coda; R=/home/ros/bags/replay
 for w in ${@:-w1 w2 w3}; do
@@ -14,11 +15,11 @@ for w in ${@:-w1 w2 w3}; do
   ENV=${ENV:-coda}   # one profile for every CODa sequence (the GT now lists all vehicle classes, so no per-seq class list)
   CAMS=front_camera; XB=""; XS=""; AC=""
   if [ -n "$STEREO" ]; then
-    CAMS=front_camera,stereo_camera; XB=$D/coda${w}_stereo; XS=stereo_camera; AC="[front_camera, stereo_camera]"
+    CAMS=front_camera,stereo_camera; XB=$D/coda${w}${STEREO_SUFFIX:-_stereo}; XS=stereo_camera; AC="[front_camera, stereo_camera]"
   fi
   # sequences without CODa's ZED archive (all but 0, 1, 10-12; converted with --no-camera): the stereo pair is the only camera
   if grep -q '"n_color": 0' $D/coda${w}_gt.json; then
-    CAMS=stereo_camera; XB=$D/coda${w}_stereo; XS=stereo_camera; AC="[stereo_camera]"
+    CAMS=stereo_camera; XB=$D/coda${w}${STEREO_SUFFIX:-_stereo}; XS=stereo_camera; AC="[stereo_camera]"
   fi
   EXTRA_TOPICS="${MORE_TOPICS} /sins/tracker/tracks /sins/dbscan_detector/fused/detections3d /yolo_semantic_seg/front_camera/detections /yolo_semantic_seg/stereo_camera/detections /yolo_seg_track/front_camera/detections /yolo_seg_track/stereo_camera/detections /tf /tf_static" \
   ADAPTER=1 ADAPTER_CAMS="$AC" STEREO="$XS" EXTRA_BAGS="$XB" \

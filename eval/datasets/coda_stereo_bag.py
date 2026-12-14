@@ -11,8 +11,12 @@ Written as a second camera, 'stereo_camera', in the same RealSense-style layout 
               depth -> color optical: the depth image is computed online on the left image by
               eval/adapters/stereo_depth_node.py, as a stereo camera's driver would.
 Stamps = the scan stamps of the same frame index. No depth in this bag.
+Time correction (14/12): the stereo frames of some sequences show the scene later than their frame index says (seq 10: +0.3..0.5 s,
+measured WITHOUT ground truth or YOLO by eval/analysis/coda_cam_offset/flow_lag.py, image motion vs LiDAR yaw rate, and confirmed
+by the GT-vs-YOLO measure). --time-offset c stamps AND writes frame i at t_scan[i] + c, i.e. when it was really captured, so every
+method receives it no earlier than a real camera would deliver it. Default 0 = the original conversion.
 
-usage: coda_stereo_bag.py <coda root> <window gt json, e.g. bags/coda/coda0_w1_gt.json> <out bag>
+usage: coda_stereo_bag.py <coda root> <window gt json, e.g. bags/coda/coda0_w1_gt.json> <out bag> [--time-offset c]
 """
 import json
 import sys
@@ -50,6 +54,7 @@ def info(P, w, h, ns, frame):
 
 def main():
     root, gt_json, out = sys.argv[1:4]
+    dt = int(round(float(sys.argv[sys.argv.index('--time-offset') + 1]) * 1e9)) if '--time-offset' in sys.argv else 0
     w = json.load(open(gt_json))
     seq, first, last = w['seq'], w['first'], w['last']
     t_scan = (np.loadtxt(f'{root}/timestamps/{seq}.txt') * 1e9).astype(np.int64)
@@ -76,7 +81,7 @@ def main():
                    transform_msg(np.eye(4), f'{CAM}_depth_optical_frame', f'{CAM}_color_optical_frame', t0)]
         wr.write(c_tfs, t0 - 1, TS.serialize_cdr(M['tf2_msgs/msg/TFMessage'](transforms=statics), 'tf2_msgs/msg/TFMessage'))
         for k, i in enumerate(range(first, last + 1)):
-            t = int(t_scan[i])
+            t = int(t_scan[i]) + dt
             left = np.array(Image.open(f'{root}/2d_rect/cam0/{seq}/2d_rect_cam0_{seq}_{i}.png').convert('RGB'))
             right = np.array(Image.open(f'{root}/2d_rect/cam1/{seq}/2d_rect_cam1_{seq}_{i}.png').convert('L'))
             wr.write(c_l, t, TS.serialize_cdr(image_msg(left, t, f'{CAM}_color_optical_frame', 'rgb8'), 'sensor_msgs/msg/Image'))
