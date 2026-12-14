@@ -18,3 +18,12 @@ T = coda_v4slg (the single profile) on the corrected bags. 5 windows x 2 reps (r
 - 10_w1 is very noisy (P -17.4 vs +22.1 between reps)
 Raw per window: table_raw.txt (eval/scripts/analysis/seq10tc_table.py). Container restored to paper-v2 220a266 afterwards
 (md5 in eval/results/latency_laptop_cutgate/MD5_paper_v2_restored_laptop.txt; no laptop backup of the paper-v2 binaries exists).
+
+## ID switches (idsw_seq10tc.py, 14/12)
+P 47.0 -> T 79.0 per rep. Persons equal (reacquired/replaced ~same); the excess is vehicles in the FOV: swap 0 -> 17, replaced 8.5 -> 21.
+- 10_w4 car (gid 12): 4-5 -> 24-26 per rep. Every swap (12 and 21) involves ONE small track 0.6x0.5x0.4 m, dynamic, living 11 s
+  inside the car footprint (0.6-0.8 m from the car centre) and alternating with the car-sized tracks. The small [L] fragment is in
+  the fused detections of BOTH arms; only in T does it become a long published track (2 reps of 2).
+- 10_w1 parked car (gid 7): 0-5 -> 11-12: two car-sized tracks (1291 / 1570, potentially dynamic) published alternately on the
+  same car ('replaced', gap 1). Same pattern in P r2 (1105/1642), less often.
+- Two objects give ~30 of the +32. Common cause: duplicate tracks on one vehicle (a track inside another track's footprint).
