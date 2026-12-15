@@ -1978,3 +1978,25 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
   - VM's pooled IDSW is not lower: 137/115/131 against 143/115/138.
 - Files: eval/results/dev/vehbox/rq_cmp_vb.txt and eval/results/dev/vehmem/rq_cmp_vm.txt; counts script
   eval/scripts/analysis/vb_vm_counts.py.
+
+## 88. VM2 done, scored (vehicle memory 2nd round, sins c9bc2c7)
+- chain_vehmem2_lab.sh ran 15/12 09:51-13:24. Tracker md5 5e382308890b. Smoke 10_w1+10_w4 passed (section 86 counters), then
+  G0 vs VM x3 on CODa dev: 54 SANITY OK, 0 fail, 0 reruns. paper-v2 220a266 restored; nodes identical to the backup.
+- Decision rule (rq_cmp G0 VM): e3 14/27 wins (L 13), p 0.50, so **not adopted**. Pooled MOTA 59.8 -> 62.0 (+2.2), with no seq veto
+  on e3 (seq0 63.3->63.7, seq10 53.4->57.4, seq16 63.5->64.9). pdprev has a seq0 VETO (49.7->46.5). e3/test 16/27, +3.0.
+- Pooled per rep (counts.txt):
+
+| arm | FP | FN | IDSW | MOTA | IDSW 10_w4 | IDSW 10_w1 |
+|---|---|---|---|---|---|---|
+| G0 | 1296/1096/1206 | 3520/3662/3931 | 144/142/123 | 60.4/60.9/58.0 | 48/22/40 | 13/13/16 |
+| VM | 1012/914/1071 | 3584/3646/3676 | 127/119/130 | 62.3/62.7/61.1 | 22/14/19 | 27/25/7 |
+
+- The VM gain comes from fewer FP (about -200 per rep). FN is about the same and IDSW is a little lower. The window results vary a lot
+  between reps (for example 10_w3 +117/-104/-140 and 16_w1 +15/+39/-320), so the sign test does not pass.
+- vm_diag (an unmodified copy with the paths set to vehmem2; the repo script was not changed):
+  - Rows G0 matched and VM lost on 10_w1: 34.7 per rep, against 179.7 in VM round 1.
+  - Lost rows rose on 16_w1 (100.7 against 32.0): 64 pedestrians and 31 riders.
+  - Swallowed by a VM box over 3 m: 12% (19% before). No VM box within 3 m: 40% (61% before).
+- Latency p90: median 90 ms for G0 and 98 ms for VM. Only w1 is over 100 ms: G0 101/126/124, VM 126/154/175 (load1 1.2-1.8).
+  Max drop 1.17%.
+- Files: eval/results/dev/vehmem2/{rq_cmp_vm2.txt,counts.txt,counts.json,vm_diag.log,vm_diag_lost.csv,vm_diag_fp.csv,coda/}.
