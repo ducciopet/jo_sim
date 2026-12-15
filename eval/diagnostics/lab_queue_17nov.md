@@ -1955,3 +1955,26 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
   - G0 r1 completion (8 windows w2..16_w1, same binary and profile) is queued after VM:
     eval/scripts/final/chain_vehbox_g0r1_fix.sh (log vbfix.log). It waits for vehmem.done, checks the md5 equals the VB runs, and
     restores paper-v2. User OK typed in the lab session.
+
+## 87. VB + VM done, scored (rq_cmp, e3 sign test 19/27 + per-seq veto)
+- VB: chain_vehbox_lab.sh ran 14/12 17:59 to 15/12 00:33 (101 SANITY OK, 0 fail; one G0 w1 r1 rerun for 1.33% drops). The G0 r1
+  fix-up ran 04:07-04:37 (8 SANITY OK, md5 = VB). paper-v2 was restored after each chain; nodes identical to the backup.
+- VM: chain_vehmem_lab.sh ran 00:35-04:05.
+  - fe97a8b built, tracker md5 183f694edfe9.
+  - Smoke counters: "vehicle memory: 259 pieces merged into a remembered vehicle, 8 duplicate".
+  - 54 SANITY OK, 0 fail.
+- Verdicts. e3 wins/27 and pooled MOTA are against G0 (coda_v4slg). The sign-test threshold is 19/27.
+
+| arm | e3 wins/27 | pooled MOTA | veto | verdict |
+|---|---|---|---|---|
+| FM | 2 | 61.5 -> 50.1 | all seqs | rejected |
+| AP | 10 | 61.5 -> 61.5 | none | rejected |
+| SA | 14 | 61.5 -> 60.6 | seq10 | rejected |
+| VM | 13 | 61.4 -> 59.1 | seq0, seq10 | rejected |
+
+  - FM: FN up about 1500 per rep.
+- Per-rep pooled FP / FN / IDSW and the IDSW on 10_w4 and 10_w1 are in eval/results/dev/{vehbox,vehmem}/counts.txt.
+  - VM lowers IDSW on 10_w4 (17/15/25 against G0's 35/19/37), but not on 10_w1 (16/17/15 against 19/13/13).
+  - VM's pooled IDSW is not lower: 137/115/131 against 143/115/138.
+- Files: eval/results/dev/vehbox/rq_cmp_vb.txt and eval/results/dev/vehmem/rq_cmp_vm.txt; counts script
+  eval/scripts/analysis/vb_vm_counts.py.
