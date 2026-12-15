@@ -2000,3 +2000,25 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
 - Latency p90: median 90 ms for G0 and 98 ms for VM. Only w1 is over 100 ms: G0 101/126/124, VM 126/154/175 (load1 1.2-1.8).
   Max drop 1.17%.
 - Files: eval/results/dev/vehmem2/{rq_cmp_vm2.txt,counts.txt,counts.json,vm_diag.log,vm_diag_lost.csv,vm_diag_fp.csv,coda/}.
+
+## 89. VM2 gaps (gap_vm2.py) + VM2b queued (3 more reps, user OK in the lab session)
+- User (lab session, 15/12): "Assicuriamoci che non sia fortuna e cerchiamo di capire con questa versione quali lacune rimangono".
+  AskUserQuestion answer: "Altre 3 ripetizioni dev". The unseen windows 2/3/18 were not used, so the test set stays clean.
+- Why the rule is kept: the G0 of the VM2 chain is low (59.8) against the G0 of the VB and VM chains (61.5, 61.4). That is the
+  same binary and profile, so most of the +2.2 may be G0 noise.
+- eval/scripts/analysis/gap_vm2.py (new, analysis only): e3 merged 1 m, all 54 vehmem2 runs. Totals match counts.txt.
+  Outputs: eval/results/dev/vehmem2/gaps/.
+- VM2 errors, mean per rep: FN 3635, FP 999, IDSW 125 (G0: 3704 / 1199 / 136). FN dominate.
+  - FN by stage: displaced 1-2.5 m 1100, published as static 965, swallowed/merged 669, no detection 460, detected but no
+    track 310, track not published 133.
+  - FN by who:
+    - Riders in FOV, GT not moving: 1643, nearly all on 16_w1 (parked bikes and scooters). 16_w1 alone has 2026 FN, 56%.
+    - Pedestrians out of FOV, moving: 1045 (LiDAR only).
+    - Pedestrians in FOV: 511. Vehicles: 339.
+  - VM2 adds about 83 swallowed/merged FN (585 -> 669), and lowers published-as-static by about 109 (1074 -> 965).
+  - FP: clutter with no GT within 2.5 m is 728 (G0 888), mostly boxes under 3 m. Displaced is 258, the other half of the displaced
+    FN. Near-GT duplicates fall from 53 to 13.
+  - IDSW: vehicle swaps fall from 16.3 to 3.7. The rest are pedestrians re-acquired after a loss (38) and riders replaced (24).
+- VM2b: eval/scripts/final/chain_vehmem2b_lab.sh runs G0 and VM reps 4-6 in the same NAS folder (_r4.._r6), same binary
+  (md5 check 5e382308890b), order G0 4, VM 4, VM 5, G0 5, G0 6, VM 6, about 3.5 h. Then paper-v2 is restored.
+  Log: bags/final_scratch/logs/vehmem2b.log.
