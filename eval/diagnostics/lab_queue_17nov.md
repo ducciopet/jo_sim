@@ -2022,3 +2022,8 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
 - VM2b: eval/scripts/final/chain_vehmem2b_lab.sh runs G0 and VM reps 4-6 in the same NAS folder (_r4.._r6), same binary
   (md5 check 5e382308890b), order G0 4, VM 4, VM 5, G0 5, G0 6, VM 6, about 3.5 h. Then paper-v2 is restored.
   Log: bags/final_scratch/logs/vehmem2b.log.
+- 15/12 15:15: VM r5 10_w4 failed run_sanity. YOLO gave 140/134 messages for 369 scans, with foreign CPU load at 146% in load.txt.
+  run_final then stopped, so VM r5 10_w5 and 16_w1 were not run. The chain went on with G0 r5, G0 r6 and VM r6.
+- Fix-up queued with the user's OK in the lab session ("Sì, in coda"): eval/scripts/final/chain_vehmem2b_fix_lab.sh, log
+  vehmem2bfix.log. It waits for vehmem2b.done and moves the failed run, not deleted, to bags/final_scratch/vm2b_failed_sanity/. It
+  rebuilds c9bc2c7, checks md5 5e382308890b, reruns VM r5 10_w4, 10_w5 and 16_w1, and restores paper-v2.
