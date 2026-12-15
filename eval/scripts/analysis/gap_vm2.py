@@ -28,7 +28,9 @@ from harness.metrics import EvalConfig, make_grid, sample_gt, sample_pred, _matc
 from harness.tracks import objects   # noqa: E402
 D.N = Path(D.NR) / 'derived/sins_final/dev/vehmem2/coda'
 OUT = Path('eval/results/dev/vehmem2/gaps')
-ARMS = ['G0', 'VM']; REPS = (1, 2, 3)
+import os
+ARMS = ['G0', 'VM']; REPS = tuple(int(x) for x in os.environ.get('REPS', '1 2 3').split())
+OUT = Path(os.environ.get('GAPOUT', str(OUT)))
 WS = sys.argv[1:] or ['w1', 'w2', 'w3', '10_w1', '10_w2', '10_w3', '10_w4', '10_w5', '16_w1']
 CAUSES = {1: 'no detection', 2: 'detected, no track', 3: 'track not published', 4: 'published as static', 5: 'displaced 1-2.5 m', 6: 'swallowed / merged'}
 
@@ -87,7 +89,8 @@ def one(job):
 
 
 if __name__ == '__main__':
-    jobs = [(a, w, k) for w in WS for a in ARMS for k in REPS]
+    jobs = [(a, w, k) for w in WS for a in ARMS for k in REPS if (D.N / a / f'{w}_r{k}').is_dir()]
+    nrep = {a: len({k for aa, _, k in jobs if aa == a}) for a in ARMS}
     with ProcessPoolExecutor(4) as ex:
         res = list(ex.map(one, jobs))
     D.ARMS = ARMS
@@ -97,10 +100,12 @@ if __name__ == '__main__':
     ev = pd.DataFrame([e for _, es in ires for e in es])
     OUT.mkdir(parents=True, exist_ok=True)
     fn.to_csv(OUT / 'gap_fn.csv', index=False); fp.to_csv(OUT / 'gap_fp.csv', index=False); ev.to_csv(OUT / 'gap_idsw.csv', index=False)
-    nr = len(REPS); L = []; p = lambda s: (L.append(s), print(s))
-    mean = lambda df, keys: (df.groupby(keys).size() / nr).round(1)
+    L = []; p = lambda s: (L.append(s), print(s))
+    def mean(df, keys):
+        c = df.groupby(keys).size(); a = c.index.get_level_values('arm') if 'arm' in keys else None
+        return (c / (pd.Series(a, index=c.index).map(nrep) if a is not None else nrep['VM'])).round(1)
     p('# VM2 gaps (e3, merged, 1 m; all counts are the mean per rep, summed over the 9 dev windows)')
-    p('\n## totals per arm'); p(pd.DataFrame({'FN': fn.groupby('arm').size() / nr, 'FP': fp.groupby('arm').size() / nr,
+    p('\n## totals per arm'); nr = pd.Series(nrep); p(f'reps per arm: {nrep}'); p(pd.DataFrame({'FN': fn.groupby('arm').size() / nr, 'FP': fp.groupby('arm').size() / nr,
                                              'IDSW': ev.groupby('arm').size() / nr}).round(1).to_string())
     p('\n## FN by cause'); p(mean(fn, ['cause', 'arm']).unstack().fillna(0).to_string())
     p('\n## FN by class x FOV x moving'); p(mean(fn, ['cls', 'fov', 'moving', 'arm']).unstack().fillna(0).to_string())

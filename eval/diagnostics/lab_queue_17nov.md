@@ -2047,3 +2047,31 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
 - G0 r5 would add 9 pairs. Even if VM won all 9, it would reach 28/54, still far from significance, so it was not rerun.
 - Verdict: **VM2 not adopted**. Any gain is below the rep-to-rep noise. Outputs:
   eval/results/dev/vehmem2/{rq_cmp_vm2_5reps.txt,counts_6reps.txt}.
+
+## 91. Why VM2 does not improve (gap_vm2.py on all reps: G0 5, VM 6)
+- User question (lab session): why does this version not improve the result? gap_vm2.py now takes REPS and GAPOUT (default
+  unchanged). Outputs: eval/results/dev/vehmem2/gaps6/. Means per rep below; G0 first, then VM.
+1. The target is small. Vehicles are a small share of all errors, about 4890 per rep:
+   - vehicle FN: 328 / 351;
+   - vehicle IDSW: 39 / 32.
+   Perfect vehicle handling would gain at most about 3 MOTA points. Most errors are elsewhere:
+   - riders in FOV not moving (parked bikes and scooters, almost all on 16_w1): 1709 / 1643;
+   - pedestrians out of FOV, moving: 1009 / 1046;
+   - boxes displaced 1-2.5 m: about 1110 FN plus about 270 FP.
+2. Where it acts, VM2 does what it should:
+   - vehicle swaps: 15.2 -> 3.8;
+   - duplicates within 1 m of a GT: 49 -> 15;
+   - published as static: 1020 -> 959;
+   - IDSW on 10_w4: 34.8 -> 20.5.
+3. It also has side effects of the same size, so the net is about 0 (total errors about 4886 / 4905):
+   - swallowed/merged FN: 602 -> 665;
+   - clutter FP with no GT within 2.5 m: 788 -> 839;
+   - displaced FP: 255 -> 281;
+   - moving-vehicle FN: 129 -> 144;
+   - errors on 10_w1: 467 -> 506.
+4. The noise is larger than the effect:
+   - Total errors per rep: G0 4559-5260, VM 4679-5109. That is about 2 MOTA points std, against an effect of about 0.2.
+   - The noisy windows: 10_w3 (G0 16-278 errors, all FP), 16_w1 (G0 2183-2485), 10_w4 (402-624).
+   - With 3 reps, only an effect of several points can be told apart from noise.
+- Next targets by size: parked bikes/scooters (16_w1), displaced boxes, and LiDAR-only pedestrians outside the camera FOV.
+  Separately, the instability of 10_w3 and 16_w1 between identical runs inflates every A/B.
