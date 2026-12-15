@@ -2027,3 +2027,23 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
 - Fix-up queued with the user's OK in the lab session ("Sì, in coda"): eval/scripts/final/chain_vehmem2b_fix_lab.sh, log
   vehmem2bfix.log. It waits for vehmem2b.done and moves the failed run, not deleted, to bags/final_scratch/vm2b_failed_sanity/. It
   rebuilds c9bc2c7, checks md5 5e382308890b, reruns VM r5 10_w4, 10_w5 and 16_w1, and restores paper-v2.
+
+## 90. VM2b done: VM2's gain was luck (rule on 5 reps)
+- VM2b ran 13:47-16:46 and the VM r5 fix-up 16:48-17:01 (3 SANITY OK). paper-v2 was restored after each; nodes identical to the backup.
+- **G0 r5 is missing.** At 15:28 the staging of coda0_w1 from the NAS failed ("[TBD] convert", no local input). make_manifest
+  then raised FileNotFoundError on bags/final_scratch/coda/coda0_w1/metadata.yaml and run_final exited, so no G0 r5 window ran.
+  The empty run is left in bags/final_scratch/coda/G0r5_v2_coda0_w1. No fix-up was run (see below).
+- VM now has 6 complete reps and G0 has 5 (r1-r4, r6). The rule was applied on the 45 pairs (reps 1 2 3 4 6).
+  rq_cmp.py now takes REPS="..."; the default stays 1 2 3 with identical output. With other reps the threshold is the same
+  p as 19/27 (0.026).
+  - e3: **19/45 wins (L 26), p 0.88**. Pooled MOTA G0 61.1, VM 60.9 (-0.1). seq0 64.2->62.2, seq10 55.8->54.8, seq16 64.1->65.1.
+    pdprev has a seq0 VETO. All views: no.
+  - Pooled MOTA per rep (counts_6reps.txt):
+    - VM: 62.3 62.7 61.1 | 59.5 60.6 59.2.
+    - G0: 60.4 60.9 58.0 | 62.4 63.6.
+    - The +2.2 of reps 1-3 reverses in reps 4-6. On these windows the spread between reps of the same arm (about 3-5 MOTA
+      points) is larger than the VM2 effect.
+  - What does hold on all reps: vehicle IDSW on 10_w4 is lower (VM 14-26, G0 19-48). Pooled IDSW: VM 118-133, G0 115-147.
+- G0 r5 would add 9 pairs. Even if VM won all 9, it would reach 28/54, still far from significance, so it was not rerun.
+- Verdict: **VM2 not adopted**. Any gain is below the rep-to-rep noise. Outputs:
+  eval/results/dev/vehmem2/{rq_cmp_vm2_5reps.txt,counts_6reps.txt}.
