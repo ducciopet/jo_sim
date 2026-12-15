@@ -1,0 +1,65 @@
+# e3 merged errors per run, paper disc (ignore_box False) vs whole ignored box (True)
+
+## per window: std of errors across reps, per arm
+ignore_box  False  True 
+w     arm               
+10_w1 G0     24.1   22.0
+      VM     61.4   72.2
+10_w2 G0     49.9   49.9
+      VM     47.2   47.2
+10_w3 G0    120.9    3.6
+      VM     47.6    3.3
+10_w4 G0     73.2   72.4
+      VM     73.7   73.7
+10_w5 G0      8.4    7.6
+      VM     18.1   18.1
+16_w1 G0    128.9  130.2
+      VM     28.0   28.7
+w1    G0     53.6   52.7
+      VM     56.6   51.1
+w2    G0     19.3   19.3
+      VM     45.7   45.7
+w3    G0      8.7    8.7
+      VM      5.5    5.5
+
+## per window: mean FP
+ignore_box  False  True 
+w     arm               
+10_w1 G0    278.8  198.4
+      VM    305.3  221.2
+10_w2 G0    207.0  207.0
+      VM    186.2  186.2
+10_w3 G0    107.6   10.8
+      VM    142.3   10.8
+10_w4 G0    152.0  139.8
+      VM    120.8  112.0
+10_w5 G0     13.8   12.6
+      VM     19.8   19.8
+16_w1 G0    120.8  118.4
+      VM    116.2  113.5
+w1    G0    151.2  124.6
+      VM    145.5  136.0
+w2    G0     50.4   50.4
+      VM     87.3   87.3
+w3    G0     11.2   11.2
+      VM     12.0   12.0
+
+## pooled MOTA per rep (reps 1 2 3 4 6)
+k                   1      2      3      4      6
+arm ignore_box                                   
+G0  False       60.42  60.90  58.02  62.09  63.62
+    True        61.40  63.44  61.14  63.12  64.70
+VM  False       62.31  62.66  61.08  59.46  59.23
+    True        63.93  64.10  62.72  62.44  61.26
+
+## pooled MOTA: mean and std across reps
+                 mean   std
+arm ignore_box             
+G0  False       61.01  2.08
+    True        62.76  1.48
+VM  False       60.95  1.58
+    True        62.89  1.16
+
+## ignore_box=False: VM wins 19/45, losses 26
+
+## ignore_box=True: VM wins 17/45, losses 28
