@@ -2177,3 +2177,19 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
 - Reading: S3 is the best still-memory variant (no veto, FN -65, IDSW as G0), but +0.6 MOTA is within the ~2-point rep
   noise and the sign test is 22/45. Not adopted under the frozen rule.
 - Files: eval/results/dev/stillmem3/{rq_cmp_s3.txt,counts.txt,latency.txt,gaps/}.
+
+## 95. S3DBG: one diagnostic run of CODa 16_w1 with the tracker per-track CSV (measurement, not an A/B)
+- Request: LOQ session, 16/12 evening. Why: swallow_diag.py (d823a4a1) shows ~140 rows/rep of 16_w1 rack riders that have their own fused
+  detection but no published track of their own. The CSV should tell whether the cause is the duplicate check
+  (track_duplicate_dist_thresh 0.5 m / IoU 0.3) or association theft.
+- Approval: user OK typed in the lab session (AskUserQuestion "Sì, lancia"), on top of the LOQ-session OK.
+- Run: chain_s3dbg_lab.sh, 20:51-20:58, sins f38910f, tracker md5 31c957ab1d56 (same as the S3 runs), STEREO=1 STEREO_TC=1.
+  - Profile: throwaway copy coda_v6smldbg = coda_v6sml + track_debug_csv. coda_v6sml is untouched; the copy was moved to
+    bags/final_scratch/cfg_coda_v6smldbg_1612.
+  - SANITY OK. Drops 0%, latency p90 51 ms.
+  - The bag keeps /sins/tracker/tracks and /sins/dbscan_detector/fused/detections3d.
+  - paper-v2 restored (220a266); nodes differing from the backup: none.
+- Output:
+  - Run: NAS derived/sins_final/dev/stillmem3/coda/S3dbg/16_w1_r1/.
+  - CSV: S3dbg/16_w1_r1_tracks.csv, 156119 lines, verified with cmp. The local copy is bags/coda/runs/dbg_S3dbg_16_w1.csv.
+- The analysis is done on the LOQ.
