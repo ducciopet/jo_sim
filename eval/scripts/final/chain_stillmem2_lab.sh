@@ -1,5 +1,6 @@
 #!/bin/bash
 # CHAIN STILLMEM2 (16/12, second round after the pdprev seq 0 diagnosis: surface = cells hit twice, absorb only inside the shape, never the view of another established track;, lab PC; NEEDS the user OK, given in the laptop session). sins v6-stillmem2 2ec9440: track_still_memory
+# Arm tag S2 (not SM): the SM runs of 16/12 left SM_* .done markers in bags/coda/runs that would skip these runs.
 # (default off) = multi-view shape memory of still objects (LiDAR points of a still track in a 2D voxel grid, odom frame): pieces on
 # the remembered surface become ONE detection with the whole shape; a partial view that registers onto the memory only after a
 # >= 0.4 m shift is the shape moving (also out of FOV) and, 3 ticks in a row, releases the memory.
@@ -19,15 +20,15 @@ BUILD > $L/build_stillmem2_2ec9440.log 2>&1 || { echo "$(date '+%d/%m %T') build
 echo "$(date '+%d/%m %T') STILLMEM2 START sins $(git -C sins rev-parse --short HEAD), tracker md5 $(docker exec jo_sim_sins md5sum /home/ros/build/sins/tracker_node | cut -c1-12)"
 N=/mnt/nas-imperatore/datasets_SINS/derived/sins_final/dev/stillmem2; F="bash eval/scripts/final/run_final.sh"; export DRY=0 STEREO_TC=1
 CR="STEREO=1 STEREO_TC=1 bash /home/ros/bags/replay/run_coda.sh"
-arm() { local a=$1 k=$2; shift 2; case $a in G0) P=coda_v4slg ;; SM) P=coda_v6sm ;; esac
+arm() { local a=$1 k=$2; shift 2; case $a in G0) P=coda_v4slg ;; S2) P=coda_v6sm ;; esac
   PROF=$P TAG=$a REPS=$k NO=$N/coda/$a RES=eval/results/dev/stillmem2/coda/$a CODA_RUN="$CR" $F coda ${@:-w1 w2 w3 10_w1 10_w2 10_w3 10_w4 10_w5 16_w1}
   echo "$(date '+%d/%m %T') $a r$k done"; }
 powerprofilesctl set performance
-arm SM 1 10_w3 10_w4
-C=$(for f in $N/coda/SM/10_w{3,4}_r1/SM_*_logs/det.log; do grep -oE 'still memory: [0-9]+ boxes given the remembered shape, [0-9]+ extra pieces absorbed, [0-9]+ releases' $f | tail -1; done)
+arm S2 1 10_w3 10_w4
+C=$(for f in $N/coda/S2/10_w{3,4}_r1/S2_*_logs/det.log; do grep -oE 'still memory: [0-9]+ boxes given the remembered shape, [0-9]+ extra pieces absorbed, [0-9]+ releases' $f | tail -1; done)
 echo "$(date '+%d/%m %T') smoke counters: $C"
 if ! echo "$C" | grep -qE 'memory: [1-9]'; then echo "$(date '+%d/%m %T') EARLY STOP: mechanism not reached"; powerprofilesctl set balanced; restore; echo stop > $L/stillmem2.done; exit 0; fi
-arm SM 1; arm SM 2; arm SM 3; arm SM 4; arm SM 5
+arm S2 1; arm S2 2; arm S2 3; arm S2 4; arm S2 5
 powerprofilesctl set balanced
 echo "$(date '+%d/%m %T') STILLMEM2 RUNS DONE"
 restore; echo done > $L/stillmem2.done
