@@ -1,0 +1,145 @@
+# S3 (5 reps) vs S2 (5) vs SM (5) vs G0 (vehmem2 reps 1 2 3 4 6); mean per rep, e3 merged 1 m
+
+## totals
+         FN      FP   IDSW
+arm                       
+G0   3660.6  1092.8  132.6
+SM   3683.8  1022.0  145.4
+S2   3660.8  1053.2  149.6
+S3   3596.0  1064.6  133.4
+
+## FN by cause
+arm                      G0      SM      S2      S3
+cause                                              
+detected, no track    329.0   358.4   342.0   306.6
+displaced 1-2.5 m    1108.2  1137.2  1127.8  1122.0
+no detection          466.6   464.2   460.0   456.0
+published as static  1019.8   969.2   963.8   946.4
+swallowed / merged    601.6   623.8   635.2   637.6
+track not published   135.4   131.0   132.0   127.4
+
+## FP by kind
+arm                    G0     SM     S2     S3
+kind                                          
+displaced 1-2.5 m   255.2  245.6  284.2  256.0
+near GT <= 1 m       49.4   45.0   30.0   44.4
+no GT within 2.5 m  788.2  731.4  739.0  764.2
+
+## errors per window FN / FP / IDSW
+arm     FN_G0   FN_SM   FN_S2   FN_S3  FP_G0  FP_SM  FP_S2  FP_S3  ID_G0  ID_SM  ID_S2  ID_S3
+w                                                                                            
+10_w1   173.8   169.6   174.4   159.0  278.8  275.2  261.6  245.4   14.4   13.0   13.4   20.6
+10_w2   563.0   571.4   555.8   567.4  207.0  165.8  198.4  187.8    7.6    8.2    8.8    7.6
+10_w3     4.0     4.0     4.0     4.0  107.6   66.0   66.8   95.8    1.0    1.0    1.0    1.0
+10_w4   345.4   369.2   372.8   350.6  152.0  148.8  139.2  176.8   34.8   31.2   22.0   32.4
+10_w5   118.4   121.2   121.2   116.4   13.8   19.6   13.2   13.4   10.0   10.0    9.2    9.6
+16_w1  2091.2  2059.4  2044.6  2036.2  120.8  116.2  134.6  118.4   43.2   48.0   60.0   42.4
+w1      278.4   306.2   304.4   277.6  151.2  145.0  145.6  121.0   20.2   33.0   33.6   18.0
+w2       69.0    67.2    68.4    69.6   50.4   72.4   76.6   88.0    1.2    0.8    1.2    1.4
+w3       17.4    15.6    15.2    15.2   11.2   13.0   17.2   18.0    0.2    0.2    0.4    0.4
+
+## 10_w3: FN by class x fov x cause
+arm                                    G0   SM   S2   S3
+cls        fov   cause                                  
+Pedestrian False published as static  1.0  1.0  1.0  1.0
+           True  detected, no track   1.0  1.0  1.0  1.0
+                 no detection         2.0  2.0  2.0  2.0
+## 10_w3: FP by kind
+arm                    G0    SM    S2    S3
+kind                                       
+displaced 1-2.5 m     0.2   0.4   0.0   0.6
+no GT within 2.5 m  107.4  65.6  66.8  95.2
+## 10_w3: IDSW by kind x class
+arm                     G0   SM   S2   S3
+kind       cls                           
+reacquired Pedestrian  1.0  1.0  1.0  1.0
+
+## 16_w1: FN by class x fov x cause
+arm                                      G0     SM     S2     S3
+cls        fov   cause                                          
+Pedestrian False detected, no track    14.6   17.8   14.8   17.0
+                 displaced 1-2.5 m    120.6  141.0  134.4  141.4
+                 no detection          71.2   70.6   70.0   70.2
+                 published as static   52.6   57.6   49.0   46.4
+                 swallowed / merged    50.8   48.2   48.0   46.6
+                 track not published   35.4   35.0   34.8   35.0
+           True  detected, no track    23.4   17.6   17.4   19.0
+                 displaced 1-2.5 m     50.4   50.4   46.0   49.2
+                 no detection          29.8   29.0   30.0   29.0
+                 published as static   38.4   35.6   37.8   38.0
+                 swallowed / merged     8.2    6.0    4.8    5.8
+                 track not published    9.8   10.0    9.8   10.0
+rider      False detected, no track     1.2    1.2    2.0    0.6
+                 displaced 1-2.5 m      1.4    0.0    0.0    1.4
+                 no detection          27.0   27.0   27.0   27.0
+                 published as static    8.6   11.2   10.4    9.2
+                 track not published    1.6    0.0    0.0    1.6
+           True  detected, no track   145.2  131.6  122.0  121.6
+                 displaced 1-2.5 m    562.4  573.8  566.4  555.8
+                 no detection         166.0  162.0  161.6  162.0
+                 published as static  340.0  274.0  281.0  273.2
+                 swallowed / merged   281.2  308.4  323.2  324.8
+                 track not published    3.4    0.4    3.8    0.8
+vehicle    False detected, no track     5.0    4.4    5.0    3.8
+                 displaced 1-2.5 m     12.6   17.2   13.2   15.8
+                 no detection           6.6    5.2    6.2    5.6
+                 published as static   21.2   21.4   23.2   22.2
+                 swallowed / merged     0.2    0.4    0.2    0.6
+           True  detected, no track     1.8    2.0    1.4    1.6
+                 displaced 1-2.5 m      0.0    0.2    0.2    0.6
+                 published as static    0.6    0.2    1.0    0.4
+## 16_w1: FP by kind
+arm                   G0    SM    S2    S3
+kind                                      
+displaced 1-2.5 m   34.2  39.4  46.8  43.2
+near GT <= 1 m       6.8   6.0  13.2   6.6
+no GT within 2.5 m  79.8  70.8  74.6  68.6
+## 16_w1: IDSW by kind x class
+arm                      G0    SM    S2    S3
+kind       cls                               
+reacquired Pedestrian  14.2  15.2  12.8  12.4
+           rider       12.2  12.8  13.2  12.4
+           vehicle      1.6   2.4   3.0   2.2
+replaced   Pedestrian   3.4   3.8   3.8   4.2
+           rider        5.4   6.8  18.4   4.2
+           vehicle      0.2   1.0   0.6   0.0
+swap       Pedestrian   3.4   3.0   3.8   4.0
+           rider        1.8   1.8   3.0   1.6
+           vehicle      1.0   1.2   1.4   1.4
+
+## w1: FN by class x fov x cause
+arm                                      G0     SM     S2     S3
+cls        fov   cause                                          
+Pedestrian False detected, no track     0.8    0.4    1.2    1.0
+                 published as static    0.6    0.4    0.4    0.2
+                 track not published    0.0    0.0    0.0    0.4
+rider      False detected, no track     0.0    0.6    0.0    0.0
+                 published as static    0.4    1.4    2.0    1.2
+                 track not published    0.8    0.0    0.0    0.4
+           True  detected, no track    18.8   48.8   44.2   18.8
+                 displaced 1-2.5 m    131.4  121.2  121.4  133.0
+                 no detection          16.2   19.2   20.2   15.0
+                 published as static   22.0   21.8   22.4   21.0
+                 swallowed / merged    55.0   58.6   57.6   54.0
+                 track not published    6.4    8.8    9.2    6.2
+vehicle    False detected, no track     0.0    0.4    0.2    0.2
+                 published as static   13.0   12.2   12.8   12.8
+                 track not published    0.0    0.2    0.0    0.0
+           True  detected, no track     0.6    0.8    1.2    0.4
+                 displaced 1-2.5 m      0.0    0.0    0.2    0.0
+                 published as static   12.4   11.2   11.4   13.0
+                 track not published    0.0    0.2    0.0    0.0
+## w1: FP by kind
+arm                    G0     SM     S2    S3
+kind                                         
+displaced 1-2.5 m    26.8   21.0   25.6  21.6
+near GT <= 1 m        2.0    2.4    3.2   1.8
+no GT within 2.5 m  122.4  121.6  116.8  97.6
+## w1: IDSW by kind x class
+arm                   G0    SM    S2    S3
+kind       cls                            
+reacquired rider     4.8  10.2   6.8   4.6
+           vehicle   0.0   0.0   0.2   0.0
+replaced   rider    14.8  22.2  25.2  12.8
+           vehicle   0.0   0.0   0.0   0.2
+swap       rider     0.6   0.6   1.4   0.4

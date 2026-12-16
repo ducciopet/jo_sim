@@ -2141,3 +2141,39 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
 - Lab latency p90, median per window, unchanged except 10_w5 76->96 ms. w1 median is 106 (G0 126). Max p90 175 ms. Max drop
   1.17%.
 - Files: eval/results/dev/stillmem2/{rq_cmp_s2.txt,counts.txt,latency.txt,gaps/}.
+
+## 94. SM3 (still memory round 3, sins f38910f) done and scored: w1 rider loss fixed, gain still noise; not adopted by the rule
+- Approval: user OK typed in the lab session (16/12, AskUserQuestion "Sì, lancia").
+- Run: chain_stillmem3_lab.sh, tracker md5 31c957ab1d56, 13:13-16:25.
+  - 48 SANITY OK, 0 fail. Reruns used: w1 r2, r3, r5 (selected.json, drop > 1%).
+  - paper-v2 restored (220a266); nodes differing from the backup: none.
+- Smoke counters:
+  - 10_w3: 1572 remembered-shape boxes / 609 absorbed / 4 releases / 661 left to a mover / 392 ms.
+  - 10_w4: 234 / 18 / 1 / 116 / 155 ms.
+  - About 5x fewer shapes than S2.
+- Rule: S3 r1..r5 against G0 r1 r2 r3 r4 r6, same pairing as SM and S2 (eval/results/dev/stillmem3/rq_cmp_s3.txt).
+  - e3: **22/45 (L 20), p 0.62, no**. Pooled MOTA G0 61.1, S3 61.6 (+0.6).
+  - Per seq: seq0 64.2->62.3, seq10 55.8->56.7, seq16 64.1->65.0.
+  - **No VETO in any view.** pdprev seq0 50.1->48.8 (S2 42.0); pdprev/test seq0 48.5->46.8.
+  - No view passes 28/45: e3/test 18, e3ib 21, pdprev 19, state 22.
+- Pooled per rep:
+  - MOTA 60.4 / 62.3 / 62.1 / 61.7 / 61.6.
+  - FP 986-1180, FN 3550-3666, IDSW 105-175.
+- Gaps (gaps/s3_vs_g0.log). Mean per rep, G0 / SM / S2 / S3:
+  - Totals: FN 3661 / 3684 / 3661 / **3596**; FP 1093 / 1022 / 1053 / 1065; IDSW 133 / 145 / 150 / 133.
+  - w1 riders in FOV "detected, no track" 18.8 / 48.8 / 44.2 / **18.8**.
+    - Rider IDSW replaced 14.8 / 22.2 / 25.2 / 12.8.
+    - w1 FN 278 / 306 / 304 / 278.
+    - The size limit removes the seq 0 side effect.
+  - 16_w1:
+    - Riders in FOV published as static 340 / 274 / 281 / 273: the gain is kept.
+    - Riders swallowed 281 / 308 / 323 / 325: the side effect is still there.
+    - Rider IDSW replaced 5.4 / 6.8 / 18.4 / 4.2.
+  - 10_w3 clutter FP 107 / 66 / 67 / **95**: most of the truck gain is lost (small pieces no longer absorbed).
+  - 10_w4 FP 152 / 149 / 139 / 177.
+- Lab latency p90, median per window: unchanged except w1 126->129 and 10_w5 76->96 (as S2), 10_w3 90->100.
+  - Max p90 176 ms (w1 r1; G0 also has 176).
+  - Max drop 1.33%.
+- Reading: S3 is the best still-memory variant (no veto, FN -65, IDSW as G0), but +0.6 MOTA is within the ~2-point rep
+  noise and the sign test is 22/45. Not adopted under the frozen rule.
+- Files: eval/results/dev/stillmem3/{rq_cmp_s3.txt,counts.txt,latency.txt,gaps/}.
