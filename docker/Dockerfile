@@ -181,12 +181,17 @@ RUN useradd --uid ${USER_UID} --gid ${USER_GID} -m ${USERNAME} \
 
 RUN cd /home/ros/ \
     && git clone https://github.com/RobotecAI/RGLGazeboPlugin.git
+# 17/12/2026: RobotecGPULidar has no GitHub releases any more (RGL-core-linux-x64.zip
+# -> 404), so this CMake download fails on a fresh build. The plugin only serves the
+# simulated GPU lidar in Gazebo (velodyne.xacro, plugins.sdf), not SINS on bags:
+# non-fatal here, like PyTorch below. Images built before this date have it.
 RUN cd /home/ros/RGLGazeboPlugin \
     && mkdir build \
     && cd build \
-    && cmake .. \
+    && (cmake .. \
     && make -j \
     && make install \
+    || echo "WARNING: RGLGazeboPlugin build failed (RGL release no longer downloadable). Simulated GPU lidar in Gazebo will not work; SINS on bags is unaffected.") \
     && cd ..
     # && export IGN_GAZEBO_SYSTEM_PLUGIN_PATH=/home/ros/RGLGazeboPlugin/install/RGLServerPlugin:$IGN_GAZEBO_SYSTEM_PLUGIN_PATH \
     # && export IGN_GUI_PLUGIN_PATH=/home/ros/RGLGazeboPlugin/install/RGLVisualize:$IGN_GUI_PLUGIN_PATH
