@@ -1,0 +1,103 @@
+# SM (5 reps) vs G0 (vehmem2 reps 1 2 3 4 6); mean per rep, e3 merged 1 m
+
+## totals
+         FN      FP   IDSW
+arm                       
+G0   3660.6  1092.8  132.6
+SM   3683.8  1022.0  145.4
+
+## FN by cause
+arm                      G0      SM
+cause                              
+detected, no track    329.0   358.4
+displaced 1-2.5 m    1108.2  1137.2
+no detection          466.6   464.2
+published as static  1019.8   969.2
+swallowed / merged    601.6   623.8
+track not published   135.4   131.0
+
+## FN by class x fov x moving
+arm                          G0      SM
+cls        fov   moving                
+Pedestrian False True    1009.0  1046.4
+           True  False    275.0   276.0
+                 True     241.4   232.0
+rider      False True      56.0    55.2
+           True  False   1709.4  1690.0
+                 True      41.6    41.8
+vehicle    False False      2.0     1.8
+                 True      95.0   116.6
+           True  False    197.0   189.0
+                 True      34.2    35.0
+
+## FP by kind
+arm                    G0     SM
+kind                            
+displaced 1-2.5 m   255.2  245.6
+near GT <= 1 m       49.4   45.0
+no GT within 2.5 m  788.2  731.4
+
+## errors per window (FN | FP | IDSW)
+arm     FN_G0   FN_SM  FP_G0  FP_SM  IDSW_G0  IDSW_SM
+w                                                    
+10_w1   173.8   169.6  278.8  275.2     14.4     13.0
+10_w2   563.0   571.4  207.0  165.8      7.6      8.2
+10_w3     4.0     4.0  107.6   66.0      1.0      1.0
+10_w4   345.4   369.2  152.0  148.8     34.8     31.2
+10_w5   118.4   121.2   13.8   19.6     10.0     10.0
+16_w1  2091.2  2059.4  120.8  116.2     43.2     48.0
+w1      278.4   306.2  151.2  145.0     20.2     33.0
+w2       69.0    67.2   50.4   72.4      1.2      0.8
+w3       17.4    15.6   11.2   13.0      0.2      0.2
+
+## 10_w3: FN by class x cause
+arm                              G0   SM
+cls        cause                        
+Pedestrian detected, no track   1.0  1.0
+           no detection         2.0  2.0
+           published as static  1.0  1.0
+## 10_w3: FP by kind
+arm                    G0    SM
+kind                           
+displaced 1-2.5 m     0.2   0.4
+no GT within 2.5 m  107.4  65.6
+
+## 16_w1: FN by class x cause
+arm                                G0     SM
+cls        cause                            
+Pedestrian detected, no track    38.0   35.4
+           displaced 1-2.5 m    171.0  191.4
+           no detection         101.0   99.6
+           published as static   91.0   93.2
+           swallowed / merged    59.0   54.2
+           track not published   45.2   45.0
+rider      detected, no track   146.4  132.8
+           displaced 1-2.5 m    563.8  573.8
+           no detection         193.0  189.0
+           published as static  348.6  285.2
+           swallowed / merged   281.2  308.4
+           track not published    5.0    0.4
+vehicle    detected, no track     6.8    6.4
+           displaced 1-2.5 m     12.6   17.4
+           no detection           6.6    5.2
+           published as static   21.8   21.6
+           swallowed / merged     0.2    0.4
+## 16_w1: FP by kind
+arm                   G0    SM
+kind                          
+displaced 1-2.5 m   34.2  39.4
+near GT <= 1 m       6.8   6.0
+no GT within 2.5 m  79.8  70.8
+
+## IDSW by kind x class
+arm                      G0    SM
+kind       cls                   
+reacquired Pedestrian  38.4  39.6
+           rider       19.0  25.0
+           vehicle     10.8   9.4
+replaced   Pedestrian   8.0   8.0
+           rider       20.2  29.0
+           vehicle     13.2  15.4
+swap       Pedestrian   5.4   5.0
+           rider        2.4   2.4
+           vehicle     15.2  11.6

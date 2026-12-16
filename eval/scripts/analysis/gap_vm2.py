@@ -14,7 +14,7 @@ FP  every unmatched published row: 'near GT <= 1 m' (a second object on an alrea
     'no GT within 2.5 m' (clutter); with box length and range from the robot.
 IDSW by kind (idsw_diag.py: swap / replaced / reacquired) and class.
 usage: gap_vm2.py [windows...]  -> eval/results/dev/vehmem2/gaps/{gap_fn.csv,gap_fp.csv,gap_idsw.csv,gap_vm2.log}"""
-import sys
+import os, sys
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -26,10 +26,9 @@ import coda_eval as CE   # noqa: E402
 import person_misses as PM   # noqa: E402
 from harness.metrics import EvalConfig, make_grid, sample_gt, sample_pred, _match   # noqa: E402
 from harness.tracks import objects   # noqa: E402
-D.N = Path(D.NR) / 'derived/sins_final/dev/vehmem2/coda'
+D.N = Path(D.NR) / os.environ.get('GAPN', 'derived/sins_final/dev/vehmem2/coda')
 OUT = Path('eval/results/dev/vehmem2/gaps')
-import os
-ARMS = ['G0', 'VM']; REPS = tuple(int(x) for x in os.environ.get('REPS', '1 2 3').split())
+ARMS = os.environ.get('GAPARMS', 'G0 VM').split(); REPS = tuple(int(x) for x in os.environ.get('REPS', '1 2 3').split())
 OUT = Path(os.environ.get('GAPOUT', str(OUT)))
 WS = sys.argv[1:] or ['w1', 'w2', 'w3', '10_w1', '10_w2', '10_w3', '10_w4', '10_w5', '16_w1']
 CAUSES = {1: 'no detection', 2: 'detected, no track', 3: 'track not published', 4: 'published as static', 5: 'displaced 1-2.5 m', 6: 'swallowed / merged'}
@@ -103,20 +102,20 @@ if __name__ == '__main__':
     L = []; p = lambda s: (L.append(s), print(s))
     def mean(df, keys):
         c = df.groupby(keys).size(); a = c.index.get_level_values('arm') if 'arm' in keys else None
-        return (c / (pd.Series(a, index=c.index).map(nrep) if a is not None else nrep['VM'])).round(1)
+        return (c / (pd.Series(a, index=c.index).map(nrep) if a is not None else nrep[ARMS[-1]])).round(1)
     p('# VM2 gaps (e3, merged, 1 m; all counts are the mean per rep, summed over the 9 dev windows)')
     p('\n## totals per arm'); nr = pd.Series(nrep); p(f'reps per arm: {nrep}'); p(pd.DataFrame({'FN': fn.groupby('arm').size() / nr, 'FP': fp.groupby('arm').size() / nr,
                                              'IDSW': ev.groupby('arm').size() / nr}).round(1).to_string())
     p('\n## FN by cause'); p(mean(fn, ['cause', 'arm']).unstack().fillna(0).to_string())
     p('\n## FN by class x FOV x moving'); p(mean(fn, ['cls', 'fov', 'moving', 'arm']).unstack().fillna(0).to_string())
-    p('\n## VM FN by class x cause'); p(mean(fn[fn.arm == 'VM'], ['cls', 'cause']).unstack().fillna(0).to_string())
-    p('\n## VM FN by FOV x cause'); p(mean(fn[fn.arm == 'VM'], ['fov', 'cause']).unstack().fillna(0).to_string())
+    p('\n## VM FN by class x cause'); p(mean(fn[fn.arm == ARMS[-1]], ['cls', 'cause']).unstack().fillna(0).to_string())
+    p('\n## VM FN by FOV x cause'); p(mean(fn[fn.arm == ARMS[-1]], ['fov', 'cause']).unstack().fillna(0).to_string())
     p('\n## FN by range bin'); fn['rbin'] = pd.cut(fn.rng, [0, 5, 10, 15, 20, 99]); p(mean(fn, ['rbin', 'arm']).unstack().fillna(0).to_string())
     p('\n## FN per window'); p(mean(fn, ['w', 'arm']).unstack().fillna(0).to_string())
     p('\n## FP by kind'); p(mean(fp, ['kind', 'arm']).unstack().fillna(0).to_string())
     p('\n## FP by state'); p(mean(fp, ['state', 'arm']).unstack().fillna(0).to_string())
     fp['lbin'] = pd.cut(fp.len.fillna(0), [-1, 1, 3, 6, 99], labels=['<1 m', '1-3 m', '3-6 m', '>6 m'])
-    p('\n## VM FP by kind x box length'); p(mean(fp[fp.arm == 'VM'], ['kind', 'lbin']).unstack().fillna(0).to_string())
+    p('\n## VM FP by kind x box length'); p(mean(fp[fp.arm == ARMS[-1]], ['kind', 'lbin']).unstack().fillna(0).to_string())
     p('\n## FP per window'); p(mean(fp, ['w', 'arm']).unstack().fillna(0).to_string())
     p('\n## IDSW by kind x class'); p(mean(ev, ['kind', 'cls', 'arm']).unstack().fillna(0).to_string())
     p('\n## IDSW per window'); p(mean(ev, ['w', 'arm']).unstack().fillna(0).to_string())

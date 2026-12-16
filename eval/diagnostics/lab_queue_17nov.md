@@ -2075,3 +2075,36 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
    - With 3 reps, only an effect of several points can be told apart from noise.
 - Next targets by size: parked bikes/scooters (16_w1), displaced boxes, and LiDAR-only pedestrians outside the camera FOV.
   Separately, the instability of 10_w3 and 16_w1 between identical runs inflates every A/B.
+
+## 92. SM (still-object shape memory) done and scored: not adopted
+- User OK typed in the lab session (15/12, AskUserQuestion "Sì, lancia"); it had also been given in the laptop session.
+- chain_stillmem_lab.sh, sins 55969c0, tracker md5 a77e4e18b2e0: 15/12 23:41 to 16/12 03:16.
+  - 55 SANITY OK, 0 fail. Reruns used: SM w1 r3, plus G0 w1 r4 from vehmem2.
+  - paper-v2 restored; nodes identical to the backup.
+  - Before the first run, 54 stale .done + _logs (SM_, SMr2_, SMr3_ from 17/11) were moved to
+    bags/final_scratch/stale_done_sm_1512. Not deleted.
+- Smoke counters (still memory):
+  - 10_w3: 3663 boxes given the shape, 287 pieces absorbed, 13 releases (229 moved ticks), 0 dropped, 702 left to a mover,
+    447 ms total.
+  - 10_w4: 3256 boxes given the shape, 149 pieces absorbed, 22 releases (361 moved ticks), 0 dropped, 734 left to a mover,
+    513 ms total.
+- Pairing, by order: SM r1..r5 against G0 r1 r2 r3 r4 r6 of dev/vehmem2. A symlink tree in the scratchpad renames G0r6 to r5;
+  rq_cmp REPS="1 2 3 4 5".
+  - e3: **21/45 (L 24), p 0.72, no**. Pooled MOTA G0 61.1, SM 61.3 (+0.2).
+    seq0 64.2->60.2, seq10 55.8->57.0, seq16 64.1->64.6. No e3 VETO: seq0 is not below the min of G0.
+  - pdprev: seq0 VETO (50.1->41.3); e3ib 21/45 -0.3; state 20/45 +0.3.
+  - All views: no.
+- Pooled per rep:
+  - SM MOTA 61.6 61.5 61.7 60.1 61.3; G0 60.4 60.9 58.0 62.4 63.6.
+  - Fresh G0 r7: 61.0, FP 1059, FN 3646, IDSW 177. It is inside the G0 spread (58.0-63.6).
+  - SM: FP 958-1118, FN 3642-3691, IDSW 105-186.
+- Gaps (gap_vm2.py with GAPN/GAPARMS, eval/results/dev/stillmem/gaps/sm_vs_g0.log). Means per rep, G0 then SM.
+  - Totals: FN 3661 / 3684, FP 1093 / 1022, IDSW 133 / 145.
+  - 10_w3 (truck): FP 108 -> 66, all "no GT within 2.5 m". The mechanism removes truck clutter, but e3 ignores that truck,
+    so this is FP only.
+  - 16_w1 (bike rack): rider FN published as static 349 -> 285, but swallowed 281 -> 308 and displaced 564 -> 574.
+    Window FN 2091 -> 2059 (-1.5%). IDSW 43 -> 48.
+  - seq0: w1 FN 278 -> 306 and IDSW 20 -> 33; w2 FP 50 -> 72. This is the seq0 loss.
+  - Moving-vehicle FN out of FOV: 95 -> 117. Rider IDSW: replaced 20 -> 29, reacquired 19 -> 25.
+- Lab latency p90, median per window: equal except 10_w5 (76 -> 99 ms) and 16_w1 (51 -> 71 ms). w1 reaches 175 ms in both arms.
+  Files: eval/results/dev/stillmem/{rq_cmp_sm.txt,counts.txt,latency.txt,gaps/}.
