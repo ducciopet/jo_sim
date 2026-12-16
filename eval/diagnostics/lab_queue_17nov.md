@@ -2108,3 +2108,36 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
   - Moving-vehicle FN out of FOV: 95 -> 117. Rider IDSW: replaced 20 -> 29, reacquired 19 -> 25.
 - Lab latency p90, median per window: equal except 10_w5 (76 -> 99 ms) and 16_w1 (51 -> 71 ms). w1 reaches 175 ms in both arms.
   Files: eval/results/dev/stillmem/{rq_cmp_sm.txt,counts.txt,latency.txt,gaps/}.
+
+## 93. SM2 (still memory round 2, sins 2ec9440) done and scored: not adopted, the seq 0 loss is still there
+- Approval: user OK typed in the lab session (16/12, AskUserQuestion "Sì, lancia"), on top of the laptop-session OK.
+- Run: chain_stillmem2_lab.sh, tracker md5 782809f4bbe4, 08:41-11:37. All 45 runs passed SANITY, 0 fail, no reruns used. paper-v2
+  was restored and its nodes match the backup. No stale S2 markers were present.
+- Smoke counters (still memory):
+  - 10_w3: 8301 shapes / 1003 absorbed / 67 releases / 1609 left to a mover / 1164 ms.
+  - 10_w4: 8827 / 483 / 94 / 1472 / 1433 ms.
+  - About 2-3x SM on every counter.
+- Rule: S2 r1..r5 against G0 r1 r2 r3 r4 r6 of dev/vehmem2, pairing as in SM. rq_cmp REPS="1 2 3 4 5".
+  - e3: **19/45 (L 26), p 0.88, no**. Pooled MOTA G0 61.1, S2 61.2 (+0.1).
+  - Per seq: seq0 64.2->59.9 (no e3 VETO), seq10 55.8->57.3, seq16 64.1->64.4.
+  - pdprev: seq0 VETO (50.1->42.0), and also VETO in pdprev/test (48.5->39.2).
+  - No view passes.
+- Pooled per rep:
+  - MOTA 62.4 / 61.8 / 62.0 / 58.5 / 61.2.
+  - FP 940-1303, FN 3626-3725, IDSW 119-172.
+- Gaps (eval/results/dev/stillmem2/gaps/s2_vs_g0.log). Mean per rep, G0 / SM / S2:
+  - Totals: FN 3661 / 3684 / 3661; FP 1093 / 1022 / 1053; IDSW 133 / 145 / 150.
+  - 10_w3: FP 108 / 66 / 67, all clutter (truck). FN unchanged at 4.
+  - 16_w1:
+    - FN 2091 / 2059 / 2045.
+    - Riders in FOV published as static: 340 / 274 / 281.
+    - Riders swallowed: 281 / 308 / 323.
+    - IDSW 43 / 48 / 60, mostly riders replaced: 5.4 / 6.8 / 18.4.
+  - w1 riders (the seq 0 loss):
+    - Riders in FOV "detected, no track" 18.8 / 48.8 / 44.2: the rider is detected but no track is within 1 m.
+    - Rider IDSW replaced 14.8 / 22.2 / 25.2.
+    - So the 2ec9440 fix (out-of-FOV parked bikes) does not touch the w1 loss: it is in FOV and the same in SM and S2.
+  - 10_w4 IDSW 34.8 / 31.2 / 22.0.
+- Lab latency p90, median per window, unchanged except 10_w5 76->96 ms. w1 median is 106 (G0 126). Max p90 175 ms. Max drop
+  1.17%.
+- Files: eval/results/dev/stillmem2/{rq_cmp_s2.txt,counts.txt,latency.txt,gaps/}.
