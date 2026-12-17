@@ -81,6 +81,29 @@ def doals_precision_recall():
     return dict(SINS_P=sp, SINS_R=sr, Dynablox_P=dp, Dynablox_R=dr)
 
 
+def jrdb_table(level='merged'):
+    """06 tab:res-jrdb: per rep, sums over the 6 JRDB seqs of the per-file coda_eval metrics (level 'merged' as the CODa
+    tables of make_final_tables.load), then MOTA, recall, precision, IDF1, IDSW; reported per rep and as the mean of reps.
+    SINS final_v2/jrdb/e3/{S2,S2r2,S2r3}_<seq>.json; Dynablox / M-detector laptop_baselines/jrdb/<m>{F,F2,F3}_<seq>.json."""
+    SEQ = 'clark0 clark1 forbes huangb packard2 tressider2'.split()
+    arms = {'SINS': [f'eval/results/final_v2/jrdb/e3/{t}_' + '{s}.json' for t in ('S2', 'S2r2', 'S2r3')],
+            'Dynablox': [f'eval/results/laptop_baselines/jrdb/dynablox{t}_' + '{s}.json' for t in ('F', 'F2', 'F3')],
+            'M-detector': [f'eval/results/laptop_baselines/jrdb/mdetector{t}_' + '{s}.json' for t in ('F', 'F2', 'F3')]}
+    out = {}
+    for a, pats in arms.items():
+        reps = []
+        for pat in pats:
+            ms = [json.load(open(R / pat.format(s=q)))['metrics'][level] for q in SEQ]
+            c = {k: sum(m[k] for m in ms) for k in ('fp', 'fn', 'idsw', 'num_gt', 'idtp', 'num_pred')}
+            tp = c['num_gt'] - c['fn']
+            reps.append(dict(MOTA=100 * (1 - (c['fp'] + c['fn'] + c['idsw']) / c['num_gt']), recall=100 * tp / c['num_gt'],
+                             precision=100 * tp / (tp + c['fp']), IDF1=200 * c['idtp'] / (c['num_gt'] + c['num_pred']), IDSW=c['idsw']))
+        for k in reps[0]:
+            for i, r in enumerate(reps): out[f'{a}_{k}_rep{i+1}'] = r[k]
+            out[f'{a}_{k}_MEAN'] = float(np.mean([r[k] for r in reps]))
+    return out
+
+
 if __name__ == '__main__':
     import sys
     for name in (sys.argv[1:] or [k for k, v in dict(globals()).items() if callable(v) and v.__module__ == '__main__']):
