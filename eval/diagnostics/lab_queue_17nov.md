@@ -2275,3 +2275,15 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
   paper-v2 binaries verified identical to bin_backup_paper_v2; reduced copy of the moving bag stopped at 2.1 GB (bags/forelab/, partial).
 - Input notes for the LOQ: lab profile needs depth/color/points (May adapter from raw depth); ForeLab depth is compressedDepth only;
   the robot mcap has no message index.
+
+## 102. D-state lapses of G0 (user 18/12: analysis first, then a proposed A/B; no runs)
+- eval/scripts/analysis/dlapse_g0.py -> eval/results/dev/analysis_17dec/dlapse_g0.{csv.gz,log}. G0 5 reps (vehmem2 1 2 3 4 6), e3 merged 1 m.
+- Moving GT rows missed within 1 s after a tick matched to a published DYNAMIC track P: 715.6/rep. What P is at the missed tick:
+  gap_returns 293 (P unmatched this tick, back within 2 s; 170 with no fused detection within 1 m, of which 123 last 0.1-0.3 s;
+  92 with a detection AND another track within 1 m), pub_far 154 (P published > 1 m away; 10_w4 119), lost 132,
+  int_other 92 (P dynamic/PD on /sins/tracker/tracks but not in the scored output; 10_w1 38: cause NOT verified),
+  int_static 44 (true D -> static lapse). Pedestrians 632 of 716.
+- Code (sins 220a266 tracker_node.cpp publish(), l.3585-3612): unmatched tracks are never published unless
+  track_publish_coasting_ticks > 0 (0 in G0); the switch and track_publish_coasting_established already exist.
+- Reading: "keep D through short motion lapses" can reach only ~44 FN/rep (~0.35 pt); coasting publication over 1-3 tick
+  detection gaps at most ~123-170 (~1-1.4 pt, before any FP cost). Both below the ~2-pt rep noise.
