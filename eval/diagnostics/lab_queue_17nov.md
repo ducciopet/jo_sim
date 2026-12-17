@@ -2236,3 +2236,13 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
 - Lab latency p90, median per window: unchanged (16_w1 51 / 51) except w1 126->154 (max 177; G0 max 176) and 10_w3
   90->100. Max drop 1.17%.
 - Files: eval/results/dev/racksplit/{rq_cmp_r.txt,counts.txt,latency.txt,rack_split_counter_16w1.txt,gaps/,swallow/}.
+
+## 97. What the "displaced 1-2.5 m" FN really are (G0, user question 17/12, analysis only)
+- User: the displaced-centre effect is not visible in the BEV videos. eval/scripts/analysis/gap_displaced.py re-splits the gap_vm2 cause on G0
+  (vehmem2 reps 1 2 3 4 6, 45 runs) -> eval/results/dev/racksplit/gaps/displaced_split_g0.{log,csv.gz}.
+- Of 1108.2 displaced FN per rep: 994.4 have the nearest 1-2.5 m box MATCHED to another GT (the agent has no box of its own, it sits next to a
+  correctly tracked neighbour); only 113.8 have an unmatched box nearby (true offset; vehicles 69, pedestrians 38). Consistent with only 255 displaced FP.
+- Neighbour-box FN: parked riders 673 (16_w1 rack 729 of all classes, w1 129), pedestrians 306 (moving 235, groups in 10_w2 / 16_w1).
+- The label "displaced" was misleading; it is a crowd/adjacency miss. User 17/12: rack bikes are a pathological case (geometric split not
+  realistic), out of scope. ForeLab recorded 15/12 (forelab/20261215, 2 seqs + mocap + video), to be processed.
+- Artifact "SINS Sviluppi" v2 updated (bars split, rack out of scope, ForeLab card).
