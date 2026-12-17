@@ -2246,3 +2246,12 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
 - The label "displaced" was misleading; it is a crowd/adjacency miss. User 17/12: rack bikes are a pathological case (geometric split not
   realistic), out of scope. ForeLab recorded 15/12 (forelab/20261215, 2 seqs + mocap + video), to be processed.
 - Artifact "SINS Sviluppi" v2 updated (bars split, rack out of scope, ForeLab card).
+
+## 98. Consolidated analysis of SINS and its limits (user request 17/12: 4 independent analyses compared)
+- eval/ANALYSIS_SINS_17dec.md (punk + LOQ eval/ANALYSIS_LOQ_17dec.md + subagents A, B; read-only, no runs).
+- Stage-first FN split (agent A, eval/scripts/analysis/fn_stage.py -> eval/results/dev/analysis_17dec/fn_stage_g0.csv.gz):
+  nothing 1438, own static track 1230, detection only 539, D/PD track 453 per rep (outside 16_w1: 512 / 544 / 248 / 265).
+- Corrects s.97: "displaced" FN are not explained by adjacency; 394 of 1108 have their own static track within 0.5 m.
+- Verdicts: pdprev seq 0 vetoes are real (SM/S2/RS FN above every G0 rep); XC is NOT in G0 (LOQ list wrong);
+  the dominant fixable limit is still agents without a class (544 FN outside the rack).
+- Artifact "SINS Sviluppi" v3: new sections 4 (how it works), 5 (limits in MOTA points), 6 (comparison).
