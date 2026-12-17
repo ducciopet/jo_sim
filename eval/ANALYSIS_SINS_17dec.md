@@ -105,7 +105,7 @@ Scripts: eval/scripts/analysis/{rows_g0.py, fp_clutter_cls.py, aa_rule.py}; outp
 Each number in this file and in the artifact "SINS Sviluppi" was re-checked against its source. Corrections:
 - rule threshold with 5 reps is 30/45 (p <= P19 = 0.026), not "~28/45" (computed from rq_cmp.py's P19);
 - V7b/c/d 9-14/27 (COORDINATION V7 row), not 10-14; seq 10 stereo fix 55.0 -> 57.6 is seq 10 only, 2 reps (seq10tc/SUMMARY.md);
-- rack spacing median 0.65 m (p25 0.47), not 0.34-0.55; YOLO 0.9 boxes vs 4.49 GT riders per stereo frame (re-measured);
+- rack spacing, all 16_w1 Bike/Scooter: median 0.65 m (p25 0.47). LOQ's 0.34-0.55 m is the median for the SWALLOWED bikes only (LOQ 100da69c; not re-measured here): both stand, each for its own population; YOLO 0.9 boxes vs 4.49 GT riders per stereo frame (re-measured);
 - low-point FN 278 (riders 203), not 230; "370 merged into another cluster" and "non-determinism from YOLO timing" were
   hypotheses, now marked not verified;
 - the 10_w3 truck is annotated (s.99). Verified as stated: V7e 16/27 59.1 -> 60.3 (COORDINATION Q5), XC 19/27 +0.7
