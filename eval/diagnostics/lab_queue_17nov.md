@@ -2263,3 +2263,8 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
 - Dev MOTA without rack bikes 67.1 (e3ib 69.2); without 16_w1 57.9.
 - A/A: false adopt 0.5%, but >= 1 veto in 40% of identical draws; pdprev seq 0 veto alone 3%.
 - Clutter FP: 10_w3 delivery truck IS annotated (our ignore disc, e3ib fixes it); ~220 FP our eval artefact, ~120 probable GT omissions, ~450 ours.
+
+## 100. Audit of every claim in the 17/12 analysis and artifact (user: never from memory)
+- All numbers re-checked against files; corrections listed in eval/ANALYSIS_SINS_17dec.md section 6 (rule 30/45, V7b/c/d 9-14/27,
+  rack spacing median 0.65 m, low-point FN 278, two hypotheses marked not verified). Artifact "SINS Sviluppi" v6.
+- Memory rule saved: verify every claim in data/code before writing it.

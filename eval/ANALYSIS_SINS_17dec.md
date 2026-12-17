@@ -30,7 +30,7 @@ Basis: G0 = sins c9bc2c7, profile coda_v4slg, CODa dev 9 windows, 5 reps (vehmem
 | D/PD track, match lost to a neighbour / unpublished | 453 | 265 |
 
 1. 16_w1 bike rack: still riders 1474 FN (~11.8 pts). 16_w1 = 50% of dev GT rows; MOTA without the rack riders
-   61.0 -> 67.1. Bikes 0.34-0.55 m apart, YOLO ~1 box per 4.5 bikes. Structural; out of scope (user 17/12).
+   61.0 -> 67.1. Nearest-neighbour distance of 16_w1 Bike/Scooter GT: median 0.65 m, p25 0.47 m; YOLO stereo 0.9 bicycle/motorbike boxes per frame vs 4.49 GT riders in view (verified on G0 16_w1 r1). Structural; out of scope (user 17/12).
    All four analyses agree. Pooled dev MOTA is half a rack metric: report it also without the rack.
 2. Still agents with no class (state): 1230 FN have their own track marked static, 544 outside the rack (~4.3 pts).
    10_w2: 3 standing pedestrians in FOV at 8-15 m, 98% missed for ~9 s each; parked vehicles in FOV 51% missed.
@@ -40,9 +40,9 @@ Basis: G0 = sins c9bc2c7, profile coda_v4slg, CODa dev 9 windows, 5 reps (vehmem
    despite ~44 LiDAR points (not sparsity). Partly fixable; measure onset delay first.
 4. FP 1093 (~8.7 pts): ~200 are ignore-disc artefacts (e3ib: 61.0 -> 62.8; 10_w3 truck 108 -> 11). Rest: fragments
    of large objects published D/PD (10_w1, 10_w2, 10_w4). Use e3ib for dev decisions.
-5. Run-to-run non-determinism: same binary 58.0-63.6 MOTA, 10_w3 16-278 errors. All tried effects (+0.5..0.8) are
+5. Run-to-run non-determinism: same binary 58.0-63.6 MOTA, 10_w3 FP 11-273 per rep (G0 e3 JSONs); cause not verified. All tried effects (+0.5..0.8) are
    below it.
-6. Minor: rows with 1-5 LiDAR points ~230 FN (structural); IDSW 133 (~1 pt).
+6. Minor: FN with 1-5 LiDAR points and nothing within 0.5 m ~278/rep (riders 203, ~2.2 pts; from fn_stage_g0); IDSW 133 (~1 pt).
 
 What the rejected experiments teach: only input/timing fixes won (scan leaf, seq 10 stereo time, gated cut).
 Memory (SM, VM) and geometric splits (RS) fix locally and break as much elsewhere: net ~0. Every cut costs identity
@@ -81,7 +81,7 @@ Scripts: eval/scripts/analysis/{rows_g0.py, fp_clutter_cls.py, aa_rule.py}; outp
 2. Moving pedestrians out of FOV (1009 FN): miss rate by time since the agent appears moving out of FOV 36% (0-0.5 s),
    26% (0.5-1), 19% (1-2), 14-15% after: onset delay ~125 FN/rep (~1 pt). Agents that walk out of the FOV while
    tracked: 7% missed (persistence works). Steady losses of agents born out of FOV: no detection within 0.5 m 370
-   (points merged into another cluster: 16_w1 173, 10_w2 80, 10_w5 74), static track 277, D/PD track near but match
+   (16_w1 173, 10_w2 80, 10_w5 74; cause NOT verified: merge into another cluster is a hypothesis), static track 277, D/PD track near but match
    lost 282, detection without track 79.
 3. Dev MOTA (e3, mean 5 reps): all 61.0; rack bike rows ignored 67.1 (65.7-69.7); without 16_w1 57.9; 16_w1 alone
    64.1. e3ib: 62.8 / 69.2 / 61.4. Seq 0 + 10 are harder than 16_w1 once the rack is removed.
@@ -100,3 +100,14 @@ Scripts: eval/scripts/analysis/{rows_g0.py, fp_clutter_cls.py, aa_rule.py}; outp
      w1 74): probable GT omissions (dataset), not verified frame by frame.
    - 304 short-lived or never classified (10_w2 140, w2 41): our clutter.
    Real FP of SINS ~ 450 clutter + 255 displaced + 49 near-GT.
+
+## 6. Audit of every claim (17/12, user: "non andare mai più a memoria")
+Each number in this file and in the artifact "SINS Sviluppi" was re-checked against its source. Corrections:
+- rule threshold with 5 reps is 30/45 (p <= P19 = 0.026), not "~28/45" (computed from rq_cmp.py's P19);
+- V7b/c/d 9-14/27 (COORDINATION V7 row), not 10-14; seq 10 stereo fix 55.0 -> 57.6 is seq 10 only, 2 reps (seq10tc/SUMMARY.md);
+- rack spacing median 0.65 m (p25 0.47), not 0.34-0.55; YOLO 0.9 boxes vs 4.49 GT riders per stereo frame (re-measured);
+- low-point FN 278 (riders 203), not 230; "370 merged into another cluster" and "non-determinism from YOLO timing" were
+  hypotheses, now marked not verified;
+- the 10_w3 truck is annotated (s.99). Verified as stated: V7e 16/27 59.1 -> 60.3 (COORDINATION Q5), XC 19/27 +0.7
+  (lab_queue 1855), LU 14/27 -0.8, V6 59.8 -> 43.7, VB FM/AP/SA, VM2 19/45 61.1 vs 60.9, SM3, RS, fast DBSCAN and
+  TensorRT (FUTURE_WORK), still vehicles in FOV 51% missed, still pedestrians in FOV outside 16_w1 98% missed.
