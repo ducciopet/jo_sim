@@ -2268,3 +2268,10 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
 - All numbers re-checked against files; corrections listed in eval/ANALYSIS_SINS_17dec.md section 6 (rule 30/45, V7b/c/d 9-14/27,
   rack spacing median 0.65 m, low-point FN 278, two hypotheses marked not verified). Artifact "SINS Sviluppi" v6.
 - Memory rule saved: verify every claim in data/code before writing it.
+
+## 101. ForeLab phase 2: approved here, then moved to the LOQ (17/12)
+- User OK typed in this session ("Sì, tutto") for ForeLab phase 2 on punk; shortly after, the user (LOQ session) moved all accuracy
+  evaluations to the LOQ; punk keeps SINS development. Only prep was done here, nothing run (COORDINATION row FL2):
+  paper-v2 binaries verified identical to bin_backup_paper_v2; reduced copy of the moving bag stopped at 2.1 GB (bags/forelab/, partial).
+- Input notes for the LOQ: lab profile needs depth/color/points (May adapter from raw depth); ForeLab depth is compressedDepth only;
+  the robot mcap has no message index.
