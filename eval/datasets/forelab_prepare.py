@@ -26,6 +26,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[1])]
 
 TS = get_typestore(Stores.ROS2_HUMBLE)
 DYN, HALF = 0.3, 0.5
+BASE_H = 0.373   # base_link above the floor (tf_static base_link -> base_footprint z = -0.373); mocap z is from the floor
 
 
 def yaw_q(w, x, y, z):
@@ -157,7 +158,7 @@ def write_gt(path, mocap, delta, odom_fn, T_base_cam, cam, t0, t1):
                 state = 'dynamic' if v > DYN else 'potentially_dynamic'
             bx, by, byaw = odom_fn(t)                                     # robot base in odom at t
             c, s = np.cos(byaw), np.sin(byaw); dx, dy = x - bx, y - by
-            pb = np.array([c * dx + s * dy, -s * dx + c * dy, z, 1.0]); pc = Tcb @ pb
+            pb = np.array([c * dx + s * dy, -s * dx + c * dy, z / 2 - BASE_H, 1.0]); pc = Tcb @ pb   # body centre, base_link z
             u, vv = (K @ pc[:3])[:2] / pc[2] if pc[2] > 0.5 else (-1, -1)
             fov = bool(pc[2] > 0.5 and 0 <= u < cam['w'] and 0 <= vv < cam['h'])
             rows.append(dict(t_ns=int(round(t * 1e9)), track_id=tid, x=x, y=y, z=z / 2, l=0.5, w=0.5, h=z, yaw=0.0,
@@ -190,7 +191,7 @@ def main():
     yo = info['heading']['yaw_base_from_jo']
     t0, t1 = max(scans[0], jo[0, 0] - d) + 0.5, min(scans[-1], jo[-1, 0] - d) - 0.5
     info['overlap_s'] = float(t1 - t0); info['scans_in_overlap'] = int(((scans >= t0) & (scans <= t1)).sum())
-    info['odom_msgs'] = write_odom(out / f'odom_{a.seq}', jo, d, yo, t0 - 0.5, t1 + 0.5)
+    info['odom_msgs'] = 'existing' if (out / f'odom_{a.seq}').exists() else write_odom(out / f'odom_{a.seq}', jo, d, yo, t0 - 0.5, t1 + 0.5)
     yawu = np.unwrap(jo[:, 4])
     odom_fn = lambda t: (np.interp(t + d, jo[:, 0], jo[:, 1]), np.interp(t + d, jo[:, 0], jo[:, 2]), np.interp(t + d, jo[:, 0], yawu) + yo)
     T_base_cam = chain(tfs, 'base_link', cam['frame'])
