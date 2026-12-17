@@ -103,8 +103,10 @@ def write_odom(out, jo, delta, yaw_off, t0, t1, rate=40.0):
     x, y = np.interp(tm, jo[:, 0], jo[:, 1]), np.interp(tm, jo[:, 0], jo[:, 2])
     yaw = np.interp(tm, jo[:, 0], np.unwrap(jo[:, 4])) + yaw_off
     vx_w, vy_w, wz = np.gradient(x, 1 / rate), np.gradient(y, 1 / rate), np.gradient(yaw, 1 / rate)
-    out = Path(out)
-    if out.exists(): raise SystemExit(f'{out} exists')
+    import shutil, tempfile
+    final = Path(out)
+    if final.exists(): raise SystemExit(f'{final} exists')
+    tmp = Path(tempfile.mkdtemp()); out = tmp / final.name   # sqlite cannot lock on the CIFS NAS: write locally, then copy
     with Writer(out, version=8) as w:
         co = w.add_connection('/odometry/filtered', Odom.__msgtype__, typestore=TS)
         ct = w.add_connection('/tf', TfM.__msgtype__, typestore=TS)
@@ -121,6 +123,7 @@ def write_odom(out, jo, delta, yaw_off, t0, t1, rate=40.0):
             tf = TfM(transforms=[TfS(header=H(stamp=st, frame_id='odom'), child_frame_id='base_link',
                                      transform=Tf(translation=V3(x=float(x[i]), y=float(y[i]), z=0.0), rotation=q))])
             w.write(ct, ns, TS.serialize_cdr(tf, TfM.__msgtype__))
+    shutil.copytree(out, final); shutil.rmtree(tmp)
     return len(t)
 
 
@@ -173,7 +176,12 @@ def main():
     ap.add_argument('--delta', type=float, default=None); ap.add_argument('--yaw-off', type=float, default=None)
     a = ap.parse_args(); out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     mocap = load_mocap(a.mocap); jo = mocap['Jo']
-    imu, scans, cam, tfs = load_robot(a.bag)
+    cache = out / f'{a.seq}_robot_cache.npz'        # reading the 31 GB bag over the NAS takes ~1 h: cache what we need
+    if cache.exists():
+        z = np.load(cache, allow_pickle=True); imu, scans, cam, tfs = z['imu'], z['scans'], z['cam'].item(), list(z['tfs'])
+    else:
+        imu, scans, cam, tfs = load_robot(a.bag)
+        np.savez(cache, imu=imu, scans=scans, cam=np.array(cam, dtype=object), tfs=np.array(tfs, dtype=object))
     info = dict(seq=a.seq, robot_scans=len(scans), robot_t=[float(scans[0]), float(scans[-1])],
                 mocap_t=[float(jo[0, 0]), float(jo[-1, 0])], camera=cam)
     info['sync'] = estimate_delta(jo, imu) if a.delta is None else dict(delta=a.delta, given=True)

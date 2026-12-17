@@ -24,7 +24,7 @@ paper-v2 (sins 220a266) is v1 + NW + C7, frozen for the paper. G0 adds the post-
 **L1. Parked bikes in the 16_w1 rack — ~1470 FN (30% of all errors), 1 window.**
 16_w1 alone has 2091 FN/rep (57% of all FN). Rider FN in FOV and still: 1709. Causes: displaced 1-2.5 m 695 (punk DISP:
 almost all are bikes without their own box next to a correctly matched neighbour, not offset boxes), static 385,
-swallowed 336, no track 168, no detection 210. LOQ diagnosis: bikes 0.34-0.55 m apart; 58% of the swallowed are merged
+swallowed 336, no track 168, no detection 210. LOQ diagnosis: the swallowed bikes have a GT neighbour at 0.34-0.55 m (medians per arm; all 16_w1 rack bikes: NN median 0.65 m, p25 0.47 m, punk 56b8d33a); 58% of the swallowed are merged
 in one LiDAR cluster, the rest have their own detection but the neighbour's track is the one matched; YOLO gives ~1
 box per 5 rack bikes (0.9 boxes vs 4.5 GT bikes in the image), so no mask can separate them. Type: mostly structural
 (sensor resolution + image overlap + annotation of each bike as an agent), partly an evaluation artefact (one 1 m gate
