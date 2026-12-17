@@ -2255,3 +2255,11 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
 - Verdicts: pdprev seq 0 vetoes are real (SM/S2/RS FN above every G0 rep); XC is NOT in G0 (LOQ list wrong);
   the dominant fixable limit is still agents without a class (544 FN outside the rack).
 - Artifact "SINS Sviluppi" v3: new sections 4 (how it works), 5 (limits in MOTA points), 6 (comparison).
+
+## 99. Follow-up analyses of s.98 (user OK 17/12, analysis only)
+- eval/ANALYSIS_SINS_17dec.md section 5; outputs eval/results/dev/analysis_17dec/ (rows_g0, fps_g0, fp_clutter_kind_g0, aa_rule.log, 10_w2 frames).
+- Still unclassified agents: YOLO never labels them (97% fused det without class), not class decay. 10_w2 = seated people behind planters.
+- Out-of-FOV onset delay ~125 FN/rep (~1 pt); walking out of FOV while tracked only 7% missed.
+- Dev MOTA without rack bikes 67.1 (e3ib 69.2); without 16_w1 57.9.
+- A/A: false adopt 0.5%, but >= 1 veto in 40% of identical draws; pdprev seq 0 veto alone 3%.
+- Clutter FP: 10_w3 delivery truck IS annotated (our ignore disc, e3ib fixes it); ~220 FP our eval artefact, ~120 probable GT omissions, ~450 ours.

@@ -68,3 +68,35 @@ Memory (SM, VM) and geometric splits (RS) fix locally and break as much elsewher
 1. 10_w2 three standing pedestrians: class history (YOLO miss vs decay). 2. Onset delay out of FOV. 3. Dev MOTA with
 and without the rack; e3ib as decision view. 4. A/A test of rq_cmp on existing G0 reps. If a run is wanted later:
 XC on top of G0.
+
+## 5. Follow-up analyses (user OK 17/12 "fai le analisi"; G0 5 reps, no runs)
+Scripts: eval/scripts/analysis/{rows_g0.py, fp_clutter_cls.py, aa_rule.py}; outputs eval/results/dev/analysis_17dec/.
+
+1. Still agents without a class (in FOV, outside 16_w1, own static track): 295 FN/rep. The fused detection is there
+   but carries NO class in 97% of the rows, and the track never had a class: it is not the 3-tick decay, YOLO never
+   labels them. 10_w2 ids 7/8/9 (h 1.1-1.3 m): people seated at tables behind the planters, mostly occluded
+   (frames front/stereo_10w2_t12.jpg); YOLO sees 0-2 of the 5 pedestrians in view. Parked vehicles in FOV (10_w1, w2,
+   194 rows/rep): no class either. Not a tracker fix: camera recall (occlusion, seated, parked); by design an
+   unclassified still object is static.
+2. Moving pedestrians out of FOV (1009 FN): miss rate by time since the agent appears moving out of FOV 36% (0-0.5 s),
+   26% (0.5-1), 19% (1-2), 14-15% after: onset delay ~125 FN/rep (~1 pt). Agents that walk out of the FOV while
+   tracked: 7% missed (persistence works). Steady losses of agents born out of FOV: no detection within 0.5 m 370
+   (points merged into another cluster: 16_w1 173, 10_w2 80, 10_w5 74), static track 277, D/PD track near but match
+   lost 282, detection without track 79.
+3. Dev MOTA (e3, mean 5 reps): all 61.0; rack bike rows ignored 67.1 (65.7-69.7); without 16_w1 57.9; 16_w1 alone
+   64.1. e3ib: 62.8 / 69.2 / 61.4. Seq 0 + 10 are harder than 16_w1 once the rack is removed.
+4. A/A of rq_cmp (G0 vs G0, bootstrap 5000 draws 5 vs 5): false ADOPT 0.4-2% per view (0.5% on e3 with no veto):
+   the sign test is conservative. But at least one veto among the 21 checks fires in 40% of identical draws
+   (seq 16 ~22% per view, driven by G0 r3; seq 0 e3/test 18%); 2-vs-3 splits: 7/10 with a veto. pdprev seq 0 alone:
+   3%, so the SM/S2/RS pdprev seq 0 vetoes stand, but the veto rule as a whole is unreliable: require a veto in >= 2
+   views or a bootstrap p.
+5. Clutter FP ("no GT within 2.5 m", 788/rep):
+   - 365 lie on an ANNOTATED object's box (pickup 129, delivery truck 101, pedestrian 70). About 220 of them are
+     annotated objects in our ignore regions (still out of FOV / out of range) whose pieces fall outside the 1 m
+     ignore disc: an artefact of OUR evaluation, removed by e3ib (FP 1093 -> 873; 10_w3 108 -> 11). The 10_w3
+     delivery truck IS annotated (correcting "unannotated truck" in earlier notes). The other ~145 are extra pieces
+     of scored large vehicles (fragmentation, ours).
+   - 119 YOLO-classified, living > 3 s, no annotation nearby (truck 58, bicycle 42, person 17; ~8 tracks/rep,
+     w1 74): probable GT omissions (dataset), not verified frame by frame.
+   - 304 short-lived or never classified (10_w2 140, w2 41): our clutter.
+   Real FP of SINS ~ 450 clutter + 255 displaced + 49 near-GT.
