@@ -36,6 +36,29 @@ def ignorebox_baselines():
     return out
 
 
+def pdprev_verdicts():
+    """06 l.25 'Scoring also the still agents outside the camera view (previously observable) lowers the MOTA of every
+    method (SINS 55.6 -> 44.5; trackers trained on CODa 53.8-65.7 -> 45.0-53.7) and changes none of the paired
+    comparisons': pooled MOTA and make_final_tables.verdict, view e3 vs pdprev, all frames, CODa 2/3/18 (9 windows).
+    SINS S2/S2r2/S2r3: jo_sim eval/results/final_v2/coda_new/{e3,pdprev}; baselines: NAS eval_final/coda_new/{e3,pdprev}."""
+    import sys; sys.path.insert(0, str(R / 'eval/scripts/analysis'))
+    import make_final_tables as T
+    W = ['2_w1', '2_w2', '2_w3', '2_w4', '3_w1', '3_w2', '18_w1', '18_w2', '18_w3']
+    Wb = ['coda' + w for w in W]
+    S = R / 'eval/results/final_v2/coda_new'; B = Path('/mnt/nas-imperatore/datasets_SINS/derived/baselines_ext/eval_final/coda_new')
+    out = {}
+    for view in ('e3', 'pdprev'):
+        a = T.pooled(S / view, ['S2', 'S2r2', 'S2r3'], W)
+        out[f'SINS_{view}_mota'] = float(np.mean([r['mota'] for r in a]))
+        for tag in ('EMMC', 'EM', 'ST', 'CPZ10', 'DFM', 'DBXF', 'MDETF'):
+            b = T.pooled(B / view, [tag], Wb)
+            if not b: continue
+            v = T.verdict(a, b, W)
+            out[f'{tag}_{view}_mota'] = b[0]['mota']; out[f'{tag}_{view}_wins'] = v['wins']; out[f'{tag}_{view}_psign'] = v['p_sign']
+            out[f'{tag}_{view}_verdict'] = {'migliore': 1, 'comparabile': 0, 'peggiore': -1}[v['verdict']]
+    return out
+
+
 if __name__ == '__main__':
     import sys
     for name in (sys.argv[1:] or [k for k, v in dict(globals()).items() if callable(v) and v.__module__ == '__main__']):
