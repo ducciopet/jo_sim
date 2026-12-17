@@ -2193,3 +2193,46 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
   - Run: NAS derived/sins_final/dev/stillmem3/coda/S3dbg/16_w1_r1/.
   - CSV: S3dbg/16_w1_r1_tracks.csv, 156119 lines, verified with cmp. The local copy is bags/coda/runs/dbg_S3dbg_16_w1.csv.
 - The analysis is done on the LOQ.
+
+## 96. RS (rack split, sins a7ea8dd, coda_v7rs) done and scored: pdprev seq0 VETO, swallowed riders unchanged; not adopted
+- Approval: user OK typed in the lab session, 17/12 (AskUserQuestion "Sì, lancia"), on top of the LOQ-session OK.
+- Run: chain_racksplit_lab.sh, 01:03-04:00.
+  - Build: tracker md5 31c957ab1d56 (as S3), detector md5 4eabc200e17e.
+  - 45 SANITY OK, 0 fail, no reruns used.
+  - paper-v2 restored (220a266); nodes differing from the backup: none.
+  - Profile check: coda_v7rs differs from coda_v4slg only by rack_split_min_width 0.9 in dbscan_detector.yaml.
+- Smoke 16_w1 r1: "rack split: 17 of 400 rack-class objects cut into 36 parts".
+  - The last print per rep on 16_w1 (r1-r5): 17/400->36, 18/400->38, 17/200->36, 17/300->36, 19/400->40.
+  - So about 17-19 objects are cut per window.
+- Rule: R r1..r5 against G0 r1 r2 r3 r4 r6 (rq_cmp_r.txt).
+  - e3: **24/45 (L 21), p 0.38, no**.
+    - Pooled MOTA G0 61.1, R 61.9 (+0.8).
+    - Median per-rep MOTA G0 60.9, R 62.1.
+    - Per seq: seq0 64.2->61.6, seq10 55.8->57.7, seq16 64.1->65.1.
+  - **pdprev seq0 VETO** (50.1->44.3), and also in pdprev/test (48.5->42.7). No other veto.
+  - No view passes: e3/test 21, e3ib 23, state 24.
+- Per rep:
+  - MOTA 62.1 / 61.1 / 61.6 / 62.6 / 62.1.
+  - FP 935-1091, FN 3548-3667, IDSW 140-174.
+- Gaps (gaps/r_vs_g0.log). Mean per rep, G0 / S3 / R:
+  - Totals: FN 3661 / 3596 / 3618; FP 1093 / 1065 / 1001; IDSW 133 / 133 / 153.
+  - 16_w1 riders in FOV:
+    - Swallowed: 281 / 325 / 303.
+    - Published as static: 340 / 273 / 271.
+    - Detected, no track: 145 / 122 / 116.
+  - 16_w1 swallowed riders per rep:
+    - G0: 324 / 317 / 144 / 309 / 312.
+    - R: 290 / 313 / 300 / 312 / 298.
+    - So the rack split does not change the swallow.
+  - 16_w1 IDSW 43 / 42 / **69**: rider swaps 1.8->11.0, rider replaced 5.4->15.6. The cut parts trade identities.
+  - 10_w3 clutter FP 108 / 96 / **18**: the big drop is on the 10_w3 truck, not on the rack. Worth a look: the truck
+    seems to be a rack-class object for the cut.
+  - w1 riders: unchanged (detected, no track 18.8 / 18.8 / 19.6).
+- swallow_diag.py (swallow/swallow.log), 16_w1, G0 vs R:
+  - 'own' detection: 132 / 136 / 30 / 130 / 128 vs 127 / 136 / 136 / 133 / 135. Unchanged: the rider still has its own
+    detection but no own track.
+  - 'shared' detection: about 180 vs about 170. Slightly fewer merged at the detector.
+  - Swallower box length 1-2 m: about 135 vs about 115. Slightly fewer.
+- Lab latency p90, median per window: unchanged (16_w1 51 / 51) except w1 126->154 (max 177; G0 max 176) and 10_w3
+  90->100. Max drop 1.17%.
+- Files: eval/results/dev/racksplit/{rq_cmp_r.txt,counts.txt,latency.txt,rack_split_counter_16w1.txt,gaps/,swallow/}.

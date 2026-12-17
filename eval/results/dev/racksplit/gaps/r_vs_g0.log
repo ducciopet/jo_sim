@@ -1,0 +1,103 @@
+# R (5 reps) vs S3 (5) vs G0 (vehmem2 reps 1 2 3 4 6); mean per rep, e3 merged 1 m
+
+## totals
+         FN      FP   IDSW
+arm                       
+G0   3660.6  1092.8  132.6
+S3   3596.0  1064.6  133.4
+R    3618.4  1000.8  153.4
+
+## FN by cause
+arm                      G0      S3       R
+cause                                      
+detected, no track    329.0   306.6   286.0
+displaced 1-2.5 m    1108.2  1122.0  1142.4
+no detection          466.6   456.0   461.2
+published as static  1019.8   946.4   981.8
+swallowed / merged    601.6   637.6   618.8
+track not published   135.4   127.4   128.2
+
+## FP by kind
+arm                    G0     S3      R
+kind                                   
+displaced 1-2.5 m   255.2  256.0  292.0
+near GT <= 1 m       49.4   44.4   40.8
+no GT within 2.5 m  788.2  764.2  668.0
+
+## errors per window FN / FP / IDSW
+arm     FN_G0   FN_S3    FN_R  FP_G0  FP_S3   FP_R  ID_G0  ID_S3  ID_R
+w                                                                     
+10_w1   173.8   159.0   180.4  278.8  245.4  292.4   14.4   20.6  13.6
+10_w2   563.0   567.4   572.8  207.0  187.8  169.0    7.6    7.6   5.4
+10_w3     4.0     4.0     4.0  107.6   95.8   18.0    1.0    1.0   1.0
+10_w4   345.4   350.6   368.4  152.0  176.8  148.2   34.8   32.4  29.2
+10_w5   118.4   116.4   116.2   13.8   13.4   13.2   10.0    9.6  10.0
+16_w1  2091.2  2036.2  2011.8  120.8  118.4  115.8   43.2   42.4  69.0
+w1      278.4   277.6   276.6  151.2  121.0  150.0   20.2   18.0  24.6
+w2       69.0    69.6    72.6   50.4   88.0   83.0    1.2    1.4   0.6
+w3       17.4    15.2    15.6   11.2   18.0   11.2    0.2    0.4   0.0
+
+## 16_w1: rider FN by fov x cause
+arm                           G0     S3      R
+fov   cause                                   
+False detected, no track     1.2    0.6    0.8
+      displaced 1-2.5 m      1.4    1.4    0.0
+      no detection          27.0   27.0   27.0
+      published as static    8.6    9.2   10.2
+      track not published    1.6    1.6    2.0
+True  detected, no track   145.2  121.6  116.2
+      displaced 1-2.5 m    562.4  555.8  559.4
+      no detection         166.0  162.0  162.6
+      published as static  340.0  273.2  270.6
+      swallowed / merged   281.2  324.8  302.6
+      track not published    3.4    0.8    0.0
+## 16_w1: FP by kind
+arm                   G0    S3     R
+kind                                
+displaced 1-2.5 m   34.2  43.2  43.6
+near GT <= 1 m       6.8   6.6  12.8
+no GT within 2.5 m  79.8  68.6  59.4
+## 16_w1: IDSW by kind x class
+arm                      G0    S3     R
+kind       cls                         
+reacquired Pedestrian  14.2  12.4  13.4
+           rider       12.2  12.4  15.8
+           vehicle      1.6   2.2   3.4
+replaced   Pedestrian   3.4   4.2   3.6
+           rider        5.4   4.2  15.6
+           vehicle      0.2   0.0   0.6
+swap       Pedestrian   3.4   4.0   3.6
+           rider        1.8   1.6  11.0
+           vehicle      1.0   1.4   2.0
+
+## w1: rider FN by fov x cause
+arm                           G0     S3      R
+fov   cause                                   
+False published as static    0.4    1.2    1.2
+      track not published    0.8    0.4    0.4
+True  detected, no track    18.8   18.8   19.6
+      displaced 1-2.5 m    131.4  133.0  129.8
+      no detection          16.2   15.0   16.4
+      published as static   22.0   21.0   19.2
+      swallowed / merged    55.0   54.0   57.2
+      track not published    6.4    6.2    6.0
+## w1: FP by kind
+arm                    G0    S3      R
+kind                                  
+displaced 1-2.5 m    26.8  21.6   27.6
+near GT <= 1 m        2.0   1.8    3.0
+no GT within 2.5 m  122.4  97.6  119.4
+## w1: IDSW by kind x class
+arm                   G0    S3     R
+kind       cls                      
+reacquired rider     4.8   4.6   6.2
+replaced   rider    14.8  12.8  17.2
+           vehicle   0.0   0.2   0.0
+swap       rider     0.6   0.4   1.2
+
+## 16_w1 swallowed riders per rep (FN cause swallowed / merged, class rider)
+k        1      2      3      4      5      6
+arm                                          
+G0   324.0  317.0  144.0  309.0    NaN  312.0
+R    290.0  313.0  300.0  312.0  298.0    NaN
+S3   330.0  325.0  321.0  330.0  318.0    NaN
