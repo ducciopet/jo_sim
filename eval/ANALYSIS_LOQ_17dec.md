@@ -17,7 +17,7 @@ One pipeline, one YOLO per camera, LiDAR always on:
    states: dynamic (D), potentially dynamic (PD = movable class at rest), static; tracks of movable classes persist
    out of the FOV.
 paper-v2 (sins 220a266) is v1 + NW + C7, frozen for the paper. G0 adds the post-freeze dev line: scan leaf + gated cut
-(V7e), exit class, seq 10 stereo time correction. All later switches (VM, SM, RS) are off in G0.
+(V7e) and the seq 10 stereo time correction. All later switches (VM, SM, RS) are off in G0. [Corrected 17/12 after the punk comparison 52e0f9b3: exit class (track_exit_class_heir) is NOT in coda_v4slg.]
 
 ## 2. Limits ranked by metric cost (per rep, 9 dev windows, ~4890 errors)
 
