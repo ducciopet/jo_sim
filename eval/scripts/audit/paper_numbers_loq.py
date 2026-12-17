@@ -59,6 +59,28 @@ def pdprev_verdicts():
     return out
 
 
+def doals_precision_recall():
+    """06 l.108 'SINS matches the point precision of Dynablox (97.4 against 96.9%) but recalls 62.0% against 85.3%':
+    per-scan point P and R, mean over the 10 scans of a seq, then over the 8 seqs, then over reps (the scanmean pooling of
+    the table, doals_pooling.py). SINS: final_v2/doals/doals_d/{S2,S2r2,S2r3}_<seq>.json scans tp/fp/fn;
+    Dynablox: NAS baselines_ext/dynablox/doals/rep{1,2,3}/<seq>/scores.csv point_TP/FP/FN."""
+    import sys; sys.path.insert(0, str(R / 'eval/scripts/analysis'))
+    import csv, os; cwd = os.getcwd(); os.chdir(R)
+    src = open(R / 'eval/scripts/analysis/doals_pooling.py').read().split('M = {')[0]
+    g = {}; exec(src, g); os.chdir(cwd)
+    def pr(reps):
+        P, Rc = [], []
+        for Rr in reps:
+            A = {q: np.array(Rr[q], float) for q in g['SEQ']}
+            P.append(np.mean([np.mean([t / (t + f) if t + f else np.nan for t, f, _ in A[q]]) for q in g['SEQ']]))
+            Rc.append(np.mean([np.mean([t / (t + n) if t + n else np.nan for t, _, n in A[q]]) for q in g['SEQ']]))
+        return 100 * np.mean(P), 100 * np.mean(Rc)
+    os.chdir(R)
+    sp, sr = pr([g['sins'](t) for t in ('S2', 'S2r2', 'S2r3')]); dp, dr = pr([g['dynablox'](k) for k in (1, 2, 3)])
+    os.chdir(cwd)
+    return dict(SINS_P=sp, SINS_R=sr, Dynablox_P=dp, Dynablox_R=dr)
+
+
 if __name__ == '__main__':
     import sys
     for name in (sys.argv[1:] or [k for k, v in dict(globals()).items() if callable(v) and v.__module__ == '__main__']):
