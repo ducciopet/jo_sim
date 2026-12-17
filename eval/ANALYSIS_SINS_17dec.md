@@ -111,3 +111,13 @@ Each number in this file and in the artifact "SINS Sviluppi" was re-checked agai
 - the 10_w3 truck is annotated (s.99). Verified as stated: V7e 16/27 59.1 -> 60.3 (COORDINATION Q5), XC 19/27 +0.7
   (lab_queue 1855), LU 14/27 -0.8, V6 59.8 -> 43.7, VB FM/AP/SA, VM2 19/45 61.1 vs 60.9, SM3, RS, fast DBSCAN and
   TensorRT (FUTURE_WORK), still vehicles in FOV 51% missed, still pedestrians in FOV outside 16_w1 98% missed.
+
+## 7. Re-check of the versions table against verdict files (17/12, permanent rule: docs are leads, not sources)
+- XC: eval/results/dev/exitclass/coda/exitclass_verdict.json 'rule': 19/27 p 0.026, 58.4 -> 59.1, no veto. OK.
+- LU (V4): eval/results/dev/lateunique/lateunique_verdict.log: 14/27, 58.6 -> 57.8 (-0.9), seq 16 VETO. Corrected (was -0.8, no veto).
+- V7b/c/d: NAS dev/scanleaf{2,3,4}_dell/scanleaf_verdict_{SLW,SLWF,SLX,SLXF,SLXR}.log: 10, 9, 11, 10, 14/27; seq 16 veto in e3 for
+  SLW/SLWF/SLX/SLXF, SLXR (V7d) only in e3/test. Corrected wording.
+- V7e: NAS dev/cutgate_dell/scanleaf_verdict_SLG.log: 16/27, 59.1 -> 60.3, no veto. OK.
+- V6: eval/results/dev/retrofusion_sf_dell/retrofusion_verdict.log: 4/27, 59.8 -> 43.7, veto seq 0/10/16. OK.
+- VB: eval/results/dev/vehbox/rq_cmp_vb.txt: FM 2/27 -11.4 veto all; AP 10/27 +0.0; SA 14/27 -0.9 veto seq 10. OK.
+- VM2: eval/results/dev/vehmem2/rq_cmp_vm2_5reps.txt: 19/45, 61.1 vs 60.9. OK.
