@@ -45,9 +45,9 @@ fixable where the class exists but is lost (class hand-over at fragment/merge, e
 where the camera never saw the agent. Next: on 10_w2, split the 281 by 'ever classified' vs 'never classified'.
 
 **L4. Clutter FP — 788 'no GT within 2.5 m'.**
-Top windows 10_w1 279, 10_w2 207, 10_w4 152, w1 151; 10_w3 is 16-273 per rep, driven by pieces of an unannotated 9.8 m
-delivery truck out of FOV (ignored in e3 only as a 1 m disc; with the box ignore, view e3ib, its std drops 121 -> 4).
-Type: partly evaluation artefact (unannotated objects, ignore regions), partly method (fragments of large objects
+Top windows 10_w1 279, 10_w2 207, 10_w4 152, w1 151; 10_w3 is 16-273 per rep, driven by pieces of a 9.8 m
+delivery truck (annotated; punk 2f5ffeeb) out of FOV (ignored in e3 only as a 1 m disc; with the box ignore, view e3ib, its std drops 121 -> 4).
+Type: partly evaluation artefact (1 m ignore disc on a large annotated truck; punk split: ~220 artefact, ~120 probable GT omissions, ~450 ours), partly method (fragments of large objects
 published as PD/D). Next: e3ib as the main dev view for A/Bs (it removes the largest noise source), then fragment
 audit on 10_w1.
 
