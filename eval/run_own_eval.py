@@ -30,7 +30,7 @@ import numpy as np
 
 from harness.gt_mocap import fit_alignment, gt_tracks, tracks_to_mocap
 from harness.metrics import EvalConfig, evaluate
-from harness.ros_io import load_mocap, load_obstacles, load_odometry, load_track_classes
+from harness.ros_io import load_mocap, load_mocap_posestamped, load_obstacles, load_odometry, load_track_classes
 from harness.tracks import write_tracks
 
 REPO = Path(__file__).resolve().parents[1]
@@ -68,6 +68,12 @@ def main():
     ap.add_argument('--methods', nargs='+', default=['v1', 'v2'])
     ap.add_argument('--out', default=str(REPO / 'eval' / 'results' / 'own'))
     ap.add_argument('--person-body', default='person')
+    ap.add_argument('--person-prefix', default=None,
+                    help="score EVERY mocap body whose name starts with this prefix as a person (ForeLab: Casco_, 5 helmets); "
+                         "overrides --person-body")
+    ap.add_argument('--mocap-format', default='rigid_bodies', choices=['rigid_bodies', 'posestamped'],
+                    help="rigid_bodies: May lab (/rigid_bodies, dirs *_<YYYYmmdd_HHMM>_0); posestamped: ForeLab "
+                         "(/<Body>/pose, dirs *_<YYYYmmdd_HHMMSS>)")
     ap.add_argument('--robot-body', default='JO')
     ap.add_argument('--dyn-speed', type=float, nargs='+', default=[0.3],
                     help='GT dynamic threshold(s) [m/s]; the first is the main one, the rest a sensitivity sweep')
@@ -92,9 +98,14 @@ def main():
 
     mocap = {}
     for d in sorted(Path(args.mocap).iterdir()):
-        m = re.search(r'(\d{8}_\d{4})_0$', d.name)
-        if m and d.is_dir():
-            mocap[m.group(1)] = load_mocap(d)
+        if args.mocap_format == 'rigid_bodies':
+            m = re.search(r'(\d{8}_\d{4})_0$', d.name)
+            if m and d.is_dir():
+                mocap[m.group(1)] = load_mocap(d)
+        else:
+            m = re.search(r'(\d{8}_\d{6})$', d.name)
+            if m and d.is_dir():
+                mocap[m.group(1)] = load_mocap_posestamped(d)
 
     # ROI = mocap capture volume actually observed (all bodies, all sequences) + margin
     allxy = np.concatenate([b[:, 1:3] for bodies in mocap.values() for b in bodies.values()])
@@ -138,7 +149,9 @@ def main():
 
             per_mode = {m: {} for m in args.label_modes}
             for thr in args.dyn_speed:
-                gt, ids = gt_tracks({args.person_body: mocap[s][args.person_body]}, dyn_speed=thr)
+                persons = ({k: v for k, v in mocap[s].items() if k.startswith(args.person_prefix)} if args.person_prefix
+                           else {args.person_body: mocap[s][args.person_body]})
+                gt, ids = gt_tracks(persons, dyn_speed=thr)
                 if thr == args.dyn_speed[0]:
                     (seq_dir / 'gt').mkdir(parents=True, exist_ok=True)
                     write_tracks(gt, seq_dir / 'gt' / 'tracks.csv')

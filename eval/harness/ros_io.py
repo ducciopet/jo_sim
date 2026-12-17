@@ -108,6 +108,21 @@ def load_track_classes(bag, topic='/sins/tracker/tracks'):
                     out[(t, int(d.id.split('_')[-1]))] = k[0]
     return out
 
+def load_mocap_posestamped(bag):
+    """ForeLab Qualisys (15/12/2026): one geometry_msgs/PoseStamped topic per body, /<Body>/pose
+    -> {body name: array [t_s, x, y, z, yaw]}, as load_mocap (invalid samples: NaN or the all-zero pose, dropped)."""
+    bodies = {}
+    with AnyReader([Path(bag)], default_typestore=typestore()) as r:
+        cs = [c for c in r.connections if c.topic.endswith('/pose') and c.msgtype == 'geometry_msgs/msg/PoseStamped']
+        for c, _, raw in r.messages(cs):
+            m = r.deserialize(raw, c.msgtype)
+            p, q = m.pose.position, m.pose.orientation
+            if not np.isfinite([p.x, p.y, p.z, q.w]).all() or (p.x == 0 and p.y == 0 and p.z == 0):
+                continue
+            bodies.setdefault(c.topic.split('/')[1], []).append((stamp_ns(m.header) / 1e9, p.x, p.y, p.z, yaw_from_quat(q)))
+    return {k: np.array(sorted(v)) for k, v in bodies.items()}
+
+
 def load_odometry(bag, topic='/odometry/filtered'):
     """nav_msgs/Odometry -> array [t_s, x, y, yaw] (child frame in header frame)."""
     out = []
