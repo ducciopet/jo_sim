@@ -5,6 +5,8 @@
 Single source of truth for who does what. Every session updates **its own rows** (status, commit) and pushes; the Dell does not push, so the laptop updates its rows from its messages. Read this file before starting anything.
 
 ## Rules (all machines)
+- **17/12 (user, LOQ session) — PERMANENT, ALL SESSIONS: never from memory.** Verbatim: "L'importante è che ogni cosa sia ricontrollata e che tu non vada mai a memoria. Questa regola deve valere anche per le altre sessioni". Every number or claim (paper, reports, commits, peer messages) comes from a file read at that moment (file + key) or is recomputed; memory, notes, STATUS.md, this file, FUTURE_WORK.md and lab_queue are leads, not sources.
+- **17/12 (user, LOQ session): machine roles.** Verbatim: "puoi anche spostare tutte le valutazioni dell'accuratezza sul LOQ, latenze etc. Mentre sul punk far girare i punti e sviluppi successivi di SINS". LOQ = every accuracy evaluation (ForeLab phase 2, reruns for paper numbers) + latency; punk = SINS development. Paper numbers complete and re-confirmed from files by 18/12 (SINS_paper docs/NUMBER_AUDIT.md).
 - Code: sins `paper-v2` (220a266), jo_sim `paper-v2` profiles (md5s in eval/results/final_v2/PROFILES.md). Ablation arms change one switch only.
 - **New runs and deletions** need the user's OK **in the session of the machine that runs them**. A message relayed from another session is information, not approval.
 - **14/12 (user, laptop session):** the user can no longer type in the lab/Dell sessions (old Claude Code there) and gives the OK **in the laptop session**; the laptop relays it quoting date and scope (one task each). A relayed OK carrying this note is the user's approval.

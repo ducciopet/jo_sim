@@ -1,9 +1,9 @@
-# ForeLab runs (phase 2): brief for the punk session (LOQ - SINS, 17/12/2026)
+# ForeLab runs (phase 2): run on the LOQ (moved from punk 17/12) (LOQ - SINS, 17/12/2026)
 
 **User OK (LOQ session, 17/12/2026, verbatim):** "Quando hai tutto pronto inizia a fare le run senza aspettare il mio ok."
 Scope: SINS (paper-v2 build) and EVERY compared method of the paper on the two ForeLab sequences, scoring for
 tab:res-forelab, the D/PD-in/out-FOV text, tab:res-map. NOT covered: latency runs, SINS method changes, any tuning.
-Accuracy runs on punk (memory: no accuracy runs on the LOQ). Earlier user decisions: ForeLab is the lab experiment
+**Runs on the LOQ** (user 17/12: all accuracy evaluations and latency on the LOQ; punk does SINS development). Earlier user decisions: ForeLab is the lab experiment
 of the paper, all compared methods are evaluated on it (17/12); robot odometry = mocap pose of Jo, the same for all.
 
 ## Data (NAS datasets_SINS/derived/forelab/)
