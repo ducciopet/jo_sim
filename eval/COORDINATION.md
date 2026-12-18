@@ -118,3 +118,11 @@ Single source of truth for who does what. Every session updates **its own rows**
 - Scoring: run_own_eval.py, posestamped, Casco_, Jo, person, dyn 0.3. Outputs in bags/forelab_loq/eval/.
   - IDF1 is low by construction: 5 GT ids of 10 min each vs fragmented tracks; the evaluator is the same for all methods.
 - Pending for the morning: Xu+YOLO adapter (aligned depth); the CP family (needs the unimt image); tab:res-map.
+- 05:00 Disk full overnight (8 GB free). Effects: M-det F2 steady truncated, F3 empty; LV-DOT never started. The image swap was stopped before docker load.
+  - Fix: M-det bags and the reduced bags moved to NAS derived/forelab/{runs_loq,reduced_loq} with md5 checks, then symlinked.
+- 05:40 DECISION, ForeLab odometry: Dynablox gave 7 FP/frame on the moving sequence. Diagnosis: the phase-1 mocap odometry ignored the lever arm between the Jo body and base_link.
+  - Check: scan-to-scan NN distance on pairs with >30 deg rotation is 0.220 m with the phase-1 odometry (0.009 m at standstill).
+  - Estimate (eval/scripts/forelab/lever_arm.py): +0.22 m forward, -0.03 m lateral, +2 deg yaw. With it the distance drops to 0.106 m; the rest is in-scan skew during rotation.
+  - forelab_prepare.py --lever (default 0) regenerated the odometry and GT: same rows and states; in-FOV share 19.3% / 24.8% (was 21.6% / 27.2%).
+  - ALL phase-1 runs and scores are INVALID and archived in bags/forelab_loq/phase1_invalid and NAS runs_loq/phase1_invalid_ros1_out.
+  - Full rerun: eval/scripts/forelab/chain_all_lever.sh (SINS ×6, then Dynablox, M-det, Xu, LV-DOT; one image at a time). ETA ~12:30.

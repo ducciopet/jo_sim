@@ -9,6 +9,9 @@ Per sequence (robot bag = ROS2 mcap with /velodyne_points, front/back D435, Xsen
     18 min apart). GT-free and method-free: only the robot's own motion.
  2. T_base_JO: yaw of the Jo rigid body relative to the robot's forward axis, from the moving sequence (direction of
     travel of a tracked robot = its x axis, forward or reverse); translation unobservable -> 0 (as in the May lab).
+    --lever DX DY DYAW (18/12): base_link = Jo body (+) (DX, DY) m in the base frame and +DYAW rad, estimated from LiDAR
+    scan-to-scan registration on the moving sequence (eval/scripts/forelab/lever_arm.py; the rotation in place makes the
+    lever arm observable). Default 0 0 0 = the phase-1 odometry.
  3. odom_<seq>/: ROS2 bag with /odometry/filtered (frame odom -> base_link) and /tf at 40 Hz on the robot clock, odom =
     mocap frame (SE(2): floor plane, z = 0).
  4. <seq>_gt.csv: one row per person per 0.1 s (robot clock), harness.tracks COLUMNS: head position in odom,
@@ -94,7 +97,7 @@ def heading_offset(jo):
     return dict(yaw_base_from_jo=off, moving_samples=int(m.sum()), forward_share=float(max(fwd, 1 - fwd)))
 
 
-def write_odom(out, jo, delta, yaw_off, t0, t1, rate=40.0):
+def write_odom(out, jo, delta, yaw_off, t0, t1, rate=40.0, lever=(0.0, 0.0, 0.0)):
     from rosbags.typesys.stores.ros2_humble import (builtin_interfaces__msg__Time as Time, std_msgs__msg__Header as H,
         geometry_msgs__msg__Point as Pt, geometry_msgs__msg__Quaternion as Q, geometry_msgs__msg__Pose as Pose,
         geometry_msgs__msg__PoseWithCovariance as PWC, geometry_msgs__msg__Twist as Tw, geometry_msgs__msg__Vector3 as V3,
@@ -103,6 +106,8 @@ def write_odom(out, jo, delta, yaw_off, t0, t1, rate=40.0):
     t = np.arange(t0, t1, 1 / rate); tm = t + delta
     x, y = np.interp(tm, jo[:, 0], jo[:, 1]), np.interp(tm, jo[:, 0], jo[:, 2])
     yaw = np.interp(tm, jo[:, 0], np.unwrap(jo[:, 4])) + yaw_off
+    x, y = x + np.cos(yaw) * lever[0] - np.sin(yaw) * lever[1], y + np.sin(yaw) * lever[0] + np.cos(yaw) * lever[1]
+    yaw = yaw + lever[2]
     vx_w, vy_w, wz = np.gradient(x, 1 / rate), np.gradient(y, 1 / rate), np.gradient(yaw, 1 / rate)
     import shutil, tempfile
     final = Path(out)
@@ -175,6 +180,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('bag'); ap.add_argument('mocap'); ap.add_argument('out'); ap.add_argument('seq')
     ap.add_argument('--delta', type=float, default=None); ap.add_argument('--yaw-off', type=float, default=None)
+    ap.add_argument('--lever', type=float, nargs=3, default=[0.0, 0.0, 0.0])
     a = ap.parse_args(); out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     mocap = load_mocap(a.mocap); jo = mocap['Jo']
     cache = out / f'{a.seq}_robot_cache.npz'        # reading the 31 GB bag over the NAS takes ~1 h: cache what we need
@@ -191,9 +197,13 @@ def main():
     yo = info['heading']['yaw_base_from_jo']
     t0, t1 = max(scans[0], jo[0, 0] - d) + 0.5, min(scans[-1], jo[-1, 0] - d) - 0.5
     info['overlap_s'] = float(t1 - t0); info['scans_in_overlap'] = int(((scans >= t0) & (scans <= t1)).sum())
-    info['odom_msgs'] = 'existing' if (out / f'odom_{a.seq}').exists() else write_odom(out / f'odom_{a.seq}', jo, d, yo, t0 - 0.5, t1 + 0.5)
+    info['odom_msgs'] = 'existing' if (out / f'odom_{a.seq}').exists() else write_odom(out / f'odom_{a.seq}', jo, d, yo, t0 - 0.5, t1 + 0.5, lever=a.lever)
     yawu = np.unwrap(jo[:, 4])
-    odom_fn = lambda t: (np.interp(t + d, jo[:, 0], jo[:, 1]), np.interp(t + d, jo[:, 0], jo[:, 2]), np.interp(t + d, jo[:, 0], yawu) + yo)
+    info['lever'] = a.lever
+    def odom_fn(t):
+        yw = np.interp(t + d, jo[:, 0], yawu) + yo; lx, ly, lth = a.lever
+        return (np.interp(t + d, jo[:, 0], jo[:, 1]) + np.cos(yw) * lx - np.sin(yw) * ly,
+                np.interp(t + d, jo[:, 0], jo[:, 2]) + np.sin(yw) * lx + np.cos(yw) * ly, yw + lth)
     T_base_cam = chain(tfs, 'base_link', cam['frame'])
     gt = write_gt(out / f'{a.seq}_gt.csv', mocap, d, odom_fn, T_base_cam, cam, t0, t1)
     info['gt_rows'] = len(gt); info['gt_in_fov'] = float(gt.in_fov.mean())
