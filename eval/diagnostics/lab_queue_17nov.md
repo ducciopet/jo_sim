@@ -2310,3 +2310,15 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
   28 / 21 / 10 (median distance 0.19 / 0.18 / 0.13 m; only 2 near-box rows). These should have been ignored. Likely cause (code reading,
   not yet confirmed row by row): filter_pred tests the ignore disc at the frame nearest to the prediction's OWN stamp, while sample_pred
   scores it at the grid tick (latest prediction before the tick, up to max_pred_age), so the two can use different annotated frames.
+
+## 105. Walking pairs on G0 (night 18-19/12, analysis only)
+- eval/scripts/analysis/pairs_g0.py -> analysis_17dec/pairs_g0.{csv.gz,log}: moving scored GT rows missed while the nearest other GT (<= 1.2 m) is
+  matched: 330.6/rep (~2.6 MOTA pt), all pedestrians, neighbour moving in 325; distance 0.5-0.8 m 118, 0.8-1.0 m 129, 1.0-1.2 m 84.
+  Windows: 16_w1 137, 10_w4 129, 10_w2 53, w3 11. Out of the camera FOV: 307 of 331 (join with rows_g0). 262 of the rows come from ~5
+  pairs lasting >= 2 s (10_w4 16/18, 16_w1 18/17, 10_w2 1/0, 16_w1 37/35).
+- 10_w4 r1, GT 16 + 18 (139 ticks with both): ONE fused detection near the pair (<= 0.5 m of either) in 110 ticks, two in 29; of those 29,
+  still one track in 17. So the pair is mostly merged at DETECTION (79% of ticks); when it splits, the second detection rarely keeps a track
+  (out of FOV an unclassified track needs 4 hits + motion). Note: the per-agent "own fused det within 0.5 m" share (94-98%) counts the
+  shared detection of the pair, so it does NOT mean two detections; the per-pair count above is the right measure.
+- Candidate dev point (method, LiDAR-only, out of FOV): split a moving cluster whose width fits two people walking side by side, and/or
+  let a second detection inside a moving track's footprint start a track faster. Needs a design + A/B with the user's OK.
