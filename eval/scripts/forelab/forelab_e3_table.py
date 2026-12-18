@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """ForeLab rows of tab:res-forelab with the CODa paper definitions (18/12, review by LOQ - SINS paper):
+  pdprev: the same pooling on the pdprev view (still agents outside the FOV scored if previously observable)
   MOTA / IDF1 / recall / HOTA: make_final_tables.pooled() on the e3 view ('merged' level, counts summed over the 2 sequences,
                                mean over reps) = tab:res-coda
   D F1, PD P/R/F1, Found, False D/min: coda_state_table.one() definitions on the 'state' view ('full' level) = tab:res-states
@@ -48,6 +49,8 @@ for n, tags in M.items():
                          'PD_F1': nm([s[PD]['F1'] for s in st]), 'found': nm([s['still_found'] for s in st]),
                          'falseD_min': nm([s['falseD_min'] for s in st]), 'gt_D_rows': st[0][D]['gt'], 'gt_PD_rows': st[0][PD]['gt'],
                          'num_frames': st[0]['num_frames']})
+    pp = pooled(E / 'pdprev', tags, W)   # pdprev view (--pd-prev-observable), as coda_pd_views.py: merged, pooled
+    out[n]['pdprev'] = dict({k: nm([r[k] for r in pp]) for k in ('mota', 'idf1', 'recall', 'hota')}, reps=len(pp))
 json.dump(out, open(R / 'eval/results/forelab/res_forelab_e3.json', 'w'), indent=1)
 print(f"{'method':11s}  MOTA  IDF1 recall |  D F1  PD P  PD R PD F1 found falseD/min")
 for n, v in out.items():
