@@ -1,0 +1,10 @@
+<launch>
+  <!-- ForeLab (18/12/2026) copy of run_dynablox_jo.launch: static TF base_link -> velodyne from the ForeLab URDF (z 0.652). Nothing else. -->
+  <param name="use_sim_time" value="true"/>
+  <node pkg="tf2_ros" type="static_transform_publisher" name="base_to_velodyne" args="0.03 0.029 0.652 0 0 0 base_link velodyne"/>
+  <node name="motion_detector" pkg="dynablox_ros" type="motion_detector" output="screen" args="--alsologtostderr">
+    <remap from="pointcloud" to="/velodyne_points"/>
+    <rosparam command="load" file="/jo/motion_detector_jo.yaml"/>
+    <param name="evaluate" value="false"/>
+  </node>
+</launch>

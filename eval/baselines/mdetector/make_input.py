@@ -22,7 +22,9 @@ from rosbags.rosbag1 import Reader, Writer
 from rosbags.typesys import Stores, get_typestore
 
 R = Path(__file__).resolve().parents[3]
-BASE_TO_VELODYNE = np.array([0.03, 0.029, 0.6])
+import os
+# ForeLab (18/12): FORELAB_SRC / FORELAB_ODOM give the input bags and BASE_TO_VELODYNE the bag's URDF value; defaults = May lab
+BASE_TO_VELODYNE = np.array([float(x) for x in os.environ.get('BASE_TO_VELODYNE', '0.03 0.029 0.6').split()])
 
 
 def quat_rotate(q, v):
@@ -38,8 +40,8 @@ def main():
     for f in (out, tmp):
         f.unlink(missing_ok=True)
     # 1) ROS2 -> ROS1 with rosbags-convert (message definitions converted), 2) rewrite the odometry in ROS1
-    subprocess.run(['rosbags-convert', '--src', str(R / 'bags' / 'bags_benchmark' / f'duccio_test_{seq}_0'),
-                    str(R / 'bags' / 'replay' / f'odom_{seq}'), '--dst', str(tmp), '--dst-typestore', 'ros1_noetic',
+    subprocess.run(['rosbags-convert', '--src', os.environ.get('FORELAB_SRC', str(R / 'bags' / 'bags_benchmark' / f'duccio_test_{seq}_0')),
+                    os.environ.get('FORELAB_ODOM', str(R / 'bags' / 'replay' / f'odom_{seq}')), '--dst', str(tmp), '--dst-typestore', 'ros1_noetic',
                     '--include-topic', '/velodyne_points', '/odometry/filtered'], check=True)
     with Reader(tmp) as r:
         odom, clouds = [], []
