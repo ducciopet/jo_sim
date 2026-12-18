@@ -2362,3 +2362,25 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
   of cuts on still objects) and costs still/parked agents (pdprev seq0 veto). Candidate v2: cut only an object at the predicted position
   of a MOVING (dynamic) track (the detector already subscribes to /sins/tracker/tracks), so parked/still objects are never cut.
   Needs a new A/B with the user's OK.
+
+## 108. PS2 (pair split v2) STOPPED 18/12 15:53 by the user (lab closed until January; relayed by Alienware - SINS)
+- User's words, relayed: "Di al punk di interrompere le run adesso, e di salvare i dati per proseguire sull'hard disk. Da oggi il
+  laboratorio sarà chiuso fino a gennaio. Quindi gli sviluppi verranno continuati sull'Alienware, mentre il LOQ continuerà a lavorare
+  sui numeri del paper".
+- Stop: chain_pairsplit2_lab.sh killed by process group between two runs (no ROS process in the container).
+  paper-v2 rebuilt (220a266); nodes differing from the backup: none.
+- Build: sins 1d90c75, tracker md5 5e382308890b (= G0), detector md5 9eb39be799a6.
+  Smoke 10_w4: "pair split: 112 of 149 candidates cut (38089 objects seen, 1330 skipped: no moving track)" (v1: 796 of 1507).
+- Completed runs (all SANITY OK, NAS dev/pairsplit2/coda/PS2/<w>_r1): r1 of w1, w2, w3, 10_w1, 10_w2, 10_w4.
+  Partial score: results/dev/pairsplit2/partial_r1_vs_g0.txt. err = FP + FN + IDSW, e3 full.
+
+  | window | PS2 r1 | PS v1 r1 | G0 reps 1 2 3 4 6 | PS2 better than |
+  |---|---|---|---|---|
+  | w1 | 501 | 430 | 528 426 391 443 426 | 1/5 |
+  | w2 | 133 | 165 | 149 118 107 129 100 | 1/5 |
+  | w3 | 35 | 35 | 34 41 25 19 25 | 1/5 |
+  | 10_w1 | 367 | 485 | 501 464 479 439 452 | 5/5 |
+  | 10_w2 | 787 | 770 | 853 765 719 794 757 | 2/5 |
+  | 10_w4 | 410 | 449 | 527 557 620 539 418 | 5/5 |
+
+  One rep only: not a verdict.

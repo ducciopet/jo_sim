@@ -56,3 +56,15 @@ Today the 2D ByteTrack id reaches the tracker (yolo_track_id in the detection's 
 2. Early dynamic state from camera motion evidence (user): a ByteTrack track whose image box moves consistently (ego-motion compensated with depth / LiDAR range) gives motion evidence before the LiDAR velocity is confident, so the 3D track can be initialised dynamic without waiting N_D scans. Measure the D-state delay (first D publication vs GT onset) before and after.
 3. Join 3D fragments that carry the same 2D id; split a cluster that carries two 2D ids.
 4. Keep identity through short 3D occlusions while the 2D id persists.
+
+## Handoff 18/12: lab closed until January, SINS development moves to the Alienware (user, relayed by Alienware - SINS)
+1. **e4 evaluation** (lab_queue s.106): `coda_eval.py --ignore-order joint`; default unchanged = e3. G0 MOTA 61.01 -> 62.72.
+   Rescoring the paper methods is the LOQ's call (COORDINATION EVF).
+2. **Pair split** (sins branch v8-pairsplit; lab_queue s.105-108):
+   - v1 5f4a031 (coda_v8ps): e3 25/45, MOTA +1.8, pdprev seq0 veto; not adopted.
+   - v2 1d90c75 (coda_v8ps2, cut only within 0.8 m of a DYNAMIC track): stopped after 6 runs of r1.
+     Result: 10_w1 and 10_w4 better than all 5 G0 reps; w1, w2, w3 better than 1 of 5.
+   - To continue: run PS2 x5 on the Alienware against a G0 run on the SAME machine. The punk G0 reps cannot be the reference
+     for Alienware runs (different hardware timing).
+   - The 16_w1 pair misses are occlusion (the walker behind the neighbour), not a merge.
+3. Punk data on the NAS: datasets_SINS/derived/punk_handoff_18dec/ (README).
