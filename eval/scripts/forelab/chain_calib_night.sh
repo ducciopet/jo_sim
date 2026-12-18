@@ -13,12 +13,16 @@
 # Old (stale-tf) outputs: NAS derived/forelab/runs_loq/stale_tf_18dec. Start: see eval/COORDINATION.md.
 set -u
 R=/home/duccio/Desktop/jo_sim_sins; cd $R; FL=$R/bags/forelab_loq; L=$FL/chain_calib.log; X=$R/eval/scripts/forelab
-NB=/mnt/nas-imperatore/datasets_SINS/derived/forelab; NR=$NB/reduced_loq; NC=$NB/reduced_loq_calib; DI=/mnt/nas-imperatore/datasets_SINS/docker_images
+# SINS_DATA = datasets_SINS root: the NAS in the lab, or the Kingston copy (same layout) when the lab is closed (18/12)
+SD=${SINS_DATA:-/mnt/nas-imperatore/datasets_SINS}; NB=$SD/derived/forelab; NR=$NB/reduced_loq; NC=$NB/reduced_loq_calib; DI=$SD/docker_images
 log() { echo "$(date '+%F %T') $* | df $(df -h --output=avail / | tail -1 | tr -d ' ')" >> $L; }
 need() { local f; f=$(df --output=avail -BG / | tail -1 | tr -dc 0-9); [ "$f" -ge "$1" ] || { log "DISK LOW ($f G < $1 G) before $2: STOP"; exit 1; }; }
 load() { (cd $DI && timeout 1h md5sum -c $1__upstream.tar.gz.md5 && timeout 1h docker load -i $1__upstream.tar.gz) >> $L 2>&1 || { log "LOAD $1 FAILED: STOP"; exit 1; }; log "image $1 $(docker image inspect -f '{{.Id}}' $1:upstream)"; }
-log "=== chain_calib_night start"
-timeout 60 mkdir -p $NC || { log "NAS not reachable: STOP"; exit 1; }
+log "=== chain_calib_night start, data root $SD"
+timeout 60 mkdir -p $NC && [ -e $NR/forelab_moving/metadata.yaml ] || { log "data root not reachable: STOP"; exit 1; }
+# Dynablox / M-detector (re-scored only): Dynablox runs local copy (md5 vs NAS stale_tf_18dec), M-detector runs on the data root
+LO=$FL/lidaronly; mkdir -p $LO; ln -sf $FL/lidaronly_local/dynablox*.bag $LO/; ln -sf $NB/runs_loq/ros1_out/mdetector*.bag $LO/
+[ $(ls -L $LO/*.bag 2>/dev/null | wc -l) = 12 ] || log "WARNING: lidaronly runs found $(ls -L $LO/*.bag 2>/dev/null | wc -l) / 12"
 mkdir -p $FL/runs $FL/ros1_out
 # 1 ---------------------------------------------------------------------------------------------------------------------
 for s in moving steady; do
@@ -87,7 +91,7 @@ for s in moving steady; do for r in a b c; do
 done; done
 # 5 ---------------------------------------------------------------------------------------------------------------------
 log "scoring"
-GTDIR=prepared_calib EVOUT=$FL/eval/calib XUYOLO=1 PDPREV=1 TRACKERS=1 LIDARONLY_DIR=$FL/lidaronly_stale bash $X/forelab_e3_eval.sh >> $L 2>&1
+GTDIR=prepared_calib EVOUT=$FL/eval/calib XUYOLO=1 PDPREV=1 TRACKERS=1 LIDARONLY_DIR=$FL/lidaronly bash $X/forelab_e3_eval.sh >> $L 2>&1
 mkdir -p eval/results/forelab/coda_eval_calib && cp -r $FL/eval/calib/{e3,state,pdprev,cmds.txt} eval/results/forelab/coda_eval_calib/
 FORELAB_EVAL=eval/results/forelab/coda_eval_calib FORELAB_RES=eval/results/forelab/res_forelab_calib.json FORELAB_EXTRA=1 \
   python3 $X/forelab_e3_table.py >> $L 2>&1; log "table rc=$?"
