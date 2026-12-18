@@ -2343,3 +2343,22 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
   detection). Realistic ceiling of the split ~1 pt, not 2.6.
 - sins v8-pairsplit 5f4a031 (on c9bc2c7 = G0, detector only): pair_split_min_length (default 0 = off), profile coda_v8ps = coda_v4slg + 1.05 m.
   A/B chain eval/scripts/final/chain_pairsplit_lab.sh (smoke PS r1 10_w4 with counter, then PS x5 x 9 windows vs G0 reps 1 2 3 4 6).
+
+## 107. PS (pair split, sins v8-pairsplit 5f4a031, coda_v8ps) done and scored: e3 25/45, MOTA +1.8, pdprev seq0 VETO; not adopted
+- Run: chain_pairsplit_lab.sh 18/12 10:37-14:05 (punk). Build: tracker md5 5e382308890b (= G0 vehmem2), detector md5 62097a3b8b3b.
+  48 SANITY OK (smoke + 45 + 2 extra w1 reruns counted by the chain), reruns used: PS 3 (w1 r2 r3 r4, drops > 1%), G0 1 (w1 r4).
+  paper-v2 restored (220a266); nodes differing from the backup: none. Profile: coda_v8ps = coda_v4slg + pair_split_min_length 1.05 only.
+- Counters (last print per window, every 2000 objects, pair_split_counters.txt): r1 10_w4 796 of 1507 candidates cut, 16_w1 2880 of 4495,
+  10_w1 936 of 1947, w1 413 of 842. Stable across reps. The cut fires on far more objects than walking pairs (fused boxes with >= 2 GT
+  pedestrians: 578 rows on G0 r1 over all windows, s.106): most cuts hit other 1.05-1.6 m objects (parked bikes on 16_w1 likely; not verified).
+- Rule (rq_cmp.py, PS r1..r5 vs G0 r1 r2 r3 r4 r6 renumbered 1..5, results/dev/pairsplit/rq_cmp_ps.txt):
+  e3 **25/45 (L 19, T 1), p 0.28, no** (threshold 30/45). Pooled MOTA G0 61.1 -> PS 62.9 (+1.8); seq0 64.2->65.8, seq10 55.8->60.2, seq16 64.1->64.1.
+  **pdprev seq0 VETO** (50.1 -> 47.1), as RS (s.96). e3/test 22, e3ib 23, pdprev 21, state 25: no view passes.
+  Per window (delta err r1..r5): wins every rep on w1 (-98 -31 -23 -47 -14), 10_w1 (-16 -40 -114 -63 -93), 10_w4 (-78 -91 -262 -50 -14);
+  mixed on w2, w3, 10_w2, 10_w3, 10_w5; 16_w1 -299 .. +324.
+- Per rep (e3 full): G0 mean FP 1083.2 FN 3661.6 IDSW 134.2 MOTA 61.06; PS mean FP 1061.0 FN 3445.2 IDSW 147.0 MOTA 62.87.
+  PS MOTA per rep 62.1 / 63.6 / 63.9 / 63.3 / 61.4 vs G0 60.4 / 60.9 / 58.0 / 62.4 / 63.6.
+- Reading: the walking-pair gain is real where pairs are merged (10_w4, 10_w1, w1: 15/15 wins), but the cut is not selective (thousands
+  of cuts on still objects) and costs still/parked agents (pdprev seq0 veto). Candidate v2: cut only an object at the predicted position
+  of a MOVING (dynamic) track (the detector already subscribes to /sins/tracker/tracks), so parked/still objects are never cut.
+  Needs a new A/B with the user's OK.
