@@ -2306,3 +2306,7 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
   Largest in 16_w1 (FN -76), 10_w2 (-47), 10_w1 (-40). Why B also lowers FP by 79 is not verified yet (likely box-only "near" ignore rows).
 - This touches every method's e3 numbers in the paper: NOT changed here (frozen evaluation; any change = user decision + tag + erratum).
   Passed to the coordinator via COORDINATION row EVF.
+- FP -79 of variant B, checked on G0 r1 16_w1 / 10_w4 / w1: today's FP lying within 1 m of an IGNORED disc row at the scored grid tick =
+  28 / 21 / 10 (median distance 0.19 / 0.18 / 0.13 m; only 2 near-box rows). These should have been ignored. Likely cause (code reading,
+  not yet confirmed row by row): filter_pred tests the ignore disc at the frame nearest to the prediction's OWN stamp, while sample_pred
+  scores it at the grid tick (latest prediction before the tick, up to max_pred_age), so the two can use different annotated frames.
