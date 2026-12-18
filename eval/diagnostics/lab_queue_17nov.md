@@ -2287,3 +2287,13 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
   track_publish_coasting_ticks > 0 (0 in G0); the switch and track_publish_coasting_established already exist.
 - Reading: "keep D through short motion lapses" can reach only ~44 FN/rep (~0.35 pt); coasting publication over 1-3 tick
   detection gaps at most ~123-170 (~1-1.4 pt, before any FP cost). Both below the ~2-pt rep noise.
+
+## 103. The 154 "pub_far" and 92 "int_other" of s.102 explained (user 18/12, analysis only)
+- dlapse_g0.py extended (-> analysis_17dec/dlapse2_g0.{csv.gz,log}). Lab network down 18/12 night: NAS readable, nothing was running on punk.
+- int_other 92/rep: the agent's own track is ON the agent (pre-filter distance median 0.32 m) and published, but the EVALUATION drops it:
+  63.6 inside the 1 m ignore disc of an ignored GT object (a scored agent next to an ignored one loses its correct prediction),
+  28.8 by the range gate (the prediction's robot distance falls outside range/min_range while the GT row is scored).
+  Evaluation artefact (coda_eval.filter_pred drops predictions before matching), ~0.7 MOTA pt; same rule for every method.
+- "pub_far" was misnamed: 135.6 of 154.2 are the agent's track P still published at median 0.43 m but MATCHED TO ANOTHER AGENT
+  (the neighbour). 10_w4 GT 16 + 18 = two pedestrians walking side by side 0.67-0.91 m apart (mean 0.76) for 15 s: 111/rep.
+  Real method limit: two people walking together get one track.

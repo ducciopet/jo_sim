@@ -37,7 +37,11 @@ def one(job):
     run = D.N / a / f'{w}_r{k}' / f'{D.tag(a, k)}_v2_{D.win(w)}'
     A = D.args_e3(w, run)
     odom = CE.load_odometry(A.odom); gt, ign, fr, _ = CE.build_gt(A.gt, odom, A)
-    pred, _, _ = CE.load_obstacles(A.run, None); pred, _, _ = CE.filter_pred(pred, ign, fr, odom, CE.odom_ground_z(A.odom), A)
+    pred_raw, _, _ = CE.load_obstacles(A.run, None)
+    pred, _, _ = CE.filter_pred(pred_raw, ign, fr, odom, CE.odom_ground_z(A.odom), A)
+    oraw = G.objects(pred_raw); oz = CE.odom_ground_z(A.odom)
+    rawd = {(int(t), int(i)): (x, y, z) for t, i, x, y, z in zip(oraw['t_ns'], oraw['track_id'], oraw['x'], oraw['y'], oraw['z'])}
+    rawt = np.unique(oraw['t_ns'].to_numpy()) if len(oraw) else np.array([], int)
     raw = pd.read_csv(A.gt, keep_default_na=False); raw = raw[raw['track_id'] != -1]
     fovt = {i: (g['t_ns'].to_numpy() / 1e9, (g['in_fov'].astype(str) == 'True').to_numpy()) for i, g in raw.sort_values('t_ns').groupby('track_id')}
     cfg = G.EvalConfig(match_dist=1.0, label_mode='merged', skip_missing_gt=False)
@@ -62,16 +66,31 @@ def one(job):
             if st != 'dynamic' or gid not in last or tg - last[gid][0] > 1.0: continue
             t0, pid = last[gid]; key = f'track_{pid}'
             ft, fv = fovt.get(gid, (np.array([tg]), np.array([False])))
+            extra = {}
             if pid in pub:
                 cause = 'pub_far'
+                px, py = pub[pid][0], pub[pid][1]; extra['d_agent'] = round(float(np.hypot(px - x, py - y)), 2)
+                oth = [gts[ii][0] for ii, jj in gi2p.items() if int(ps[jj][0]) == pid]
+                extra['p_on_other_gt'] = bool(oth)
+                rx, ry = np.interp(tg, odom[:, 0], odom[:, 1]), np.interp(tg, odom[:, 0], odom[:, 2])
+                extra['rng'] = round(float(np.hypot(x - rx, y - ry)), 1)
             elif key in intr:
                 cause = 'int_static' if intr[key][2] == 'static' else 'int_other'
+                if cause == 'int_other':
+                    j0 = np.searchsorted(rawt / 1e9, tg + 1e-6) - 1; rt = int(rawt[j0]) if j0 >= 0 else None
+                    rr = rawd.get((rt, pid)) if rt is not None else None
+                    if rr is None: extra['why'] = 'not in raw output'
+                    else:
+                        rx, ry = np.interp(tg, odom[:, 0], odom[:, 1]), np.interp(tg, odom[:, 0], odom[:, 2]); rd = np.hypot(rr[0] - rx, rr[1] - ry)
+                        hz = rr[2] - np.interp(tg, oz[:, 0], oz[:, 1])
+                        extra['why'] = 'range' if (rd > A.range or rd < A.min_range) else ('height' if hz > A.max_height else 'ignore region')
+                        extra['raw_d_agent'] = round(float(np.hypot(rr[0] - x, rr[1] - y)), 2)
             else:
                 s = seen.get(key, np.array([]))
                 cause = 'gap_returns' if np.any((s > tg) & (s <= tg + 2.0)) else 'lost'
             det = any(np.hypot(b[0] - x, b[1] - y) <= 1.0 for b in fus)
             other = any(np.hypot(v[0] - x, v[1] - y) <= 1.0 for kk, v in intr.items() if kk != key)
-            rows.append(dict(w=w, k=k, gid=gid, dt=round(tg - t0, 1), fov=bool(fv[int(np.argmin(np.abs(ft - tg)))]), cause=cause, det1m=det, other_track1m=other))
+            rows.append(dict(w=w, k=k, gid=gid, dt=round(tg - t0, 1), fov=bool(fv[int(np.argmin(np.abs(ft - tg)))]), cause=cause, det1m=det, other_track1m=other, **extra))
     return rows
 
 if __name__ == '__main__':
@@ -79,7 +98,7 @@ if __name__ == '__main__':
     jobs = [('G0', w, k) for w in G.WS for k in reps if (D.N / 'G0' / f'{w}_r{k}').is_dir()]
     with ProcessPoolExecutor(4) as ex: res = list(ex.map(one, jobs))
     df = pd.DataFrame([x for r in res for x in r]); n = len(reps)
-    df.to_csv(OUTD + '/dlapse_g0.csv.gz', index=False)
+    df.to_csv(OUTD + '/dlapse2_g0.csv.gz', index=False)
     print('jobs', len(jobs), 'rows/rep', len(df) / n)
     print((df.groupby(['cause', 'fov']).size() / n).round(1).unstack().fillna(0).to_string())
     print((df.groupby(['cause', 'det1m', 'other_track1m']).size() / n).round(1).to_string())
