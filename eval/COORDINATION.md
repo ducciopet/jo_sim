@@ -144,3 +144,10 @@ Single source of truth for who does what. Every session updates **its own rows**
 - Stale-tf outputs archived: NAS derived/forelab/runs_loq/stale_tf_18dec (SINS runs, LV-DOT, Xu, Xu+YOLO, Dynablox; md5). Current tab:res-forelab rows = PROVISIONAL (stale tf).
 - Dynablox / M-detector: re-scored only, no rerun (LiDAR + odometry only; corrected mount changes height/tilt, 2D shifts < 2 mm within 10 m).
 - TONIGHT, one command on the LOQ: `nohup /home/duccio/Desktop/jo_sim_sins/eval/scripts/forelab/chain_calib_night.sh > /dev/null 2>&1 &`; log bags/forelab_loq/chain_calib.log, end "CALIB ALL DONE". ETA ~7.5 h (SINS 6x10.7 min + bag rewrite; LV-DOT, Xu, Xu+YOLO 6x10.8 min each + inputs; ST/UniMT/EMMC/DFM/EagerMOT; scoring). Output eval/results/forelab/res_forelab_calib.json. Open: UniMT rows need a bag -> CSV step before scoring.
+
+### 18/12 ~16:15 — ROLES FROM TODAY (user, relayed by Alienware - SINS): lab closed until January
+- Punk: no more runs (PS2 chain stopped, state in NAS derived/punk_handoff_18dec/).
+- Alienware: SINS development (code, A/B); NAS copy on a Kingston 2 TB disk (same layout as datasets_SINS, 1.08 TB, verified 18/12).
+- LOQ: paper numbers only. The NAS is reachable from the LOQ only on the lab LAN (192.168.178.111); not after the LOQ leaves the lab.
+- LOQ local mirror for the CODa e4 rescoring: bags/nas_mirror/ (coda_windows GT/odom, sins_final/coda_new, baselines eval_final + their 135 runs, ~16 GB).
+- The ForeLab night chain reads/writes the NAS (bags, docker image tars): it can run only while the LOQ is on the lab LAN; offline it needs a local copy (~41 GB) that does not fit next to the mirror (37 GB free).
