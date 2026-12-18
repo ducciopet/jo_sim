@@ -16,7 +16,7 @@ M['xu'] = ('/onboard_detector/dynamic_bboxes', False)
 methods = sys.argv[1:] or ['dynablox', 'mdetector', 'xu', 'lvdot']
 outp = FL / 'eval/baselines_eval.json'
 out = json.load(open(outp)) if outp.exists() else {}
-for m in methods:
+for m in [x for x in methods if x != 'SINS']:
     topic, ids = M[m]
     bags = {(rep, s): FL / 'ros1_out' / f'{m}{rep}_forelab_{NAME[s]}.bag' for rep in ('F', 'F2', 'F3') for s in S['sequences']}
     miss = [str(b) for b in bags.values() if not b.exists()]
@@ -36,4 +36,13 @@ for m in methods:
         out[m][rep] = {l: agg(E[l]) for l in LV}; out[m][rep]['per_seq'] = per
         print(m, rep, 'full MOTA %.1f IDF1 %.1f recall %.1f false/min %.2f' % tuple(out[m][rep]['full'][k] for k in ('MOTA', 'IDF1', 'recall', 'false_per_min')),
               '| ' + ' '.join('%s MOTA %.1f' % (q, per[q]['full']['MOTA']) for q in per), flush=True)
+    json.dump(out, open(outp, 'w'), indent=1, default=float)
+# SINS from its own metrics.json (same evaluator), same aggregation, as lab_baselines_final.py does for SINS v2
+if 'SINS' in methods or not sys.argv[1:]:
+    out['SINS'] = {}
+    for t in ('S2', 'S2r2', 'S2r3'):
+        D = {s: json.load(open(F / s / t / 'metrics.json')) for s in S['sequences']}
+        out['SINS'][t] = {l: agg([d['by_label_mode'][l] for d in D.values()]) for l in LV}
+        out['SINS'][t]['per_seq'] = {NAME[s]: {l: agg([d['by_label_mode'][l]]) for l in LV} for s, d in D.items()}
+        print('SINS', t, 'full MOTA %.1f IDF1 %.1f recall %.1f false/min %.2f' % tuple(out['SINS'][t]['full'][k] for k in ('MOTA', 'IDF1', 'recall', 'false_per_min')), flush=True)
     json.dump(out, open(outp, 'w'), indent=1, default=float)
