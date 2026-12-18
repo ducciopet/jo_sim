@@ -70,6 +70,10 @@ class EvalConfig:
     # not counted in num_pred / IDF1). Matched ones count as usual (a person classified wrong stays a TP).
     # Predictions without a class are unaffected. None = off.
     annotated_classes: object = None
+    # (19/12, ignore order 'joint') optional callable (t, gts, preds) -> preds applied to every grid frame right after
+    # sampling, before any matching: drops the predictions that belong to ignored regions (coda_eval.joint_ignore).
+    # None = off (every result up to e3 was produced with None).
+    pred_gate_fn: object = None
 
 
 @dataclass
@@ -276,6 +280,8 @@ def evaluate(gt, pred, cfg=None):
     G = sample_gt(gt, grid, cfg)
     P = sample_pred(pred, grid, cfg)
     IGN = sample_pred_ignorable(pred, grid, cfg)
+    if cfg.pred_gate_fn is not None:
+        P = [cfg.pred_gate_fn(t, gs, ps) for t, gs, ps in zip(grid, G, P)]
     if cfg.skip_missing_gt:
         spans = {gid: (g['t_ns'].min() / 1e9, g['t_ns'].max() / 1e9)
                  for gid, g in objects(gt).groupby('track_id')}

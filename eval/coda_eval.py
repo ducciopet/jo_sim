@@ -224,6 +224,28 @@ def in_camera_view(obj, cam_json):
     return (p[:, 2] > 0.5) & (uv[:, 0] >= 0) & (uv[:, 0] < w) & (uv[:, 1] >= 0) & (uv[:, 1] < h)
 
 
+def extra_ignore_hits(obj, a, skip=None):
+    """--extra-ignore (JRDB): prediction rows within --extra-ignore-dist of an unannotated object's point at a time
+    within --extra-ignore-dt; rows already in `skip` are not tested."""
+    hit = np.zeros(len(obj), bool) if skip is None else skip.copy()
+    if getattr(a, 'extra_ignore', None):
+        ex = pd.read_csv(a.extra_ignore)
+        et = np.unique(ex['t_ns'].to_numpy())
+        ex_by_t = {tt: g[['x', 'y']].to_numpy() for tt, g in ex.groupby('t_ns')}
+        if len(et):
+            k = np.clip(np.searchsorted(et, obj['t_ns'].to_numpy()), 1, len(et) - 1) if len(et) > 1 else np.zeros(len(obj), int)
+            for j, (tp, x, y) in enumerate(zip(obj['t_ns'].to_numpy(), obj['x'], obj['y'])):
+                if hit[j]:
+                    continue
+                for kk in {max(0, k[j] - 1), k[j]}:
+                    if abs(et[kk] - tp) / 1e9 <= a.extra_ignore_dt:
+                        p = ex_by_t[et[kk]]
+                        if np.min(np.hypot(p[:, 0] - x, p[:, 1] - y)) < a.extra_ignore_dist:
+                            hit[j] = True
+                            break
+    return hit if skip is None else hit & ~skip
+
+
 def filter_pred(pred, ign, frames, odom, odom_z, a):
     obj = objects(pred).copy()
     if obj.empty:
@@ -253,24 +275,78 @@ def filter_pred(pred, ign, frames, odom, odom_z, a):
         disc = np.hypot(dx, dy) < a.ignore_dist
         if np.any(np.where(p[:, 2] > 0, in_box, (in_box | disc) if getattr(a, 'ignore_box', False) else disc)):
             hit[j] = True
-    if getattr(a, 'extra_ignore', None):
-        ex = pd.read_csv(a.extra_ignore)
-        et = np.unique(ex['t_ns'].to_numpy())
-        ex_by_t = {tt: g[['x', 'y']].to_numpy() for tt, g in ex.groupby('t_ns')}
-        if len(et):
-            k = np.clip(np.searchsorted(et, obj['t_ns'].to_numpy()), 1, len(et) - 1) if len(et) > 1 else np.zeros(len(obj), int)
-            for j, (tp, x, y) in enumerate(zip(obj['t_ns'].to_numpy(), obj['x'], obj['y'])):
-                if hit[j]:
-                    continue
-                for kk in {max(0, k[j] - 1), k[j]}:
-                    if abs(et[kk] - tp) / 1e9 <= a.extra_ignore_dt:
-                        p = ex_by_t[et[kk]]
-                        if np.min(np.hypot(p[:, 0] - x, p[:, 1] - y)) < a.extra_ignore_dist:
-                            hit[j] = True
-                            break
+    hit |= extra_ignore_hits(obj, a, hit)
     kept = obj[~far & ~hit]
     marks = [dict(t_ns=int(t), track_id=EMPTY_FRAME_ID) for t in np.unique(pred['t_ns']) if t not in set(kept['t_ns'])]
     return make_tracks(kept.to_dict('records') + marks), int(far.sum()), int(hit.sum())
+
+
+def joint_ignore(pred, ign, frames, odom, odom_z, a):
+    """--ignore-order joint (19/12, lab_queue s.104): the ignore regions are applied AFTER the association, as the
+    MOTChallenge/KITTI preprocessing does with distractors / DontCare, instead of dropping predictions before it.
+    Before any matching only the height filter (canopies, roofs: not an obstacle) removes predictions. Then, on every
+    grid frame, the predictions are matched (Hungarian, --match-dist) jointly against the scored GT AND the ignored GT
+    rows of the annotated frame nearest to that grid time:
+      - matched to a scored row: kept (a correct prediction of an agent standing next to an ignored object is a TP);
+      - matched to an ignored row: dropped (a prediction of an ignored object is neither TP nor FP);
+      - unmatched: dropped if it lies in an ignore region of that grid time (disc of --ignore-dist, the box of a near
+        row) or outside the scored area (--range / --min-range from the robot, --camera-only, --extra-ignore, all
+        at the prediction's own stamp as in filter_pred); otherwise it stays (a false positive).
+    -> (pred with only the height filter applied, gate function for EvalConfig.pred_gate_fn, counters dict)"""
+    from harness.metrics import _match
+    obj = objects(pred).copy()
+    cnt = dict(dropped_matched_ignored=0, dropped_unmatched_ignore_region=0, dropped_unmatched_outside=0)
+    if obj.empty:
+        return pred, (lambda t, g, p: p), cnt
+    high = obj['z'].to_numpy() - np.interp(obj['t_ns'].to_numpy() / 1e9, odom_z[:, 0], odom_z[:, 1]) > a.max_height
+    obj = obj[~high].reset_index(drop=True)
+    rd = robot_dist(obj, odom)
+    out = (rd > a.range) | (rd < a.min_range)
+    if a.camera_only:
+        out |= ~in_camera_view(obj, a.cam_json)
+    out |= extra_ignore_hits(obj, a)
+    outside = {(int(t), int(i)) for t, i in zip(obj['t_ns'][out], obj['track_id'][out])}
+    pst = np.unique(pred['t_ns'].to_numpy()) / 1e9        # stamps as sample_pred sees them (empty-frame marks included)
+    if 'near' not in ign:
+        ign = ign.assign(near=False, l=0.0, w=0.0, yaw=0.0)
+    by_t = {tt: g[['x', 'y', 'near', 'l', 'w', 'yaw']].to_numpy(float) for tt, g in ign.groupby('t_ns')}
+    ft = frames / 1e9
+    gate = a.match_dist
+
+    def gate_fn(t, gts, preds):
+        if not preds:
+            return preds
+        k = int(np.clip(np.searchsorted(ft, t), 1, len(ft) - 1))
+        tt = frames[k - 1] if abs(ft[k - 1] - t) <= abs(ft[k] - t) else frames[k]
+        ig = by_t.get(tt, np.zeros((0, 6)))
+        allg = list(gts) + [(None, r[0], r[1], None) for r in ig]
+        m, _ = _match(allg, preds, gate)
+        to_ign = {j for i, j, _ in m if i >= len(gts)}
+        matched = {j for _, j, _ in m}
+        i0 = np.searchsorted(pst, t + 1e-9, side='right') - 1
+        stamp = int(round(pst[i0] * 1e9)) if i0 >= 0 else None
+        kept = []
+        for j, p in enumerate(preds):
+            if j in to_ign:
+                cnt['dropped_matched_ignored'] += 1
+                continue
+            if j not in matched:
+                if len(ig):
+                    dx, dy = p[1] - ig[:, 0], p[2] - ig[:, 1]
+                    c, s = np.cos(ig[:, 5]), np.sin(ig[:, 5])
+                    in_box = (np.abs(c * dx + s * dy) <= ig[:, 3] / 2) & (np.abs(-s * dx + c * dy) <= ig[:, 4] / 2)
+                    disc = np.hypot(dx, dy) < a.ignore_dist
+                    if np.any(np.where(ig[:, 2] > 0, in_box, (in_box | disc) if getattr(a, 'ignore_box', False) else disc)):
+                        cnt['dropped_unmatched_ignore_region'] += 1
+                        continue
+                if (stamp, int(p[0])) in outside:
+                    cnt['dropped_unmatched_outside'] += 1
+                    continue
+            kept.append(p)
+        return kept
+
+    marks = [dict(t_ns=int(t), track_id=EMPTY_FRAME_ID) for t in np.unique(pred['t_ns']) if t not in set(obj['t_ns'])]
+    return make_tracks(obj.to_dict('records') + marks), gate_fn, cnt
 
 
 def main():
@@ -320,6 +396,9 @@ def main():
     ap.add_argument('--coda-root', default=os.path.join(os.environ.get('NASROOT', '/mnt/nas-imperatore/datasets_SINS'), 'CODa'))
     ap.add_argument('--gt-speed-trailing', action='store_true',
                     help='(review check 11/12, default off) GT speed from the causal window [t-0.5, t] instead of the centred [t-0.5, t+0.5]')
+    ap.add_argument('--ignore-order', default='before', choices=['before', 'joint'],
+                    help="when ignore regions / range act on predictions: 'before' the matching (every result up to "
+                         "e3), or 'joint' (19/12, e4): association against scored + ignored GT first, see joint_ignore")
     ap.add_argument('--out')
     a = ap.parse_args()
     if a.camera_only and not a.cam_json:
@@ -343,7 +422,12 @@ def main():
         # OS1-128 clouds are ~8x denser than the lab VLP-16: dynamic points are clustered with Dynablox's own default
         # minimum cluster size (20) instead of the lab's 5
         pred = load_dynamic_points(a.run, topic, min_points=a.points_min_cluster) if ids is None else load_marker_boxes(a.run, topic, persistent_ids=ids)
-    pred, n_far, n_ign = filter_pred(pred, ign, frames, odom, odom_ground_z(a.odom), a)
+    gate_fn, jcnt = None, None
+    if a.ignore_order == 'joint':
+        pred, gate_fn, jcnt = joint_ignore(pred, ign, frames, odom, odom_ground_z(a.odom), a)
+        n_far = n_ign = None
+    else:
+        pred, n_far, n_ign = filter_pred(pred, ign, frames, odom, odom_ground_z(a.odom), a)
     res = {}
     ftimes = None
     if a.frames != 'all':
@@ -354,10 +438,17 @@ def main():
         gstats = dict(gstats, split=a.frames, split_frames=len(ftimes))
     for mode in ('full', 'merged', 'dynamic_only'):
         r = evaluate(gt, pred, EvalConfig(match_dist=a.match_dist, label_mode=mode, skip_missing_gt=False,
-                                          frame_times=ftimes))
+                                          frame_times=ftimes, pred_gate_fn=gate_fn))
         res[mode] = r.to_dict()
+        if mode == 'merged' and jcnt is not None:
+            jout = dict(jcnt)                     # gate counters of one evaluation pass (the merged one)
+        if jcnt is not None:
+            for kk in jcnt:
+                jcnt[kk] = 0
     out = dict(run=a.run, topic=topic, gt=gstats, pred_dropped_out_of_range=n_far, pred_dropped_ignore=n_ign,
                config=vars(a), metrics=res)
+    if jcnt is not None:
+        out['joint_ignore_merged'] = jout
     m, s, d = res['merged'], res['full'], res['dynamic_only']
     dur_min = (frames[-1] - frames[0]) / 6e10 * (1.0 if ftimes is None else len(ftimes) / len(frames))   # split: its share of the time
     print(f"{Path(a.run).name}: merged recall {m['tp'] / max(1, m['tp'] + m['fn']):.1%}  "

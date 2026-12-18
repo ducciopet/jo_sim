@@ -2322,3 +2322,24 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
   shared detection of the pair, so it does NOT mean two detections; the per-pair count above is the right measure.
 - Candidate dev point (method, LiDAR-only, out of FOV): split a moving cluster whose width fits two people walking side by side, and/or
   let a second detection inside a moving track's footprint start a track faster. Needs a design + A/B with the user's OK.
+
+## 106. User decisions 19/12 morning: evaluation fix (e4) and pair split A/B (Punk session: "Basta che la valutazione abbia senso. E Ok")
+- **e4 = e3 + `coda_eval.py --ignore-order joint`** (harness.metrics EvalConfig.pred_gate_fn hook, coda_eval.joint_ignore; default stays
+  'before' = every result up to e3). MOTChallenge/KITTI-style ignore handling: before matching only the height filter; on every grid tick the
+  predictions are matched jointly against scored GT + the ignored rows of the annotated frame nearest to the TICK (not to the prediction stamp);
+  matched to scored = kept, matched to ignored = dropped, unmatched = dropped if inside an ignore region at the tick or outside range / camera /
+  extra-ignore (prediction stamp), else FP.
+- Check on G0 vehmem2 reps 1 2 3 4 6 x 9 windows (45 files, scratchpad e4/check_e4.py): 'before' reproduces the stored e3 JSONs exactly
+  (tp/fn/fp/idsw/num_gt/num_pred/idtp, mota/idf1/hota, merged/full/dynamic_only: 0 differences). 'joint', mean per rep (merged):
+  FN 3660.6 -> 3457.8, FP 1092.8 -> 1072.8, IDSW 132.6 -> 140.8, MOTA 61.01 -> 62.72 (+1.71), IDF1 68.80 -> 69.64; every rep +1.65..1.75.
+  Smaller than s.104 variant B (+2.2): there the ignore test for unmatched predictions was still taken at the prediction's stamp.
+  Dropped per rep: ~4530 matched to an ignored row, ~7 unmatched in an ignore region, ~1390 unmatched outside range.
+  Paper tables need every method rescored with e4 + tag + erratum: for the coordinator (COORDINATION EVF).
+- Pair split feasibility (eval/scripts/analysis/pair_valley.py, raw LiDAR + DBSCAN emulation; G0 r1 fused boxes):
+  fused boxes holding >= 2 moving GT pedestrians: median length 1.28 m, 94% >= 1.05 m (578 rows on r1: 10_w4 234, 16_w1 142, 10_w1 92,
+  10_w2 85); boxes of a single walker (nobody within 2 m): median 0.63 m, 2.6% >= 1.05 m.
+  Correction to s.105: on 16_w1 the missed walker of a pair mostly has NO detection within 0.5 m (77.6 of 136.8 rows/rep) and is behind the
+  neighbour as seen from the robot (76%, ~16 m): occlusion, not a merge. The merge case is mainly 10_w4 (93 rows/rep share the neighbour's
+  detection). Realistic ceiling of the split ~1 pt, not 2.6.
+- sins v8-pairsplit 5f4a031 (on c9bc2c7 = G0, detector only): pair_split_min_length (default 0 = off), profile coda_v8ps = coda_v4slg + 1.05 m.
+  A/B chain eval/scripts/final/chain_pairsplit_lab.sh (smoke PS r1 10_w4 with counter, then PS x5 x 9 windows vs G0 reps 1 2 3 4 6).
