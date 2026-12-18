@@ -127,3 +127,8 @@ Single source of truth for who does what. Every session updates **its own rows**
   - forelab_prepare.py --lever (default 0) regenerated the odometry and GT: same rows and states; in-FOV share 19.3% / 24.8% (was 21.6% / 27.2%).
   - ALL phase-1 runs and scores are INVALID and archived in bags/forelab_loq/phase1_invalid and NAS runs_loq/phase1_invalid_ros1_out.
   - Full rerun: eval/scripts/forelab/chain_all_lever.sh (SINS ×6, then Dynablox, M-det, Xu, LV-DOT; one image at a time). ETA ~12:30.
+
+### LOQ 18/12 10:45 — ForeLab status + e4 decision pending
+- M-detector ForeLab scored (bags/forelab_loq/eval/baselines_eval.log): full MOTA -60.3/-60.3/-60.0, recall ~85.2, false/min ~1790 (same sign/scale as its CODa/JRDB rows in 06_results). IDF1 not reported for motion baselines (table shows --).
+- Xu runs in progress (4/6 done 10:38), then LV-DOT.
+- e4 (`coda_eval.py --ignore-order joint`, punk 99149170): NOT applied to paper numbers. Rescoring all methods the day before the 19/12 freeze changes every CODa number -> waits for the user's explicit decision. Paper stays on e3.
