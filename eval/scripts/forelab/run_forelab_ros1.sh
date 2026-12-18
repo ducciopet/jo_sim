@@ -35,6 +35,8 @@ case $M in
   xu) IMG=xu-rgbd-noetic:upstream; WS=/catkin_ws; LAUNCH=/jo/run_detector_jo_forelab.launch; D=$E/xu_rgbd; GPU=""
             TOP="/onboard_detector/dynamic_bboxes /onboard_detector/tracked_bboxes /odometry/filtered" ;;
 esac
+# FORELAB_CALIB=1: *_forelab_calib.launch/yaml = corrected extrinsics (calib_18dec.md, extrinsics_forelab.json)
+[ "${FORELAB_CALIB:-0}" = 1 ] && case $M in lvdot|xu) LAUNCH=${LAUNCH%.launch}_calib.launch ;; esac
 DEC=""; case $M in lvdot|xu) DEC="python3 /dec/forelab_decode_ros1.py > /out/${OUT}_logs/decode.log 2>&1 &" ;; esac
 docker run --rm $GPU --name ${M}_forelab_run -v $FL:/fl -v $OD:/out -v $D:/jo -v $E:/dec $IMG bash -c "
   source /opt/ros/noetic/setup.bash && source $WS/devel/setup.bash

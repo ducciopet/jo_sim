@@ -1,5 +1,5 @@
 #! /usr/bin/env python3
-# ForeLab copy (18/12/2026) of infer_jo.py: only CAM2IMG and BODY2LIDAR z changed to the ForeLab bag (marked JO-FORELAB).
+# ForeLab copy (18/12/2026) of infer_jo.py: only CAM2IMG (ForeLab camera_info) and BODY2CAM / BODY2LIDAR (corrected ForeLab extrinsics) changed (marked JO-FORELAB).
 # UniMT (CMDT detector) + SimpleTrack on the JO robot. Copy of upstream perception_test/scripts/infer2.py
 # (github.com/TossherO/ros_packages): detection model, config, pipeline, score threshold, tracker and its config are
 # unchanged. Only the I/O is adapted, marked # JO:
@@ -41,8 +41,10 @@ CAM2IMG = np.array([[[644.531, 0., 647.415, 0.],   # JO-FORELAB: ForeLab bag cam
                      [0., 0., 1., 0.],
                      [0., 0., 0., 1.]]])
 # JO: URDF, base_link -> front_camera_color_optical_frame and base_link -> velodyne
-BODY2CAM = np.array([[0., 0., 1., 0.336], [-1., 0., 0., -0.045], [0., -1., 0., 0.278], [0., 0., 0., 1.]])
-BODY2LIDAR = np.array([[1., 0., 0., 0.03], [0., 1., 0., 0.029], [0., 0., 1., 0.652], [0., 0., 0., 1.]])  # JO-FORELAB: ForeLab tf_static velodyne z 0.652 (camera pose = URDF, checked)
+# JO-FORELAB: corrected extrinsics of the ForeLab robot (eval/results/forelab/extrinsics_forelab.json, calib_18dec.md; the bag's
+# tf_static / May URDF are stale for the new design)
+BODY2CAM = np.array([[-0.016013, 0.067852, 0.997567, 0.212023], [-0.999870, -0.002757, -0.015863, -0.014490], [0.001674, -0.997692, 0.067887, 0.343471], [0.000000, 0.000000, 0.000000, 1.000000]])
+BODY2LIDAR = np.array([[0.999808, -0.000050, -0.019600, 0.030000], [-0.000050, 0.999987, -0.005100, 0.028600], [0.019600, 0.005100, 0.999795, 0.706000], [0.000000, 0.000000, 0.000000, 1.000000]])
 LIDAR2CAM = (np.linalg.inv(BODY2CAM) @ BODY2LIDAR)[None]
 EDGES = [(0, 1), (1, 2), (2, 3), (3, 0), (4, 5), (5, 6), (6, 7), (7, 4), (0, 4), (1, 5), (2, 6), (3, 7)]
 

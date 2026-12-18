@@ -12,10 +12,17 @@ R = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(R / 'eval/scripts/analysis'))
 from make_final_tables import pooled   # noqa: E402
 D, PD, MISS = 'dynamic', 'potentially_dynamic', 'missed'
-E = R / 'eval/results/forelab/coda_eval'; W = ['moving', 'steady']
+import os
+# env FORELAB_EVAL (input dir, default eval/results/forelab/coda_eval), FORELAB_RES (output json), FORELAB_EXTRA=1 (Xu+YOLO and
+# the CSV trackers ST / EMMC / DFM / EagerMOT, rows present only if their JSONs exist)
+E = Path(os.environ.get('FORELAB_EVAL', R / 'eval/results/forelab/coda_eval')); W = ['moving', 'steady']
 M = {'SINS': ['S2', 'S2r2', 'S2r3'], 'Dynablox': ['dynabloxF', 'dynabloxF2', 'dynabloxF3'],
      'M-detector': ['mdetectorF', 'mdetectorF2', 'mdetectorF3'], 'LV-DOT': ['lvdotF', 'lvdotF2', 'lvdotF3'],
      'Xu': ['xuF', 'xuF2', 'xuF3']}
+if os.environ.get('FORELAB_EXTRA'):
+    M.update({'Xu+YOLO': ['xuyoloF', 'xuyoloF2', 'xuyoloF3'], 'CP(CODa)+ST': ['ST'], 'EMMC': ['EMMC'], 'DFM': ['DFM'],
+              'EagerMOT': ['eagermota', 'eagermotb', 'eagermotc']})
+    M = {n: t for n, t in M.items() if all((E / 'e3' / f'{x}_{w}.json').exists() for x in t for w in W)}
 
 
 def state_one(tag):   # = coda_state_table.one, ForeLab paths
@@ -51,7 +58,7 @@ for n, tags in M.items():
                          'num_frames': st[0]['num_frames']})
     pp = pooled(E / 'pdprev', tags, W)   # pdprev view (--pd-prev-observable), as coda_pd_views.py: merged, pooled
     out[n]['pdprev'] = dict({k: nm([r[k] for r in pp]) for k in ('mota', 'idf1', 'recall', 'hota')}, reps=len(pp))
-json.dump(out, open(R / 'eval/results/forelab/res_forelab_e3.json', 'w'), indent=1)
+json.dump(out, open(os.environ.get('FORELAB_RES', R / 'eval/results/forelab/res_forelab_e3.json'), 'w'), indent=1)
 print(f"{'method':11s}  MOTA  IDF1 recall |  D F1  PD P  PD R PD F1 found falseD/min")
 for n, v in out.items():
     e, s = v['e3'], v['state']; f = lambda x: '   --' if x is None or x != x else f'{x:5.1f}'

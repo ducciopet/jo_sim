@@ -6,6 +6,7 @@
 # One sequence at a time: build, F/F2/F3, delete input. Needs image xu-rgbd-noetic:upstream loaded.
 # usage: run_forelab_xuyolo.sh <moving|steady>
 set -e
+XL=run_detector_jo_yolo_forelab.launch; [ "${FORELAB_CALIB:-0}" = 1 ] && XL=run_detector_jo_yolo_forelab_calib.launch   # corrected extrinsics
 SEQ=$1; R=/home/duccio/Desktop/jo_sim_sins; FL=$R/bags/forelab_loq; X=$R/eval/baselines/xu_rgbd
 IN=$FL/ros1_in/xuyolo_$SEQ.bag; OD=$FL/ros1_out; mkdir -p $FL/ros1_in $OD
 log() { echo "$(date '+%F %T') $* | df $(df -h --output=avail / | tail -1 | tr -d ' ')"; }
@@ -20,7 +21,7 @@ for TAG in F F2 F3; do
     sleep 4; rosparam set use_sim_time true
     ln -sf /usr/bin/python3 /usr/bin/python
     python3 /dec/forelab_decode_yolo_ros1.py > /out/${OUT}_logs/decode.log 2>&1 &
-    roslaunch /jo/run_detector_jo_yolo_forelab.launch > /out/${OUT}_logs/detector.log 2>&1 &
+    roslaunch /jo/$XL > /out/${OUT}_logs/detector.log 2>&1 &
     sleep 12
     rosbag record -O /out/$OUT.bag /onboard_detector/dynamic_bboxes /onboard_detector/tracked_bboxes /yolo_detector/detected_bounding_boxes /odometry/filtered __name:=rec > /out/${OUT}_logs/rec.log 2>&1 &
     sleep 2
