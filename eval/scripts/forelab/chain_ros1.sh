@@ -1,6 +1,7 @@
 #!/bin/bash
 # ForeLab ROS1 baselines on the LOQ (18/12/2026): after the SINS chain (never two heavy jobs together), method by
 # method, reps F F2 F3 (as lab_laptop), both sequences; input bags of a method removed after its 6 runs (disk).
+export DYNABLOX_LAT_MS=49.2  # May-lab median scan arrival latency (bag time - stamp), 1942 and 1950 both p50 49.2 ms (p5 44.8, p95 50.4)
 cd /home/duccio/Desktop/jo_sim_sins; FL=bags/forelab_loq; L=$FL/chain_ros1.log
 until grep -q "ALL DONE" $FL/chain_sins.log 2>/dev/null; do sleep 60; done
 for m in dynablox mdetector xu lvdot; do

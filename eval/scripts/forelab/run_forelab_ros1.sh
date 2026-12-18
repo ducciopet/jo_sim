@@ -16,7 +16,9 @@ IN=$FL/ros1_in/${M}_$SEQ.bag; OUT=${M}${TAG}_forelab_$SEQ; OD=$FL/ros1_out; mkdi
 CI=/front_camera/camera/color/image_raw/compressed; DI=/front_camera/camera/depth/image_rect_raw/compressedDepth
 if [ ! -e $IN ]; then
   case $M in
-    dynablox) rosbags-convert --src $SRC $ODOM --dst $IN --dst-typestore ros1_noetic --include-topic /velodyne_points /odometry/filtered /tf ;;
+    dynablox) rosbags-convert --src $SRC $ODOM --dst $IN.raw.bag --dst-typestore ros1_noetic --include-topic /velodyne_points /odometry/filtered /tf
+              # scans re-timed to the May-lab arrival latency (Dynablox does not wait for TF; see forelab_shift_clouds.py)
+              python3 $E/forelab_shift_clouds.py $IN.raw.bag $IN ${DYNABLOX_LAT_MS:?} && rm -f $IN.raw.bag ;;
     mdetector) FORELAB_SRC=$SRC FORELAB_ODOM=$ODOM BASE_TO_VELODYNE="0.03 0.029 0.652" python3 $E/mdetector/make_input.py forelab_$SEQ $IN ;;
     lvdot) rosbags-convert --src $SRC $ODOM --dst $IN --dst-typestore ros1_noetic --include-topic /velodyne_points $DI $CI /odometry/filtered ;;
     xu) rosbags-convert --src $SRC $ODOM --dst $IN --dst-typestore ros1_noetic --include-topic $DI /odometry/filtered ;;
