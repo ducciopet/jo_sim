@@ -2297,3 +2297,12 @@ LV-DOT and M-detector: per-frame ids, no derived velocity.
 - "pub_far" was misnamed: 135.6 of 154.2 are the agent's track P still published at median 0.43 m but MATCHED TO ANOTHER AGENT
   (the neighbour). 10_w4 GT 16 + 18 = two pedestrians walking side by side 0.67-0.91 m apart (mean 0.76) for 15 s: 111/rep.
   Real method limit: two people walking together get one track.
+
+## 104. Evaluation order of filter_pred costs ~2 MOTA points on G0 (night 18-19/12, analysis only, NOT a change to the evaluation)
+- eval/scripts/analysis/evalfilter_variant.py -> analysis_17dec/evalfilter_variant_g0.{csv,log}. Today (coda_eval.filter_pred) predictions in an ignore
+  region or outside range are dropped BEFORE matching. Sanity: "today" reproduces e3 FN 3660.6 / FP 1092.8 per rep.
+- Variant B (joint matching against scored + ignored GT rows; predictions matched to an ignored row dropped): FN -203, FP -79 per rep,
+  MOTA +2.15..+2.32 (FN+FP only, IDSW not recomputed). Variant A (filter only unmatched predictions, upper bound for FN): FN -240, FP 0.
+  Largest in 16_w1 (FN -76), 10_w2 (-47), 10_w1 (-40). Why B also lowers FP by 79 is not verified yet (likely box-only "near" ignore rows).
+- This touches every method's e3 numbers in the paper: NOT changed here (frozen evaluation; any change = user decision + tag + erratum).
+  Passed to the coordinator via COORDINATION row EVF.
