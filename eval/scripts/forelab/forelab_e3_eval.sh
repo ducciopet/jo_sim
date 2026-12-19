@@ -23,6 +23,8 @@ for j in "${jobs[@]}"; do
   IFS='|' read meth run tag seq <<<"$j"
   for v in "e3|--ignore-undefined" "state|--ignore-undefined --state-buffer 0.5" ${PDPREV:+"pdprev|--ignore-undefined --pd-prev-observable"}; do
     vn=${v%%|*}; fl=${v#*|}
+    # CSV trackers: state and pdprev views with --baseline-state debounced, as the CODa baselines (eval_final/coda_new/{state,pdprev} configs)
+    case $meth in simpletrack|eagermot|deepfusionmot) [ $vn != e3 ] && fl="$fl --baseline-state debounced";; esac
     echo "python3 eval/coda_eval.py --method $meth --run $run --gt $P/forelab_${seq}_gt.csv --odom $P/odom_forelab_$seq $fl --min-pts -1 --points-min-cluster 5 --out $OUT/$vn/${tag}_$seq.json > $OUT/$vn/${tag}_$seq.log 2>&1 || echo FAIL $vn $tag $seq"
   done
 done > "$OUT/cmds.txt"
