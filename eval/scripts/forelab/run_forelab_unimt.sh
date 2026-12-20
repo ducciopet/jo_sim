@@ -14,7 +14,7 @@ docker run --rm --gpus all --name unimt_forelab_run -v $FL:/fl -v $OD:/out -v $U
   source /opt/ros/noetic/setup.bash; export PYTHONPATH=/opt/ros/noetic/lib/python3/dist-packages
   roscore > /out/${OUT}_logs/roscore.log 2>&1 &
   sleep 4; rosparam set use_sim_time true
-  /usr/bin/python3 /dec/forelab_decode_ros1.py > /out/${OUT}_logs/decode.log 2>&1 &
+  python3.10 /dec/forelab_decode_ros1.py > /out/${OUT}_logs/decode.log 2>&1 &
   cd /ws && python3.10 -u /jo/infer_jo_forelab.py > /out/${OUT}_logs/detector.log 2>&1 &
   for i in \$(seq 300); do grep -q 'finish init' /out/${OUT}_logs/detector.log && break; sleep 1; done; sleep 12
   rosbag record -O /out/$OUT.bag /unimt/tracks /unimt/detections /odometry/filtered __name:=rec > /out/${OUT}_logs/rec.log 2>&1 &

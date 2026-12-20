@@ -21,7 +21,7 @@ M = {'SINS': ['S2', 'S2r2', 'S2r3'], 'Dynablox': ['dynabloxF', 'dynabloxF2', 'dy
      'Xu': ['xuF', 'xuF2', 'xuF3']}
 if os.environ.get('FORELAB_EXTRA'):
     M.update({'Xu+YOLO': ['xuyoloF', 'xuyoloF2', 'xuyoloF3'], 'CP(CODa)+ST': ['ST'], 'EMMC': ['EMMC'], 'DFM': ['DFM'],
-              'EagerMOT': ['eagermota', 'eagermotb', 'eagermotc']})
+              'EagerMOT': ['eagermota', 'eagermotb', 'eagermotc'], 'UniMT': ['unimta', 'unimtb', 'unimtc']})
     M = {n: t for n, t in M.items() if all((E / 'e3' / f'{x}_{w}.json').exists() for x in t for w in W)}
 
 

@@ -30,6 +30,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 from rosbags.highlevel import AnyReader
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -72,17 +73,17 @@ def load_run(bag):
     return np.concatenate(pts), odom
 
 
-def shared_odom(seq):
+def shared_odom(seq, path=None):
     out = []
-    with AnyReader([REPO / 'bags' / 'replay' / f'odom_{seq}']) as r:
+    with AnyReader([Path(path) if path else REPO / 'bags' / 'replay' / f'odom_{seq}']) as r:
         for c, t, raw in r.messages([c for c in r.connections if c.topic == '/odometry/filtered']):
             m = r.deserialize(raw, c.msgtype)
             out.append((m.header.stamp.sec + m.header.stamp.nanosec * 1e-9, T_of(m.pose.pose.position, m.pose.pose.orientation)))
     return out
 
 
-def base_to_imu(seq):
-    with AnyReader([REPO / 'bags' / 'bags_benchmark' / f'duccio_test_{seq}_0']) as r:
+def base_to_imu(seq, bag=None):
+    with AnyReader([Path(bag) if bag else REPO / 'bags' / 'bags_benchmark' / f'duccio_test_{seq}_0']) as r:
         tfs = {}
         for c, t, raw in r.messages([c for c in r.connections if c.topic == '/tf_static']):
             for tr in r.deserialize(raw, c.msgtype).transforms:
@@ -114,12 +115,22 @@ def voxels(p, size):
 
 def aligned_maps(seq, runs, ref='none', gt_campaign='own_r9a', floor=None):
     """runs: ['name=bag', ...] -> ({name: Nx3 points, mocap x/y, z above the floor}, {name: info}, person xy, floor)."""
-    res = REPO / 'eval' / 'results' / gt_campaign
-    al = json.loads((res / 'alignment_v2.json').read_text())
-    T_mo = np.array(al['T_mocap_odom'][seq])
-    gt = read_tracks(res / seq / 'gt' / 'tracks.csv')
-    person = gt[gt['track_id'] >= 0][['x', 'y']].to_numpy()
-    sh, Tbi = shared_odom(seq), base_to_imu(seq)
+    if seq.startswith('forelab_'):
+        # ForeLab (20/12): odometry = mocap frame (forelab_prepare.py, lever arm), so T_mocap_odom = identity; the person
+        # region = every helmet track of the GT (several people; prepared_calib, rows with a position); robot TF from the
+        # corrected bag (tf_static rewritten, calib_18dec.md)
+        FLD = REPO / 'bags' / 'forelab_loq'
+        T_mo = np.array([0.0, 0.0, 0.0])
+        g = pd.read_csv(FLD / 'prepared_calib' / f'{seq}_gt.csv')
+        person = g[g['track_id'] >= 0][['x', 'y']].to_numpy()
+        sh, Tbi = shared_odom(seq, FLD / 'prepared_calib' / f'odom_{seq}'), base_to_imu(seq, FLD / seq)
+    else:
+        res = REPO / 'eval' / 'results' / gt_campaign
+        al = json.loads((res / 'alignment_v2.json').read_text())
+        T_mo = np.array(al['T_mocap_odom'][seq])
+        gt = read_tracks(res / seq / 'gt' / 'tracks.csv')
+        person = gt[gt['track_id'] >= 0][['x', 'y']].to_numpy()
+        sh, Tbi = shared_odom(seq), base_to_imu(seq)
 
     maps, info = {}, {}
     for spec in runs:

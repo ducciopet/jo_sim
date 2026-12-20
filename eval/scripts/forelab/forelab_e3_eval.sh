@@ -15,7 +15,8 @@ for seq in moving steady; do
     jobs+=("$meth|$d/${m}${rep}_forelab_$seq.bag|${m}${rep}|$seq"); done; done
   if [ -n "${TRACKERS:-}" ]; then   # CSV trackers (TRACKERS=1): ST, EMMC, DFM, EagerMOT a/b/c, methods as the CODa baselines
     C=$FL/cross; for tr in "simpletrack|$C/out/${seq}_tracks.csv|ST" "eagermot|$C/em/EMMC/$seq.csv|EMMC" "deepfusionmot|$C/em/DFM/$seq.csv|DFM" \
-      "eagermot|$FL/eagermot_out/eagermota_$seq.csv|eagermota" "eagermot|$FL/eagermot_out/eagermotb_$seq.csv|eagermotb" "eagermot|$FL/eagermot_out/eagermotc_$seq.csv|eagermotc"; do
+      "eagermot|$FL/eagermot_out/eagermota_$seq.csv|eagermota" "eagermot|$FL/eagermot_out/eagermotb_$seq.csv|eagermotb" "eagermot|$FL/eagermot_out/eagermotc_$seq.csv|eagermotc" \
+      "simpletrack|$FL/ros1_out/unimta_forelab_$seq.csv|unimta" "simpletrack|$FL/ros1_out/unimtb_forelab_$seq.csv|unimtb" "simpletrack|$FL/ros1_out/unimtc_forelab_$seq.csv|unimtc"; do
       IFS='|' read meth run tag <<<"$tr"; [ -s "$run" ] && jobs+=("$meth|$run|$tag|$seq"); done
   fi
 done
