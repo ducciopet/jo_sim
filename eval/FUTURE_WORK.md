@@ -74,5 +74,5 @@ Today the 2D ByteTrack id reaches the tracker (yolo_track_id in the detection's 
 ## Where the misses are today: PS2, CODa dev, e4 (22/12, results/dev/fn_kinds_22dec, fp_kinds_22dec; per rep)
 3227 FN: 16_w1 1903 (still agents in view, the rack: 1372), other windows 1325. In the other windows:
 1. **Moving agents out of the camera view: 496** (16_w1: 364 more). Pedestrians 419: 164 have a track published static within 0.5 m, 172 nothing within 1 m. 103 in the first 0.5 s. Not started.
-2. **Still agents in view: 673**. 294 are three seated, mostly hidden people of 10_w2 (camera recall, not SINS); vehicles 202.
+2. **Still agents in view: 673**. 274 are three seated, mostly hidden people of 10_w2 (camera recall, not SINS); vehicles 202.
 3. **Partial box of a long vehicle**: two pickups of 10_w1, 128 FN, the first also 89 FP. A completion of the published box would be output only, so testable offline.
