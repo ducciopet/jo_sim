@@ -21,6 +21,8 @@ SETS = {   # name: (dir, views, file regex)
     'lvdot_v3': (R / 'final_v2/review/lvdot_v3', ['e3', 'e3/test', 'state', 'state_raw', 'pdprev', 'pdprev/test', 'all360'], r'.'),
     'old_sins': (R / 'final_v2/coda', ['e3', 'e3/test', 'state', 'pdprev', 'pdprev/test', 'dyn0.2', 'dyn0.4'], S2),
     'old_base': (R / 'coda_e3', ['.', 'test'], r'^(EMMC|EM|ST|DFM|DBX|MDET)_(w\d|1[0126]_w\d)\.json'),
+    'old_cpz': (R / 'coda_e3', ['.', 'test'], r'^CPZ10_(w\d|1[0126]_w\d)\.json'),
+    'pdprev_raw': (R / 'final_v2/baselines_pdconv/pdprev_raw', None, r'.'),
     'jrdb_sins': (R / 'final_v2/jrdb', ['e3', 'state'], S2),
     'jrdb_st': (R / 'final_v2/jrdb_crossdomain', ['e3'], r'.'),
     'jrdb_base': (R / 'laptop_baselines/jrdb', ['.'], r'^(dynablox|mdetector)F'),
