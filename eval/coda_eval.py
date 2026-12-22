@@ -306,7 +306,11 @@ def joint_ignore(pred, ign, frames, odom, odom_z, a):
         out |= ~in_camera_view(obj, a.cam_json)
     out |= extra_ignore_hits(obj, a)
     outside = {(int(t), int(i)) for t, i in zip(obj['t_ns'][out], obj['track_id'][out])}
-    pst = np.unique(pred['t_ns'].to_numpy()) / 1e9        # stamps as sample_pred sees them (empty-frame marks included)
+    # stamps as sample_pred sees them (empty-frame marks included). 22/12: the integer stamps are kept for the 'outside' lookup;
+    # int(round(pst * 1e9)) is off by up to 128 ns, so for methods with ns-resolution stamps (M-detector, LV-DOT) no far
+    # prediction was ever dropped. No effect where the stamps are float-exact (SINS, CSV trackers).
+    pst_ns = np.unique(pred['t_ns'].to_numpy()).astype(np.int64)
+    pst = pst_ns / 1e9
     if 'near' not in ign:
         ign = ign.assign(near=False, l=0.0, w=0.0, yaw=0.0)
     by_t = {tt: g[['x', 'y', 'near', 'l', 'w', 'yaw']].to_numpy(float) for tt, g in ign.groupby('t_ns')}
@@ -324,7 +328,7 @@ def joint_ignore(pred, ign, frames, odom, odom_z, a):
         to_ign = {j for i, j, _ in m if i >= len(gts)}
         matched = {j for _, j, _ in m}
         i0 = np.searchsorted(pst, t + 1e-9, side='right') - 1
-        stamp = int(round(pst[i0] * 1e9)) if i0 >= 0 else None
+        stamp = int(pst_ns[i0]) if i0 >= 0 else None
         kept = []
         for j, p in enumerate(preds):
             if j in to_ign:
