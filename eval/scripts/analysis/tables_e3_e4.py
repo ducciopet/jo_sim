@@ -81,7 +81,17 @@ for v, bv in (('e3', '.'), ('e3/test', 'test')):
 states('states, unseen', {'SINS': ('unseen_sins/state', S3, U), **{m: ('unseen_base/state', t, cc(U)) for m, t in UB.items() if t[0] not in ('DBXF', 'MDETF')},
                           'Dynablox': ('unseen_dbxstate/.', r3('DBXF'), cc(U)), 'M-detector': ('unseen_dbxstate/.', r3('MDETF'), cc(U)), 'LV-DOT': ('lvdot_v3/state', LV, cc(U))})
 states('states raw, unseen', {m: ('unseen_base/state_raw', t, cc(U)) for m, t in UB.items() if t[0] not in ('DBXF', 'MDETF')})
-table('JRDB', {'SINS': ('jrdb_sins/e3', S3, JR), 'CP(CODa)+ST': ('jrdb_st/e3', ['ST'], JR)}); states('JRDB states', {'SINS': ('jrdb_sins/state', S3, JR)})
+table('JRDB', {'SINS': ('jrdb_sins/e3', S3, JR), 'CP(CODa)+ST': ('jrdb_st/e3', ['ST'], JR), 'Dynablox': ('jrdb_base/.', r3('dynabloxF'), JR), 'M-detector': ('jrdb_base/.', r3('mdetectorF'), JR)}); states('JRDB states', {'SINS': ('jrdb_sins/state', S3, JR)})
 for v in ('e3', 'pdprev'): table(f'ForeLab {v}', {m: (f'forelab/{v}', t, ['moving', 'steady']) for m, t in FL.items()})
 states('ForeLab states', {m: ('forelab/state', t, ['moving', 'steady']) for m, t in FL.items()})
+for v in ('trailing', 'buf0.7', 'buf1.2'): states(f'state sensitivity {v}, unseen', {'SINS': (f'causal/{v}', S3, U), **{m: (f'causal/{v}', t, cc(U)) for m, t in UB.items() if t[0] in ('EMMC', 'EM', 'ST', 'DFM', 'CPZ10')}})
+for v in ('dyn0.2', 'dyn0.4'): states(f'GT threshold {v}, SINS unseen', {'SINS': (f'unseen_sins/{v}', S3, U)})
+table('unseen e3ib (box ignored)', {'SINS': ('unseen_sins/e3ib', S3, U), **{m: ('unseen_base/e3ib', t, cc(U)) for m, t in UB.items() if t[0] not in ('DBXF', 'MDETF')}})
+print('\n== DFM recall by camera FOV (GT split by in_fov, e3 -> e4)')
+for v in ('in', 'out', 'all'):
+    q = []
+    for rule in ('before', 'joint'):
+        ms = [json.load(open(f))['metrics']['merged'] for f in sorted((B / rule / 'dfm_fov').glob(f'{v}_*.json'))]; tp = sum(m['tp'] for m in ms); gt = sum(m['num_gt'] for m in ms); q.append((100 * tp / gt, gt))
+        OUT.setdefault('DFM FOV', {}).setdefault(v, {})[rule] = dict(recall=q[-1][0], gt=gt)
+    print(f'  {v:4s} recall {q[0][0]:.1f} -> {q[1][0]:.1f}  gt {q[1][1]}')
 if '--json' in sys.argv: json.dump(OUT, open(sys.argv[sys.argv.index('--json') + 1], 'w'), indent=1)

@@ -42,6 +42,15 @@ def index():
         for x in (D / root).rglob('*'):
             if x.is_file() and x.suffix in ('.csv', '.bag'): IDX.setdefault(('b', x.name), x)
 
+    # DFM inside / outside the camera FOV: GT split by in_fov (the command of 18/12; its scratch files were lost)
+    import pandas as pd
+    G = J / 'bags/rescore_cache/dfm_fov'; G.mkdir(parents=True, exist_ok=True)
+    for w in 'coda2_w1 coda2_w2 coda2_w3 coda2_w4 coda3_w1 coda3_w2 coda18_w1 coda18_w2 coda18_w3'.split():
+        if not (G / f'gtout_{w}.csv').exists():
+            g = pd.read_csv(D / f'coda_windows/{w}_gt.csv', dtype={'state': str}, keep_default_na=False); f = g.in_fov.astype(str) == 'True'
+            g[f].to_csv(G / f'gtin_{w}.csv', index=False); g[~f].to_csv(G / f'gtout_{w}.csv', index=False)
+        for x in ('in', 'out'): IDX[f'gt{x}_{w}.csv'] = G / f'gt{x}_{w}.csv'
+
 
 def fix(p):
     if p is None: return None
