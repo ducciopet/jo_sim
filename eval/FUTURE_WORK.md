@@ -16,7 +16,7 @@ The paper is frozen on paper-v2 (sins 220a266). Everything below lives **after**
 | 4 | **CODa camera offsets, measured** (GT boxes vs YOLO, per window) | `eval/analysis/coda_cam_offset` (03856600) | Front ZED aligned (−0.1..0 s). Stereo +0.3..0.5 s on seq 10, about 0 elsewhere. Seq 0 / 2_w1 not scored (GT–odometry frame issue?) | **14/12: confirmed WITHOUT GT or YOLO** (`flow_lag.py`, image motion vs LiDAR yaw rate): seq 10 stereo +0.34/+0.38/+0.40/+0.44/+0.36 s (corr 0.93-0.98 vs 0.11-0.56 at 0); front ZED -0.08..-0.10; seq 0/3/11/16 stereo within 0.06 s (seq 0 now measured). It is the CODa stereo frames of seq 10, not our code. Fix in the INPUT (`coda_stereo_bag.py --time-offset 0.38`, bags coda10_<w>_stereo_tc: frames delivered when captured, for every method) so that seq 10 needs no own profile; A/B P (coda_v4slg10) vs T (coda_v4slg + _stereo_tc) on the laptop 14/12, x2: e3 55.0 -> 57.6, T better 7/10, 10_w5 worse, IDSW 47 -> 79 (open). Corrected bags also on NAS coda_windows. **ADOPTED by the user 14/12**: seq 10 runs use the _stereo_tc bags and the single profile (coda_v4slg10 retired); B0 and the camera baselines on seq 10 must use the _stereo_tc bags too. Was: fix seq 0. Then either restamp the seq-10 stereo bags (conversion bug in `coda_stereo_bag.py`) or keep per-sequence offsets. Decide with the user whether this needs a note in the paper (it affects every camera-based method equally) |
 | 5 | **YOLO `outputs_only`**: detections and mask published first, no annotated image | `v4-scanleaf` | Stereo own-scan leaves 40–64% → 93–97% | Keep with the scan leaf; measure latency on the laptop |
 | 6 | **Leaf-sync stall fix** (reliable masks + own-detection mask) | sins 3c5a4f8 (`yolo_mask_reliable`, `yolo_leaf_sync_own_mask`) | Verified (stuck 2/2 → healthy 2/2); in every V7 profile | Turn on in the next released version |
-| 7 | **Exit-class heir**: a track born outside the FOV near a lost classified track inherits its class | sins `v3-exitclass` 618e6da, `coda_v3xc` | **Passed** on CODa dev (19/27, MOTA +0.7, no veto); not in the paper (freeze) | Candidate for the next version (V7c did not pass) |
+| 7 | **Exit-class heir**: a track born outside the FOV near a lost classified track inherits its class | sins `v3-exitclass` 618e6da, `coda_v3xc` | **Passed** on CODa dev (19/27, MOTA +0.7, no veto); not in the paper (freeze) | **On top of pair split v2 it does not pass** (22/12, 16/45, -1.8, partly day drift): it also prolongs still false tracks (16_w1: 201 PD FP from one heir). Not a candidate as it is (V7c did not pass) |
 
 ## Planned, not started (user's design, 10/12)
 
@@ -64,7 +64,9 @@ Today the 2D ByteTrack id reaches the tracker (yolo_track_id in the detection's 
    - v1 5f4a031 (coda_v8ps): e3 25/45, MOTA +1.8, pdprev seq0 veto; not adopted.
    - v2 1d90c75 (coda_v8ps2, cut only within 0.8 m of a DYNAMIC track): stopped after 6 runs of r1.
      Result: 10_w1 and 10_w4 better than all 5 G0 reps; w1, w2, w3 better than 1 of 5.
-   - To continue: run PS2 x5 on the Alienware against a G0 run on the SAME machine. The punk G0 reps cannot be the reference
+   - **22/12: DONE on the Alienware, v2 PASSES** (e3 31/45, p 0.008, no veto; MOTA 59.6 -> 61.7; 8/9 windows; same latency;
+     results/dev/pairsplit2_aw). Candidate for the next version. In e4 it passes at the threshold (30/45, +1.9). With the exit-class heir (item 7) on top (XP, coda_v9psxc): REJECTED 22/12, 16/45, MOTA 61.7 -> 59.9.
+   - (Plan of 18/12) run PS2 x5 on the Alienware against a G0 run on the SAME machine. The punk G0 reps cannot be the reference
      for Alienware runs (different hardware timing).
    - The 16_w1 pair misses are occlusion (the walker behind the neighbour), not a merge.
 3. Punk data on the NAS: datasets_SINS/derived/punk_handoff_18dec/ (README).

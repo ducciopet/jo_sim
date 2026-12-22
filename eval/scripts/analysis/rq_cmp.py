@@ -3,7 +3,7 @@ from pathlib import Path
 from math import comb
 import os
 N = Path(os.environ.get('NO', '/mnt/nas-imperatore/datasets_SINS/derived/sins_final/dev/rq')); R = Path(os.environ.get('RES', 'eval/results/dev/rq'))
-WS = ['w1','w2','w3','10_w1','10_w2','10_w3','10_w4','10_w5','16_w1']; SEQ = {'w1':'0','w2':'0','w3':'0'}
+WS = os.environ.get('WINDOWS', 'w1 w2 w3 10_w1 10_w2 10_w3 10_w4 10_w5 16_w1').split(); SEQ = {'w1':'0','w2':'0','w3':'0'}
 ARMS = sys.argv[1:] or ['MF','RQ']
 KS = [int(x) for x in os.environ.get('REPS', '1 2 3').split()]   # reps to use (default 1 2 3)
 def sel(arm, w, k):
@@ -35,7 +35,7 @@ for sub in ['e3','e3/test','e3ib','e3ib/test','pdprev','pdprev/test','state']:
         pr, pa = pooled(ref,WS), pooled(arm,WS)
         line=f'{sub:12s} wins {win}/{n} (L {loss}, T {tie}) p {p:.3f} {"ADOPT" if (win>=19 if len(KS)==3 else p<=P19) else "no"} | pooled MOTA {ref} {np.mean(pr):.1f} {arm} {np.mean(pa):.1f} ({np.mean(pa)-np.mean(pr):+.1f})'
         vs=[]
-        for sq, ws in [('0',['w1','w2','w3']),('10',[w for w in WS if w.startswith('10_')]),('16',['16_w1'])]:
+        for sq, ws in [(q, [w for w in WS if SEQ.get(w, w.split('_')[0]) == q]) for q in dict.fromkeys(SEQ.get(w, w.split('_')[0]) for w in WS)]:
             a, b = pooled(ref,ws), pooled(arm,ws)
             veto = np.mean(b) < min(a)
             vs.append(f'seq{sq} {np.mean(a):.1f}->{np.mean(b):.1f}{" VETO" if veto else ""}')
