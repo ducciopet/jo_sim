@@ -27,7 +27,7 @@ assert len(v) == 7
 s = open(p).read()
 s2, n = re.subn(r'"T_lidar_imu": \[[^\]]*\]', '"T_lidar_imu": [' + ', '.join(v) + ']', s)
 assert n == 1
-open(p, "w").write(s)
+open(p, "w").write(s2)
 PYEOF
 if [ "$VAR" != none ]; then
   sed -i 's|"enable_global_mapping": true,|"enable_global_mapping": true,\n    "dynamic_rejection_type": "BBOX",\n    "bbox_topic": "/perception/tracked_dynamic_obstacles",|' $CFG/config_ros.json

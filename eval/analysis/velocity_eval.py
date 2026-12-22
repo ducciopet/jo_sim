@@ -99,6 +99,18 @@ def with_velocities(gt, pred):
     return gt, pred
 
 
+def gate_output(gt, pred, gate, tol=0.15e9):
+    """e4 (coda_eval --ignore-order joint): per GT frame, the gate of joint_ignore on the output frame that match_pairs uses
+    (nearest stamp within tol, D / PD rows only); velocities are computed before, on the whole track."""
+    po = objects(pred); po = po[po['state'].isin(STATES)]; pt = np.sort(po['t_ns'].unique()); by = dict(tuple(po.groupby('t_ns'))); kp = []
+    tup = lambda d: [(int(i), x, y, s) for i, x, y, s in zip(d.track_id, d.x, d.y, d.state)]
+    for t, g in objects(gt).groupby('t_ns'):
+        k = int(np.argmin(np.abs(pt - t)))
+        if abs(int(pt[k]) - int(t)) <= tol:
+            p = by[pt[k]]; kp.append(p[p.track_id.isin({z[0] for z in gate(pt[k] / 1e9, tup(g), tup(p))})])
+    return pd.concat(kp).drop_duplicates(['t_ns', 'track_id'])
+
+
 def match_pairs(gt, pred, match_dist=1.0, tol=0.15e9):
     pt = np.sort(pred['t_ns'].unique())
     by = dict(tuple(pred.groupby('t_ns')))
@@ -192,8 +204,15 @@ def from_coda(a):
         pred = ce.load_csv_tracks(a.run)
     fargs = argparse.Namespace(range=a.range, min_range=1.2, max_height=2.5, camera_only=a.camera_only, cam_json=a.cam_json,
                                ignore_dist=1.0, ignore_box=False, extra_ignore=a.extra_ignore, extra_ignore_dist=0.3, extra_ignore_dt=0.5)
-    pred, _, _ = ce.filter_pred(pred, ign, frames, odom, ce.odom_ground_z(a.odom), fargs)
+    gate = None
+    if a.ignore_order == 'joint':
+        fargs.match_dist = a.match_dist
+        pred, gate, _ = ce.joint_ignore(pred, ign, frames, odom, ce.odom_ground_z(a.odom), fargs)
+    else:
+        pred, _, _ = ce.filter_pred(pred, ign, frames, odom, ce.odom_ground_z(a.odom), fargs)
     rv, pred = with_velocities(raw[['t_ns', 'track_id', 'x', 'y']], pred)
+    if gate is not None:
+        pred = gate_output(gt, pred, gate)
     keep = objects(gt)[['t_ns', 'track_id', 'x', 'y']]
     gt = keep.merge(rv[['t_ns', 'track_id', 'gvx', 'gvy']], on=['t_ns', 'track_id'], how='left')
     return gt, pred
@@ -213,6 +232,7 @@ def main():
     ap.add_argument('--camera-only', action='store_true')
     ap.add_argument('--cam-json')
     ap.add_argument('--extra-ignore')
+    ap.add_argument('--ignore-order', default='before', choices=['before', 'joint'], help='as coda_eval (joint = e4, 22/12)')
     ap.add_argument('--pool', nargs='+')
     ap.add_argument('--out', required=True)
     a = ap.parse_args()

@@ -46,6 +46,7 @@ def main():
     ap.add_argument('--bags', required=True)
     ap.add_argument('--range', type=float, default=20.0)
     ap.add_argument('--out', required=True)
+    ap.add_argument('--ignore-order', default='before', choices=['before', 'joint'], help='as coda_eval (joint = e4, 22/12)')
     a = ap.parse_args()
     G, P = [], []
     for w in a.windows:
@@ -65,8 +66,13 @@ def main():
         else:
             pr = ce.load_csv_tracks(run)
             kc = None
-        fargs = argparse.Namespace(range=a.range, min_range=1.2, max_height=2.5, camera_only=False, ignore_dist=1.0)
-        pr, _, _ = ce.filter_pred(pr, ign, frames, odom, ce.odom_ground_z(odom_bag), fargs)
+        fargs = argparse.Namespace(range=a.range, min_range=1.2, max_height=2.5, camera_only=False, ignore_dist=1.0,
+                                   match_dist=1.0, ignore_box=False, cam_json=None, extra_ignore=None, extra_ignore_dist=0.3, extra_ignore_dt=0.5)
+        gate = None
+        if a.ignore_order == 'joint':
+            pr, gate, _ = ce.joint_ignore(pr, ign, frames, odom, ce.odom_ground_z(odom_bag), fargs)
+        else:
+            pr, _, _ = ce.filter_pred(pr, ign, frames, odom, ce.odom_ground_z(odom_bag), fargs)
         pr = objects(pr)
         pr = pr[pr['state'].isin(['dynamic', 'potentially_dynamic'])]
         pt = np.sort(pr['t_ns'].unique())
@@ -78,6 +84,10 @@ def main():
                 k = int(np.argmin(np.abs(pt - t)))
                 if abs(int(pt[k]) - int(t)) <= 0.15e9:
                     p = by[pt[k]].reset_index(drop=True)
+                    if gate is not None:
+                        P4 = [(int(i), x, y, s) for i, x, y, s in zip(p.track_id, p.x, p.y, p.state)]
+                        kept = {q[0] for q in gate(pt[k] / 1e9, [(int(i), x, y, s) for i, x, y, s in zip(g.track_id, g.x, g.y, g.state)], P4)}
+                        p = p[p.track_id.isin(kept)].reset_index(drop=True)
             m = {}
             if p is not None and len(p) and len(g):
                 d = np.hypot(g['x'].to_numpy()[:, None] - p['x'].to_numpy()[None], g['y'].to_numpy()[:, None] - p['y'].to_numpy()[None])

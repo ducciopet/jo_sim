@@ -73,6 +73,12 @@ def load_run(bag):
     return np.concatenate(pts), odom
 
 
+def load_odom(bag):
+    with AnyReader([Path(bag)]) as r:
+        ms = (r.deserialize(raw, c.msgtype) for c, _, raw in r.messages([c for c in r.connections if c.topic == '/glim_ros/odom']))
+        return [(m.header.stamp.sec + m.header.stamp.nanosec * 1e-9, T_of(m.pose.pose.position, m.pose.pose.orientation)) for m in ms]
+
+
 def shared_odom(seq, path=None):
     out = []
     with AnyReader([Path(path) if path else REPO / 'bags' / 'replay' / f'odom_{seq}']) as r:
