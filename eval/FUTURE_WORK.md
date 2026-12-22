@@ -65,8 +65,14 @@ Today the 2D ByteTrack id reaches the tracker (yolo_track_id in the detection's 
    - v2 1d90c75 (coda_v8ps2, cut only within 0.8 m of a DYNAMIC track): stopped after 6 runs of r1.
      Result: 10_w1 and 10_w4 better than all 5 G0 reps; w1, w2, w3 better than 1 of 5.
    - **22/12: DONE on the Alienware, v2 PASSES** (e3 31/45, p 0.008, no veto; MOTA 59.6 -> 61.7; 8/9 windows; same latency;
-     results/dev/pairsplit2_aw). Candidate for the next version. In e4 it passes at the threshold (30/45, +1.9). **Confirmed on the 9 unseen CODa windows 22/12** (e4 19/27, +3.1; e3 17/27; FP up 10%). FP study on dev 22/12 (results/dev/fp_kinds_22dec/NOTES.md): next candidate = no vehicle/bicycle class for a thin vertical still object (sign poles), offline -116 FP / -3.6 TP per rep, but from 2 poles only. With the exit-class heir (item 7) on top (XP, coda_v9psxc): REJECTED 22/12, 16/45, MOTA 61.7 -> 59.9.
+     results/dev/pairsplit2_aw). Candidate for the next version. In e4 it passes at the threshold (30/45, +1.9). **Confirmed on the 9 unseen CODa windows 22/12** (e4 19/27, +3.1; e3 17/27; FP up 10%). FP study on dev 22/12 (results/dev/fp_kinds_22dec/NOTES.md): next candidate = no vehicle/bicycle class for a thin vertical still object (sign poles), offline -116 FP / -3.6 TP per rep, but from 2 poles only. Implemented as an output-only gate (sins v9-thinclass f4c4933, coda_v9thin): exact effect on the PS2 dev runs e4 +0.92 (22/12); on the unseen windows it does nothing useful (61.35 -> 61.34), NOT ADOPTED, kept as a switch (default off). With the exit-class heir (item 7) on top (XP, coda_v9psxc): REJECTED 22/12, 16/45, MOTA 61.7 -> 59.9.
    - (Plan of 18/12) run PS2 x5 on the Alienware against a G0 run on the SAME machine. The punk G0 reps cannot be the reference
      for Alienware runs (different hardware timing).
    - The 16_w1 pair misses are occlusion (the walker behind the neighbour), not a merge.
 3. Punk data on the NAS: datasets_SINS/derived/punk_handoff_18dec/ (README).
+
+## Where the misses are today: PS2, CODa dev, e4 (22/12, results/dev/fn_kinds_22dec, fp_kinds_22dec; per rep)
+3227 FN: 16_w1 1903 (still agents in view, the rack: 1372), other windows 1325. In the other windows:
+1. **Moving agents out of the camera view: 496** (16_w1: 364 more). Pedestrians 419: 164 have a track published static within 0.5 m, 172 nothing within 1 m. 103 in the first 0.5 s. Not started.
+2. **Still agents in view: 673**. 294 are three seated, mostly hidden people of 10_w2 (camera recall, not SINS); vehicles 202.
+3. **Partial box of a long vehicle**: two pickups of 10_w1, 128 FN, the first also 89 FP. A completion of the published box would be output only, so testable offline.

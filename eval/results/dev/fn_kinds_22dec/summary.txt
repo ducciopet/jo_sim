@@ -1,0 +1,66 @@
+
+## window (FN per rep)
+w
+10_w1     135.0
+10_w2     494.2
+10_w3       4.0
+10_w4     255.2
+10_w5     114.8
+16_w1    1902.8
+w1        239.6
+w2         77.8
+w3          4.0
+
+## 16_w1? x state x in view (FN per rep)
+rack   state                in_fov
+False  dynamic              False      496.4
+                            NaN          8.0
+                            True       143.2
+       potentially_dynamic  False        2.0
+                            NaN          2.2
+                            True       672.8
+True   dynamic              False      364.2
+                            True       166.2
+       potentially_dynamic  True      1372.4
+
+## without 16_w1: state x view x class x own (FN per rep)
+own                                       near   none   pub  static
+state               in_fov big                                     
+dynamic             False  bike/scooter    5.6    2.0   0.8    10.4
+                           pedestrian     55.0  172.4  27.2   164.0
+                           vehicle/other  35.2    3.2   0.0    20.6
+                    NaN    vehicle/other   0.0    8.0   0.0     0.0
+                    True   bike/scooter    1.0   11.4   0.0     2.6
+                           pedestrian      9.4   29.8   0.2    38.4
+                           vehicle/other  17.0   32.0   0.0     1.4
+potentially_dynamic False  vehicle/other   0.0    0.0   0.0     2.0
+                    NaN    vehicle/other   0.0    1.0   1.2     0.0
+                    True   bike/scooter    1.8   95.8  73.0    25.8
+                           pedestrian     42.4   48.4   3.8   179.8
+                           vehicle/other  31.8   89.6   0.4    80.2
+
+## without 16_w1, moving out of view: by time since first scored (FN per rep)
+b
+(-1.0, 0.5]    102.8
+(0.5, 1.0]      50.2
+(1.0, 2.0]      56.4
+(2.0, 5.0]     115.6
+(5.0, 99.0]    171.4
+
+## largest agents without 16_w1 (FN per rep)
+                                                       n   npts
+w     id cls            state               in_fov             
+10_w2 8  Pedestrian     potentially_dynamic True    98.8   13.0
+      7  Pedestrian     potentially_dynamic True    95.6   89.5
+      9  Pedestrian     potentially_dynamic True    80.0   13.0
+10_w1 8  Pickup Truck   potentially_dynamic True    75.0  368.0
+w1    5  Scooter        potentially_dynamic True    61.6   20.0
+10_w2 0  Pedestrian     dynamic             False   58.6   88.0
+10_w1 7  Pickup Truck   potentially_dynamic True    53.2  679.0
+10_w4 12 Delivery Truck dynamic             True    45.4  759.0
+10_w5 6  Pedestrian     dynamic             False   44.0   15.5
+w2    3  Horse          potentially_dynamic True    44.0  119.0
+10_w2 3  Pedestrian     dynamic             False   37.6  521.0
+w1    8  Bike           potentially_dynamic True    37.2   19.0
+      4  Bike           potentially_dynamic True    33.0   70.0
+10_w4 10 Pedestrian     dynamic             False   32.4  562.0
