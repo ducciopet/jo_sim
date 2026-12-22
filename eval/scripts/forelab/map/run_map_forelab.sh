@@ -18,9 +18,11 @@ for s in moving steady; do
   scans=$(python3 -c "
 from rosbags.highlevel import AnyReader; from pathlib import Path
 with AnyReader([Path('$SC/in/$q')]) as r: print(sum(c.msgcount for c in r.connections if c.topic == '/velodyne_points'))")
-  run() { local k; for k in 1 2; do run1 "$@"; c=$(grep "end $q $1:" $L | tail -1 | grep -o "aligned_points': [0-9]*" | grep -o '[0-9]*$'); [ "${c:-0}" -ge $((scans - 30)) ] && return
-      log "INCOMPLETE $q $1: ${c:-0} of $scans scans (try $k)"; rm -rf -- "$SC/${q:?}/map_${1:?}"; done; log "INCOMPLETE twice: STOP"; exit 1; }
+  run() { local k; for k in 1 2; do run1 "$@"; c=$(grep "end $q $1:" $L | tail -1 | grep -o "aligned_points': [0-9]*" | grep -o '[0-9]*$'); [ "${c:-0}" -ge $((scans - 30)) ] && [ "${c:-0}" -le "$scans" ] && return
+      log "WRONG COUNT $q $1: ${c:-0} of $scans scans (try $k)"; rm -rf -- "$SC/${q:?}/map_${1:?}"; done; log "INCOMPLETE twice: STOP"; exit 1; }
   run1() { local n=$1 v=$2 o=$3; [ -f $SC/$q/map_$n/metadata.yaml ] && return; log "start $q $n"
+    # no other GLIM / bag process may be alive in the container (22/12: a leftover node of an aborted run doubled the map topic)
+    docker exec jo_sim_sins bash -c 'pgrep -f "[g]lim_rosnode|[r]os2 bag" > /dev/null' && { log "leftover GLIM in the container: STOP"; exit 1; }
     docker exec -u ros jo_sim_sins bash -c "mkdir -p /home/ros/$SC/$q; GLIM_BAG=/home/ros/$SC/in/$q GLIM_T_LIDAR_IMU='$TLI' bash /home/ros/bags/replay/run_glim_map_forelab.sh $q $v $o /home/ros/$SC/$q/map_$n"
     log "end $q $n: $(python3 -c "
 from rosbags.highlevel import AnyReader; from pathlib import Path
