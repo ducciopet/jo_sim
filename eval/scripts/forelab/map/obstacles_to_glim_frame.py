@@ -16,6 +16,7 @@ from scipy.spatial.transform import Rotation as R, Slerp
 J = Path(__file__).resolve().parents[4]; sys.path.insert(0, str(J / 'eval'))
 from map_eval import shared_odom, base_to_imu, load_odom   # noqa: E402
 from map_obstacles_from_baseline import typestore          # noqa: E402
+NOVEL = '--no-velocity' in sys.argv   # twist = 0: GLIM's velocity stretch off (as for the baselines, which publish none)
 seq, none, src, dst = sys.argv[1], *map(Path, sys.argv[2:5]); FL = J / 'bags/forelab_loq'; TOPIC = '/perception/tracked_dynamic_obstacles'
 sh = shared_odom(seq, FL / 'prepared_calib' / f'odom_{seq}'); Tbi = base_to_imu(seq, FL / seq)
 ts, i = np.unique([o[0] for o in sh], return_index=True); P = np.array([sh[k][1] for k in i]); sl = Slerp(ts, R.from_matrix(P[:, :3, :3]))
@@ -44,6 +45,6 @@ with AnyReader([src], default_typestore=tsr) as r, Writer(dst, version=8) as w:
         for o in m.obstacles:
             p, q, v = o.pose.position, o.pose.orientation, o.twist.linear
             p.x, p.y, p.z = map(float, W[:3, :3] @ [p.x, p.y, p.z] + W[:3, 3])
-            q.x, q.y, q.z, q.w = map(float, (Rw * R.from_quat([q.x, q.y, q.z, q.w])).as_quat()); v.x, v.y, v.z = map(float, Rw.apply([v.x, v.y, v.z])); k += 1
+            q.x, q.y, q.z, q.w = map(float, (Rw * R.from_quat([q.x, q.y, q.z, q.w])).as_quat()); v.x, v.y, v.z = (0.0, 0.0, 0.0) if NOVEL else map(float, Rw.apply([v.x, v.y, v.z])); k += 1
         w.write(out, t, tsr.serialize_cdr(m, 'jo_msgs/msg/ObstacleArray'))
 print('wrote', dst, n, 'messages', k, 'boxes')
