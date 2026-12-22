@@ -115,6 +115,21 @@ def T_odom_world(odom_glim, odom_shared, T_base_imu):
     return med, float(np.median(est[:, 2, 3])), float(spread)
 
 
+def fit_world(odom_glim, odom_shared, T_base_imu):
+    """ForeLab (22/12): full SE(3) T_odom_world. The yaw-only T_odom_world above assumes that GLIM's world and the shared
+    odometry share the vertical (May: the shared odometry was GLIM's). ForeLab's odometry is planar in the mocap frame and
+    GLIM's world is levelled by the IMU: ~2 deg apart, i.e. 0.2 m of height at 6 m. Mean rotation, then median translation."""
+    from scipy.spatial.transform import Rotation as R
+    ts = np.array([o[0] for o in odom_shared]); W, B = [], []
+    for t, T in odom_glim:
+        i = int(np.argmin(np.abs(ts - t)))
+        if abs(ts[i] - t) < 0.03: W.append(T); B.append(odom_shared[i][1] @ T_base_imu)
+    W, B = np.array(W), np.array(B); M = np.eye(4)
+    M[:3, :3] = R.from_matrix(B[:, :3, :3] @ W[:, :3, :3].transpose(0, 2, 1)).mean().as_matrix()
+    M[:3, 3] = np.median(B[:, :3, 3] - W[:, :3, 3] @ M[:3, :3].T, 0)
+    return M, float(np.percentile(np.linalg.norm(W[:, :3, 3] @ M[:3, :3].T + M[:3, 3] - B[:, :3, 3], axis=1), 95))
+
+
 def voxels(p, size):
     return set(map(tuple, np.floor(p / size).astype(np.int64)))
 
@@ -142,9 +157,13 @@ def aligned_maps(seq, runs, ref='none', gt_campaign='own_r9a', floor=None):
     for spec in runs:
         name, bag = spec.split('=', 1)
         pts, og = load_run(bag)
-        (x, y, yaw), z_off, spread = T_odom_world(og, sh, Tbi)
-        c, s = np.cos(yaw), np.sin(yaw)
-        po = np.stack([x + c * pts[:, 0] - s * pts[:, 1], y + s * pts[:, 0] + c * pts[:, 1], pts[:, 2] + z_off], 1)
+        if seq.startswith('forelab_'):
+            M, spread = fit_world(og, sh, Tbi)
+            po = pts @ M[:3, :3].T + M[:3, 3]
+        else:
+            (x, y, yaw), z_off, spread = T_odom_world(og, sh, Tbi)
+            c, s = np.cos(yaw), np.sin(yaw)
+            po = np.stack([x + c * pts[:, 0] - s * pts[:, 1], y + s * pts[:, 0] + c * pts[:, 1], pts[:, 2] + z_off], 1)
         pm2 = compose(np.broadcast_to(T_mo, (len(po), 3)), np.concatenate([po[:, :2], np.zeros((len(po), 1))], 1))
         maps[name] = np.stack([pm2[:, 0], pm2[:, 1], po[:, 2]], 1)
         info[name] = dict(points=len(po), align_spread_m=spread)
