@@ -1,0 +1,50 @@
+--- a/include/sins/ground_grid.hpp
++++ b/include/sins/ground_grid.hpp
+@@ -55,6 +55,8 @@
+         double robot_radius = 0.6;   // [m] cells seeded from the robot's base plane
+         double band = 0.10;          // [m] surface = median of the returns within this band above the lowest valid one
+         double grad_alpha = 0.5;     // gradient update gain along the growth direction
++        int drop_min_cells = 0;      // step down: cells of the 3x3 block that must see the lower surface (0 = off)
++        int drop_min_points = 6;     // ... and returns in them
+         double camera_max_age = 0.3; // [s] camera points older than this are not used for a scan
+         // (1/12/2026, KITTI real time) false = unchanged. true: the per-scan points are bucketed into one flat array
+         // (counting sort, stable) instead of one std::vector per window cell; surface() sorts each cell, so the
+@@ -226,7 +228,29 @@
+                     ok = true;
+                 }
+             }
+-            if (ok) {
++            bool dropped = false;
++            if (!ok && p_.drop_min_cells > 0 && cp.second > 0) {
++                double zl;   // lowest surface of this cell, whatever its depth below the prediction
++                if (surface(cp.first, cp.second, -1e9, g_[kp], zl) && zl < lo) {
++                    int nc = 0, np = 0;
++                    for (int a = -1; a <= 1; ++a)
++                        for (int b = -1; b <= 1; ++b) {
++                            const int ni = di + a, nj = dj + b;
++                            if (std::abs(ni) > R_ || std::abs(nj) > R_) continue;
++                            const auto q = cellPts(idx(ni, nj));
++                            int m = 0;
++                            for (size_t u = 0; u < q.second; ++u) m += std::abs(q.first[u].z() - zl) <= p_.tol;
++                            nc += m > 0;
++                            np += m;
++                        }
++                    if (nc >= p_.drop_min_cells && np >= p_.drop_min_points) { z = zl; dropped = true; ++drops_; }
++                }
++            }
++            if (dropped) {
++                h_[k] = z;
++                g_[k] = 0.5 * g_[kp];
++                mem_[{ci_ + di, cj_ + dj}] = std::make_pair(z, t);
++            } else if (ok) {
+                 h_[k] = z;
+                 const double dl = step.norm();
+                 const Eigen::Vector2d u = step / dl;
+@@ -314,6 +338,7 @@
+     std::vector<double> h_;
+     std::vector<Eigen::Vector2d> g_;
+     int64_t ci_{0}, cj_{0};
++    public: size_t drops_{0}; private:
+     bool valid_{false};
+     // (1/12 night) hash map instead of std::map: ~130k lookups per KITTI scan (empty far cells); same contents, same
+     // results (the only iteration is the age/distance prune, order-independent)
