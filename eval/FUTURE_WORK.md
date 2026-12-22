@@ -73,6 +73,9 @@ Today the 2D ByteTrack id reaches the tracker (yolo_track_id in the detection's 
 
 ## Where the misses are today: PS2, CODa dev, e4 (22/12, results/dev/fn_kinds_22dec, fp_kinds_22dec; per rep)
 3227 FN: 16_w1 1903 (still agents in view, the rack: 1372), other windows 1325. In the other windows:
-1. **Moving agents out of the camera view: 496** (16_w1: 364 more). Pedestrians 419: 164 have a track published static within 0.5 m, 172 nothing within 1 m. 103 in the first 0.5 s. Not started.
+1. **Moving agents out of the camera view: 496** (16_w1: 364 more). Pedestrians 419: 164 have a track published static within 0.5 m, 172 nothing within 1 m. 103 in the first 0.5 s.
+   **Studied 22/12, no change adopted** (offline on the PS2 dev runs, results/dev/{fn_kinds_22dec/static_movers.txt,early_dynamic_offline}): pedestrians near a static track, 16_w1 included, are 259 per rep. 91 are tracks under 5 published ticks, 113 meet every visible motion condition, 83 of those within 5 ticks: it is the label's own waiting time, not a wrong gate.
+   Shorter wait out of view: e4 63.24 -> 59.62 at best among the S variants (3 ticks: FP +519, FN -71). Twelve physical features together: AUC 0.82 leave-one-window-out, best 10% of rows 53 real / 57 false. Only beside an agent already dynamic (2 m, 0.5 m/s): +0.15 to +0.20, 12 pairs better, 10-11 worse for the 2-tick variants, below run-to-run noise.
+   Open: the 172 with no track within 1 m (does a LiDAR detection exist there? fused detections are recorded).
 2. **Still agents in view: 673**. 274 are three seated, mostly hidden people of 10_w2 (camera recall, not SINS); vehicles 202.
 3. **Partial box of a long vehicle**: two pickups of 10_w1, 128 FN, the first also 89 FP. A completion of the published box would be output only, so testable offline.
