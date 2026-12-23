@@ -168,6 +168,8 @@ def build_gt(gt_csv, odom, a):
             prev = np.array([t > first[i] for t, i in zip(gt['t_ns'], gt['track_id'])], bool)
             out_fov_still &= ~prev
         hidden |= out_fov_still
+    if getattr(a, 'ignore_class', None):   # (23/12) agents of these annotated classes become ignored regions, for every method
+        hidden |= np.array([str(cls[i]) in a.ignore_class for i in gt['track_id']], bool)
     if a.state_buffer > 0:
         # (25/11) rows within --state-buffer s of a GT D<->PD transition of the same track become ignored regions
         # (for the STATE metrics: run this view separately; the primary MOTA-all is computed without it)
@@ -403,6 +405,11 @@ def main():
     ap.add_argument('--ignore-order', default='before', choices=['before', 'joint'],
                     help="when ignore regions / range act on predictions: 'before' the matching (every result up to "
                          "e3), or 'joint' (19/12, e4): association against scored + ignored GT first, see joint_ignore")
+    ap.add_argument('--ignore-class', nargs='+', default=None, help='(23/12) annotated classes turned into ignored regions '
+                    "(CODa seq 0: the 'Horse' is a statue)")
+    ap.add_argument('--exclude-frames-of', default=None, help='(23/12) score only the annotated stamps of --gt that are not '
+                    'annotated stamps of this other GT CSV (coda2_w3 repeats 65 stamps of coda2_w2); also removes the grid '
+                    'frames without any annotation near them. With --gt itself: only the latter')
     ap.add_argument('--out')
     a = ap.parse_args()
     if a.camera_only and not a.cam_json:
@@ -440,6 +447,11 @@ def main():
         split = {int(re.findall(r'_(\d+)\.json$', f)[0]) for f in meta}
         ftimes = [t / 1e9 for f, t in zip(info['annotated_frames'], info['annotated_t_ns']) if int(f) in split]
         gstats = dict(gstats, split=a.frames, split_frames=len(ftimes))
+    if a.exclude_frames_of:
+        ex = np.array([], np.int64) if Path(a.exclude_frames_of).resolve() == Path(a.gt).resolve() else np.unique(pd.read_csv(a.exclude_frames_of, usecols=['t_ns'])['t_ns'])
+        keep_t = np.setdiff1d(frames, ex) / 1e9
+        ftimes = keep_t.tolist() if ftimes is None else [t for t in ftimes if np.min(np.abs(keep_t - t)) < 1e-6]
+        gstats = dict(gstats, scored_stamps=len(ftimes))
     for mode in ('full', 'merged', 'dynamic_only'):
         r = evaluate(gt, pred, EvalConfig(match_dist=a.match_dist, label_mode=mode, skip_missing_gt=False,
                                           frame_times=ftimes, pred_gate_fn=gate_fn))
