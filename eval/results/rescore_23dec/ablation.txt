@@ -1,0 +1,52 @@
+
+== ablation before: arm split MOTA(arm) MOTA(S2) diff CI wins p | F1 D, F1 PD, false/min
+   S2 all {'f1d': 86.01633334247815, 'f1pd': 48.46246002075019, 'false_min': 393.2393104992165}
+   P coda_dev    61.2 59.1 +2.1 - 8/9 p 0.039 0.012 | 90.4 52.0 273 | arm better (exact tests only, <10 clusters) stored 61.184 +2.067 SAME
+   P coda_unseen 55.7 55.8 -0.1 - 3/8 p 0.727 0.805 | 82.8 19.5 459 | comparable (<10 clusters: exact tests only) stored 55.424 -0.201 DIFFERENT
+   P coda_all    58.1 57.3 +0.8 [0.0, 2.0] 11/17 p 0.332 0.076 | 85.9 47.0 360 | comparable stored 57.976 +0.804 DIFFERENT
+   S coda_dev    50.5 59.1 -8.6 - 3/9 p 0.508 0.047 | 90.2 58.3 649 | comparable (<10 clusters: exact tests only) stored 49.052 -10.066 DIFFERENT
+   S coda_unseen 54.7 55.8 -1.1 - 1/7 p 0.125 0.047 | 83.0 21.8 511 | comparable (<10 clusters: exact tests only) stored 54.763 -0.861 DIFFERENT
+   S coda_all    52.9 57.3 -4.4 [-9.0, -1.5] 4/16 p 0.077 0.004 | 85.9 53.0 585 | comparable stored 52.232 -4.940 DIFFERENT
+   L coda_dev    59.0 59.1 -0.1 - 5/9 p 1.000 0.926 | 90.4 52.5 336 | comparable (<10 clusters: exact tests only) stored 58.657 -0.460 DIFFERENT
+   L coda_unseen 55.1 55.8 -0.7 - 5/9 p 1.000 0.379 | 82.9 20.7 484 | comparable (<10 clusters: exact tests only) stored 55.085 -0.540 DIFFERENT
+   L coda_all    56.8 57.3 -0.5 [-1.7, 0.5] 10/18 p 0.815 0.429 | 85.9 47.8 405 | comparable stored 56.668 -0.504 DIFFERENT
+   D coda_dev    55.4 59.1 -3.7 - 1/9 p 0.039 0.008 | 90.6 52.7 448 | arm worse (exact tests only, <10 clusters) stored 55.178 -3.940 DIFFERENT
+   D coda_unseen 53.0 55.8 -2.8 - 2/9 p 0.180 0.090 | 83.7 18.6 644 | comparable (<10 clusters: exact tests only) stored 53.208 -2.417 DIFFERENT
+   D coda_all    54.1 57.3 -3.2 [-5.8, -1.6] 3/18 p 0.008 0.001 | 86.4 47.2 540 | arm worse stored 54.081 -3.092 DIFFERENT
+   A coda_dev    59.3 59.1 +0.2 - 6/9 p 0.508 0.902 | 89.8 52.2 290 | comparable (<10 clusters: exact tests only) stored 59.375 +0.258 DIFFERENT
+   A coda_unseen 56.3 55.8 +0.5 - 6/8 p 0.289 0.164 | 83.0 19.8 445 | comparable (<10 clusters: exact tests only) stored 56.274 +0.650 DIFFERENT
+   A coda_all    57.6 57.3 +0.3 [-0.7, 1.8] 12/17 p 0.143 0.561 | 85.7 47.2 362 | comparable stored 57.649 +0.476 DIFFERENT
+   M coda_dev    59.2 59.1 +0.0 - 5/9 p 1.000 0.969 | 90.3 52.5 311 | comparable (<10 clusters: exact tests only) stored 58.008 -1.109 DIFFERENT
+   M coda_unseen 56.0 55.8 +0.2 - 4/9 p 1.000 0.422 | 83.0 19.7 466 | comparable (<10 clusters: exact tests only) stored 55.724 +0.099 DIFFERENT
+   M coda_all    57.4 57.3 +0.1 [-0.7, 1.0] 9/18 p 1.000 0.802 | 85.9 47.4 383 | comparable stored 56.736 -0.436 DIFFERENT
+   O coda_dev    53.0 59.1 -6.1 - 4/9 p 1.000 0.492 | 89.0 nan 164 | comparable (<10 clusters: exact tests only) stored 52.975 -6.142 SAME
+   O coda_unseen 53.7 55.8 -2.1 - 2/9 p 0.180 0.016 | 79.3 6.0 419 | comparable (<10 clusters: exact tests only) stored 53.680 -1.945 DIFFERENT
+   O coda_all    53.4 57.3 -3.9 [-8.2, 1.3] 6/18 p 0.238 0.258 | 83.2 1.5 283 | comparable stored 53.368 -3.805 DIFFERENT
+   Z zt          51.1 54.3 -3.2 - 3/7 p 1.000 0.359 | 88.7 50.6 420 | comparable (<10 clusters: exact tests only) stored 51.073 -3.202 SAME
+   T zt          56.9 54.3 +2.7 - 4/8 p 1.000 0.219 | 89.1 57.4 332 | comparable (<10 clusters: exact tests only) stored 59.249 +4.974 DIFFERENT
+
+== ablation joint: arm split MOTA(arm) MOTA(S2) diff CI wins p | F1 D, F1 PD, false/min
+   S2 all {'f1d': 86.77501033668426, 'f1pd': 48.59555417452905, 'false_min': 398.70158943362435}
+   P coda_dev    63.0 60.9 +2.1 - 8/9 p 0.039 0.012 | 91.2 52.1 266 | arm better (exact tests only, <10 clusters) 
+   P coda_unseen 56.2 56.4 -0.1 - 3/9 p 0.508 0.773 | 83.5 19.7 479 | comparable (<10 clusters: exact tests only) 
+   P coda_all    59.2 58.4 +0.9 [0.0, 2.0] 11/18 p 0.481 0.071 | 86.6 47.2 366 | comparable 
+   S coda_dev    52.3 60.9 -8.6 - 3/9 p 0.508 0.047 | 91.1 58.7 643 | comparable (<10 clusters: exact tests only) 
+   S coda_unseen 55.3 56.4 -1.1 - 2/8 p 0.289 0.047 | 83.7 21.9 530 | comparable (<10 clusters: exact tests only) 
+   S coda_all    54.0 58.4 -4.4 [-9.0, -1.5] 5/17 p 0.143 0.004 | 86.6 53.4 590 | comparable 
+   L coda_dev    60.7 60.9 -0.1 - 5/9 p 1.000 0.910 | 91.2 52.8 330 | comparable (<10 clusters: exact tests only) 
+   L coda_unseen 55.6 56.4 -0.7 - 5/9 p 1.000 0.410 | 83.6 20.9 502 | comparable (<10 clusters: exact tests only) 
+   L coda_all    57.9 58.4 -0.5 [-1.7, 0.5] 10/18 p 0.815 0.435 | 86.7 48.1 410 | comparable 
+   D coda_dev    57.1 60.9 -3.8 - 1/9 p 0.039 0.008 | 91.4 52.9 442 | arm worse (exact tests only, <10 clusters) 
+   D coda_unseen 53.6 56.4 -2.8 - 2/9 p 0.180 0.082 | 84.3 18.8 663 | comparable (<10 clusters: exact tests only) 
+   D coda_all    55.1 58.4 -3.2 [-5.8, -1.6] 3/18 p 0.008 0.001 | 87.2 47.5 546 | arm worse 
+   A coda_dev    61.0 60.9 +0.1 - 6/9 p 0.508 0.926 | 90.6 52.4 284 | comparable (<10 clusters: exact tests only) 
+   A coda_unseen 56.8 56.4 +0.4 - 6/9 p 0.508 0.203 | 83.7 19.9 465 | comparable (<10 clusters: exact tests only) 
+   A coda_all    58.6 58.4 +0.3 [-0.8, 1.6] 12/18 p 0.238 0.619 | 86.4 47.4 369 | comparable 
+   M coda_dev    60.9 60.9 -0.0 - 5/9 p 1.000 1.000 | 91.1 52.6 305 | comparable (<10 clusters: exact tests only) 
+   M coda_unseen 56.5 56.4 +0.1 - 4/9 p 1.000 0.516 | 83.7 19.8 486 | comparable (<10 clusters: exact tests only) 
+   M coda_all    58.4 58.4 +0.1 [-0.8, 1.0] 9/18 p 1.000 0.869 | 86.6 47.5 390 | comparable 
+   O coda_dev    54.4 60.9 -6.4 - 4/9 p 1.000 0.473 | 89.8 nan 160 | comparable (<10 clusters: exact tests only) 
+   O coda_unseen 54.3 56.4 -2.1 - 2/9 p 0.180 0.016 | 80.1 6.0 435 | comparable (<10 clusters: exact tests only) 
+   O coda_all    54.4 58.4 -4.0 [-8.5, 1.3] 6/18 p 0.238 0.258 | 84.0 1.4 289 | comparable 
+   Z zt          53.2 56.4 -3.2 - 3/8 p 0.727 0.305 | 89.5 50.2 416 | comparable (<10 clusters: exact tests only) 
+   T zt          59.0 56.4 +2.5 - 4/8 p 1.000 0.234 | 89.9 56.8 329 | comparable (<10 clusters: exact tests only) 

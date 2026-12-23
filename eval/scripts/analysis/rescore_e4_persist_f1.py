@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent)); import rescore_e4 as E, make_final_tables as M   # noqa: E402
-B = E.R / 'rescore_22dec'; NA = E.D / 'sins_ablation_v2/P'; tag = lambda b, k: b if k == 1 else f'{b}r{k}'
+B = E.R / E.os.environ.get('RESCORE', 'rescore_22dec'); NA = E.D / 'sins_ablation_v2/P'; tag = lambda b, k: b if k == 1 else f'{b}r{k}'
 IT = [('coda', w) for w in 'w1 w2 w3 10_w1 10_w2 10_w3 10_w4 10_w5 16_w1'.split()] + [('coda_new', w) for w in '2_w1 2_w2 2_w3 2_w4 3_w1 3_w2 18_w1 18_w2 18_w3'.split()]
 E.index(); s2 = lambda ds: 'unseen_sins' if ds == 'coda_new' else 'old_sins'; out = lambda r, ds, w, k: B / r / f'ablation/P/{ds}/pdprev/{tag("A2P", k)}_{w}.json'
 

@@ -11,7 +11,7 @@ import numpy as np, pandas as pd
 REPO = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(REPO / 'eval'), str(REPO / 'eval/scripts/analysis')]
 import coda_eval as CE   # noqa: E402
-ORDER = sys.argv[1]   # before (e3) | joint (e4); copy of pd_on_moving.py (22/12), configs from rescore_22dec
+RES = sys.argv[2] if len(sys.argv) > 2 else 'rescore_22dec'; ORDER = sys.argv[1]   # before (e3) | joint (e4); copy of pd_on_moving.py (22/12), configs from rescore_22dec
 WS = '2_w1 2_w2 2_w3 2_w4 3_w1 3_w2 18_w1 18_w2 18_w3'.split()
 from harness.metrics import EvalConfig, make_grid, sample_gt, sample_pred, _match   # noqa: E402
 from harness.tracks import objects   # noqa: E402
@@ -19,7 +19,7 @@ D, PD = 'dynamic', 'potentially_dynamic'
 rows = []
 for k, t in enumerate(['S2', 'S2r2', 'S2r3'], 1):
     for w in WS:
-        c = json.load(open(REPO / f'eval/results/rescore_22dec/before/unseen_sins/state/{t}_{w}.json'))['config']
+        c = json.load(open(REPO / f'eval/results/{RES}/before/unseen_sins/state/{t}_{w}.json'))['config']
         A = argparse.Namespace(**{kk: v for kk, v in c.items()})
         odom = CE.load_odometry(A.odom); gt, ign, frames, _ = CE.build_gt(A.gt, odom, A)
         pred, _, _ = CE.load_obstacles(A.run, None); gate = None
@@ -49,7 +49,7 @@ for k, t in enumerate(['S2', 'S2r2', 'S2r3'], 1):
                 rows.append(dict(rep=k, w=w, t=round(tg - grid[0], 2), gid=gid, pid=pid, gt_speed=round(sp, 3),
                                  classified=bool(cl) and str(cl) not in ('', 'nan', 'None'), cls=cl,
                                  ever_D=pid in firstD and firstD[pid] / 1e9 <= tg))
-df = pd.DataFrame(rows); O = REPO / 'eval/results/rescore_22dec'; df.to_csv(O / f'pd_on_moving_{ORDER}.csv', index=False)
+df = pd.DataFrame(rows); O = REPO / 'eval/results' / RES; df.to_csv(O / f'pd_on_moving_{ORDER}.csv', index=False)
 n = len(df) / 3
 L = [f'PD predictions on GT-D rows, mean per rep: {n:.0f}']
 df['speed_bin'] = pd.cut(df.gt_speed, [0, 0.5, 1.0, 99], labels=['0.3-0.5', '0.5-1.0', '>1.0'])
