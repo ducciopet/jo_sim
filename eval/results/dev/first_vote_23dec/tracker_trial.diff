@@ -1,0 +1,93 @@
+--- a/src/tracker_node.cpp
++++ b/src/tracker_node.cpp
+@@ -1113,6 +1113,7 @@
+         // contaminated tick (e.g. dbscan_detector_node's own nested-cluster merge briefly fusing a person with
+         // nearby static clutter) painting a long-lived static track with a passing person's class.
+         first_class_confirm_ticks_ = declare_parameter<int>("track_first_class_confirm_ticks", 2);
++        one_vote_conf_ = declare_parameter<double>("one_vote_conf", -1.0);
+         // false: any weak (pixel-fallback) vote restarts the strong-evidence streak of an established still track;
+         // true: only a vote for a DIFFERENT class does (see voteClass)
+         first_class_weak_keeps_streak_ = declare_parameter<bool>("track_first_class_weak_keeps_streak", false);
+@@ -1452,6 +1453,18 @@
+     // dbscan_detector_node's fused detections carry results[0] = provenance mask (always) and, only when a YOLO
+     // leaf refined that object THIS tick, results[1] = {class_id: <name>, ...} (see that node's own header) —
+     // empty when there is none this tick (most ticks, for most objects: YOLO only refines a fraction each tick).
++    // confidence of the 2D box behind a depth-leaf class: same YOLO id and class in the cameras' latest message
++    double leafConf(const std::string& cls, int yid) const {
++        double b = -1.0;
++        for (const auto& cam : cams_) if (cam.latest_2d) for (const auto& e : cam.latest_2d->detections)
++            if (!e.results.empty() && e.results[0].hypothesis.class_id == cls && !e.id.empty() && std::atoi(e.id.c_str()) == yid) b = std::max(b, e.results[0].hypothesis.score);
++        return b;
++    }
++    void logVote(const Track& tr, int id, const std::string& cls, const std::string& before, int pend, bool strong, double conf, double stamp, const std::string& mask, const geometry_msgs::msg::Point& p, const geometry_msgs::msg::Vector3& z) const {
++        if (cls.empty() || !before.empty()) return;
++        std::printf("VOTE,%.6f,%d,%d,%s,%d,%.3f,%d,%s,%s,%.3f,%.3f,%.3f,%.2f,%.2f,%.2f\n", stamp, id, tr.hits, cls.c_str(), strong, conf, pend, tr.best_class.empty() ? "-" : tr.best_class.c_str(), mask.c_str(), p.x, p.y, p.z, z.x, z.y, z.z);
++        std::fflush(stdout);
++    }
+     static std::string detectionClass(const vision_msgs::msg::Detection3D& d) {
+         return d.results.size() < 2 ? std::string() : d.results[1].hypothesis.class_id;
+     }
+@@ -2159,7 +2172,7 @@
+     // later window; a genuinely static object sitting in a contamination hot-spot never will, by construction).
+     // strong: the class came from dbscan_detector_node's own depth-leaf refinement (YOLO mask corroborated by
+     // the depth points inside it), not from the monocular LiDAR-only pixel fallback.
+-    void voteClass(Track& tr, const std::string& cls, const geometry_msgs::msg::Point& cur_pos, bool strong) const {
++    void voteClass(Track& tr, const std::string& cls, const geometry_msgs::msg::Point& cur_pos, bool strong, double conf = -1.0) const {
+         if (cls.empty()) return;
+         if (tr.best_class.empty()) {
+             if (cls != tr.pending_class) {
+@@ -2174,7 +2187,7 @@
+             if (strong) ++tr.pending_strong_ticks;
+             else if (!first_class_weak_keeps_streak_) tr.pending_strong_ticks = 0;
+             const bool established = tr.hits >= first_class_established_hits_;
+-            const int need_ticks = established ? first_class_established_confirm_ticks_ : first_class_confirm_ticks_;
++            const int need_ticks = established ? first_class_established_confirm_ticks_ : (one_vote_conf_ >= 0.0 && conf >= one_vote_conf_ ? 1 : first_class_confirm_ticks_);
+             if (tr.pending_class_ticks < need_ticks) return;
+             if (established) {
+                 const double net = std::hypot(cur_pos.x - tr.pending_class_start_pos.x, cur_pos.y - tr.pending_class_start_pos.y);
+@@ -2975,6 +2988,7 @@
+         // YOLO boxes, and each box is awarded to its single HIGHEST-IoU candidate only. Keyed by detection index
+         // into msg->detections (not by track), since matched/new-track status isn't decided yet here.
+         std::map<size_t, std::string> fallback_class;
++        std::map<size_t, double> fallback_conf;
+         if (lidar_fallback_) {  // track_lidar_fallback
+             struct Claim { size_t di; double iou; std::string cls; };
+             std::map<std::pair<int, size_t>, Claim> best_per_box;  // (cam_idx, 2D det idx) -> current best claim
+@@ -3048,6 +3062,7 @@
+             }
+             for (const auto& [key, claim] : best_per_box) {
+                 fallback_class[claim.di] = claim.cls;
++                fallback_conf[claim.di] = cams_[static_cast<size_t>(key.first)].latest_2d->detections[key.second].results[0].hypothesis.score;
+                 if (debug_lifecycle_) {
+                     const auto& c = msg->detections[claim.di].bbox.center.position;
+                     const auto cv = covered_best_iou.find(key);
+@@ -3192,7 +3207,9 @@
+             // below now (voteClass() itself tracks NET displacement across its own debounce window internally,
+             // from the raw position passed in here).
+             const double jump = std::hypot(tr.last_obs.x - prev_obs.x, tr.last_obs.y - prev_obs.y);
+-            voteClass(tr, eff_class, tr.last_obs, had_depth_class);
++            { const std::string before = tr.best_class; const int pend = tr.pending_class == eff_class ? tr.pending_class_ticks : 0;
++              const double conf = had_depth_class ? leafConf(eff_class, det_track_id) : (fallback_conf.count(static_cast<size_t>(di)) ? fallback_conf[static_cast<size_t>(di)] : -1.0);
++              voteClass(tr, eff_class, tr.last_obs, had_depth_class, conf); logVote(tr, track_ids[ti], eff_class, before, pend, had_depth_class, conf, stamp, detectionMask(d), tr.last_obs, tr.size); }
+             // First-classification diagnostic (see voteClass()'s own comment on the debounce this feeds into):
+             // logs the exact moment a track accepts its very first class, with enough context to tell an ID
+             // SWAP (the track's own position just jumped onto a different physical object — "jump" large,
+@@ -3534,7 +3551,9 @@
+             }
+             // hits == 1 is always well below first_class_established_hits_, so voteClass()'s motion gate never
+             // engages for a just-spawned track regardless.
+-            voteClass(tr, eff_class, tr.last_obs, !detectionClass(d).empty());
++            { const bool dc = !detectionClass(d).empty(); const std::string before = tr.best_class;
++              const double conf = dc ? leafConf(eff_class, detectionYoloTrackId(d)) : (fallback_conf.count(di) ? fallback_conf[di] : -1.0);
++              voteClass(tr, eff_class, tr.last_obs, dc, conf); logVote(tr, tr.id, eff_class, before, 0, dc, conf, stamp, detectionMask(d), tr.last_obs, tr.size); }
+             classAnchor(tr, eff_class, !detectionClass(d).empty(), stamp);
+             if (inherit_motion_dist_ >= 0.0) {   // see track_inherit_motion_dist's own comment
+                 const auto& c = d.bbox.center.position;
+@@ -4184,6 +4203,7 @@
+     double floor_z_{0.0};
+     bool floor_ok_{false};
+     int first_class_confirm_ticks_{2};
++    double one_vote_conf_{-1.0};
+     bool first_class_weak_keeps_streak_{false};
+     int first_class_established_hits_{10};
+     int first_class_established_confirm_ticks_{2};

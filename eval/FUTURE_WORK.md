@@ -146,3 +146,12 @@ Same binary (sins 9eab8e9), 9 CODa dev windows x3, interleaved, order swapped pe
 - Raw tracks (effect of the point motion vote input): MOTA 63.15 -> 64.17, better 17, worse 10: not confirmed. The vote gets same-scan points in 50% of the ticks (V10) vs 99% (V11).
 - 16_w1 (3 of 3) and w1 (2 of 3) are worse with V11, already on the raw tracks: not caused by the boxes; w1 V10 alone ranges 341-504 published errors between reps.
 - Latency median 51 ms in both, p90 at most 96 / 98 ms; 6 scans without points in the 27 V11 runs.
+
+### Class at the first vote: measured, not worth it (23/12)
+Tracker replays (no complete runs) on the 27 recorded coda_v11vl runs, with a trial copy of tracker_node (sins code untouched) that logs every vote with its YOLO confidence and can accept one vote. `eval/scripts/analysis/first_vote.py`, `eval/results/dev/first_vote_23dec/` (trial patch and replay scripts included).
+- First votes on young tracks (within 20 m, 330): on an agent of that class 75%, on one of another class 4%, over 1 m from any annotated agent 19%. From the first vote to the class: median 0.2 s (mean 0.48 s).
+- MOTA: today (2 votes) 64.90, the same repeated 64.99, 1 vote always 63.80 (better 6, worse 12, equal 9 of 27), 1 vote if YOLO confidence >= 0.7 64.28 (6 / 11 / 10). The loss is false positives (3453 and 3389 -> 3774 / 3612).
+- Agents almost never appear earlier: with the 0.7 bound 13 of 341 earlier, 14 later (repeat of today's rule: 9 / 11).
+- 0.7 comes from these same windows (nothing annotated there in 33-45% of the first votes at 0.5-0.7, 6-17% above): even so it does not pay. Only w1 gains, in all 3 reps.
+- Limits: fused/clusters is not in the recordings, so the point motion vote abstains in every replay (absolute scores lower than in the complete runs); the confidence was not found for 43 of 330 votes, treated as below the bound.
+Decision proposed: keep 2 votes.
