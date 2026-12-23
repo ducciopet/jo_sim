@@ -173,3 +173,8 @@ Single source of truth for who does what. Every session updates **its own rows**
 - ForeLab map: runs of 10:57 stopped (a leftover glim_rosnode of an aborted run doubled the map topic); clean restart 11:10, one GLIM, checks on leftover nodes and on the scan count.
 - 22/12 12:45 ForeLab map: moving sequence scored (map_eval needed a full SE(3) alignment in ForeLab mode, d0487806); steady running, end ~13:30. Panels (b)-(d) of fig:platform-data and the fig:res-failures data are delivered to SINS_paper.
 - 22/12 ~14:00 ForeLab tab:res-map DONE (user OK in the LOQ - SINS paper session for the plan). (1) Deployed GLIM rule, 12 runs, eval/results/forelab/map/map_table.json. (2) Offline rejection with a pre-declared rule, same for every method (offline_rejection.py, offline_table.json). GLIM unchanged; the stretch-off GLIM runs were not needed. Maps archived on the Kingston: derived/forelab/map_22dec. Main reading: the PD state helps (person points removed 77.5 -> 89.4%), Dynablox removes more (97.3%).
+
+### LOQ 23/12 — corrected CODa scoring confirmed by the user; SINS classes stay frozen
+- USER DECISION 23/12 ("Si", typed to LOQ - SINS): the paper uses the corrected coda12_w1 score (its 10.1 s without annotations not scored) for every method, and the classes of SINS stay as in paper-v2 (no dog/cat/horse change, no new runs).
+- Source for every CODa number of the paper: eval/results/rescore_23dec_final (e08917337). rescore_23dec_views and rescore_23dec are superseded.
+- The 41 runs without the stereo cloud were repeated on the LOQ with the frozen version (Kingston derived/sins_rerun_deadstereo_23dec); the paper must say so, with the reason and the library versions.
