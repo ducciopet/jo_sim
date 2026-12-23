@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.8)
+project(probe)
+find_package(rclcpp REQUIRED)
+find_package(sensor_msgs REQUIRED)
+add_executable(sub sub.cpp)
+target_link_libraries(sub rclcpp::rclcpp ${sensor_msgs_TARGETS})
