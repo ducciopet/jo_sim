@@ -7,7 +7,8 @@ away from the robot; other vehicle-class / unclassified, non-dynamic boxes centr
  Q = P, but the class size only while no side longer than FACE has been seen.   MI / PI / QI = + the vehicle keeps its first published id.
  R / RI = Q / QI with a stricter memory: a size is remembered only when 3 scans agree on it (20%), a parked place when they agree on the pose too (0.5 m, 20 deg) and
   until 3 scans in a row stick out of it; the class size is used only
-  behind a face as wide as a vehicle (REAR..FACE, thinner than half its width); smaller fragments are not extended.   J = joining and ids only, boxes unchanged.   ORACLE = upper bound with the annotated boxes."""
+  behind a face as wide as a vehicle (REAR..FACE, thinner than half its width); smaller fragments are not extended.   J = joining and ids only, boxes unchanged.
+ rules (R / RI only, 23/12 second round): U = the views of one vehicle in a scan are united first (union); K = a parked vehicle seen only in a piece inside its last published box keeps that box.   ORACLE = upper bound with the annotated boxes."""
 import numpy as np
 VEH = ('car', 'truck', 'bus'); CAP = dict(car=(5.5, 2.3), truck=(12., 3.), bus=(14., 3.)); PRIOR = dict(car=(4.5, 1.8), truck=(5.5, 2.0), bus=(10., 2.5))
 FORGET, MARGIN, MOVE, FACE = 10.0, 0.5, 0.5, 2.5   # s without a view, m, m/s, m (a longer side cannot be a vehicle's width: its length has been seen)
@@ -28,7 +29,7 @@ def extend(b, size, rob, axis):
     U, V = (u0 + u1) / 2, (v0 + v1) / 2; c, s = np.cos(axis), np.sin(axis); return x + c * U - s * V, y + s * U + c * V, u1 - u0, v1 - v0, axis
 REAR = 1.4   # m, narrowest vehicle end
 def dyaw(a, b): return abs((a - b + np.pi / 2) % np.pi - np.pi / 2)
-def agree(a, b): return np.hypot(a[0] - b[0], a[1] - b[1]) <= .5 and dyaw(a[4], b[4]) <= np.radians(20) and abs(a[2] - b[2]) <= .2 * max(a[2], b[2])
+def agree(a, b): return np.hypot(a[0] - b[0], a[1] - b[1]) <= .5 and dyaw(a[4], b[4]) <= np.radians(20) + 1e-6 and abs(a[2] - b[2]) <= .2 * max(a[2], b[2])
 def corners(b): c, s = np.cos(b[4]), np.sin(b[4]); return [(b[0] + c * i * b[2] / 2 - s * j * b[3] / 2, b[1] + s * i * b[2] / 2 + c * j * b[3] / 2) for i in (-1, 1) for j in (-1, 1)]
 def strict(e, b, big, cap, moving, rob, vyaw):
     """modes R / RI: published box of entry e from the host view b and the largest view of this scan."""
@@ -45,7 +46,12 @@ def strict(e, b, big, cap, moving, rob, vyaw):
     if moving: return extend(b, size, rob, vyaw) if size else b
     if REAR <= b[2] and b[3] < .5 * b[2]: return extend(b, size or PRIOR[e['c']], rob, b[4] + np.pi / 2)
     return b
-def complete(p, odom, mode):
+def union(e, L, raw, cap):
+    """rule U: one box around the views of one vehicle in this scan, along the axis of its last long view (else of the largest view); None if larger than the class cap."""
+    ax = e.get('axis', raw[L[0]][4]); o = raw[L[0]]; P = np.array([q for i in L for q in corners(raw[i])]); u, v = loc(P[:, 0], P[:, 1], o[0], o[1], ax); u0, u1, v0, v1 = u.min(), u.max(), v.min(), v.max()
+    if u1 - u0 > cap[0] or v1 - v0 > cap[1]: return None
+    U, V = (u0 + u1) / 2, (v0 + v1) / 2; c, s = np.cos(ax), np.sin(ax); return norm((o[0] + c * U - s * V, o[1] + s * U + c * V, u1 - u0, v1 - v0, ax))
+def complete(p, odom, mode, rules=''):
     """p: tracks table (one row per track and stamp, column class); odom: [t, x, y, yaw]. Returns the table with completed / joined rows."""
     p = p.reset_index(drop=True); X = p[['x', 'y', 'l', 'w', 'yaw']].to_numpy(float).copy(); ID = p.track_id.to_numpy().copy(); keep = np.ones(len(p), bool); sp = np.hypot(p.vx, p.vy).to_numpy(); dyn = (p.state == 'dynamic').to_numpy(); cls = p['class'].to_numpy(); age = p.score.to_numpy()
     mem = []; tcls = {}; stat = dict(completed=0, joined=0, entries=0)
@@ -67,7 +73,15 @@ def complete(p, odom, mode):
             if mode in ('P', 'PI') or (mode in ('Q', 'QI') and size[0] < FACE): size = tuple(max(a, b) for a, b in zip(size, PRIOR[e['c']]))
             b = raw[n]
             if mode == 'J': out = b
-            elif mode in ('R', 'RI'): out = strict(e, b, big, cap, moving, rob, np.arctan2(p.vy[n], p.vx[n]))
+            elif mode in ('R', 'RI'):
+                gone = []
+                if 'U' in rules and len(L) > 1 and all(dyn[i] == dyn[n] for i in L):
+                    q = union(e, L, raw, cap)
+                    if q is not None: b = big = q; gone = [i for i in L if i != n]
+                if big[2] >= FACE: e['axis'] = big[4]
+                prev = e['pub']; out = strict(e, b, big, cap, moving, rob, np.arctan2(p.vy[n], p.vx[n]))
+                if 'K' in rules and not moving and out is b and b[2] < FACE and 'host' in e and prev[2] >= FACE and all(on(prev, *q, .3) for q in corners(b)): out = prev
+                for i in gone: keep[i] = False; stat['joined'] += 1
             elif moving: out = extend(b, size, rob, np.arctan2(p.vy[n], p.vx[n])); e['best'] = None
             elif e['best'] is not None and on(e['best'], b[0], b[1], MARGIN):
                 q = e['best']; ax = q[4]
