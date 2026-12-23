@@ -11,3 +11,4 @@ official CODa testing frames; state360 = state view with --pd-everywhere. On JRD
 NOT corrected: coda12_w1 has a 10.1 s gap of the same kind (100 of 300 grid frames); its effect is in side/coda12_w1_no_gap.
 Not redone with these corrections: velocity, per class, persistence, pd_on_moving (still in rescore_23dec).
 animal_classes.txt: dog / cat / horse in the saved outputs. The map runs hold no detections, so they cannot be counted.
+Superseded by ../rescore_23dec_final (coda12_w1 corrected too, event metrics added).

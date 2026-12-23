@@ -89,6 +89,27 @@ for s in ('state', 'state360'):
     x = 'unseen_dbxstate/state360' if s == 'state360' else 'unseen_dbxstate'
     states(f'states CODa unseen, {s}', {'SINS': (f'unseen_sins/{s}', S3), **{m: (f'unseen_base/{s}', t) for m, t in UB.items() if t[0] not in ('DBXF', 'MDETF')}, 'Dynablox': (x, r3('DBXF')), 'M-detector': (x, r3('MDETF')), 'LV-DOT': (f'lvdot_v3/{s}', LV)}, U)
     states(f'states JRDB, {s}', {'SINS': (f'jrdb_sins/{s}', S3)}, JR); states(f'states ForeLab, {s}', {m: (f'forelab/{s}', t) for m, t in FL.items()}, FO)
+NB = {m: UB[m] for m in ('EMMC', 'EagerMOT', 'CP(CODa)+ST', 'DFM', 'CPZ10')}
+for v in ('trailing', 'buf0.7', 'buf1.2'): states(f'state sensitivity {v}, unseen', {'SINS': (f'causal/{v}', S3), **{m: (f'causal/{v}', t) for m, t in NB.items()}}, U)
+for v in ('dyn0.2', 'dyn0.4'): states(f'GT threshold {v}, SINS unseen', {'SINS': (f'unseen_sins/{v}', S3)}, U)
+states('raw conversion, unseen', {m: ('unseen_base/state_raw', t) for m, t in UB.items() if t[0] not in ('DBXF', 'MDETF')}, U)
+states('previously observable, unseen', {'SINS': ('unseen_sins/pdprev', S3), **{m: ('unseen_base/pdprev', t) for m, t in NB.items()}}, U)
+states('previously observable, raw conversion, unseen', {m: ('pdprev_raw', t) for m, t in NB.items()}, U)
+table('CODa unseen, e3ib (box ignored)', {'SINS': ('unseen_sins/e3ib', S3), **{m: ('unseen_base/e3ib', t) for m, t in UB.items() if t[0] not in ('DBXF', 'MDETF')}}, U)
+q = [100 * (1 - sum(m['fp'] + m['fn'] for m in x) / sum(m['num_gt'] for m in x)) for x in ([met('lvdot_v3/e3', t, w)['merged'] for w in U] for t in LV)]; OUT['LV-DOT without IDSW, unseen e3'] = q; say(f'\n== LV-DOT unseen e3 without identity switches: {np.mean(q):.1f}')
+say('\n== DFM recall by camera FOV, unseen')
+for v in ('in', 'out', 'all'):
+    ms = [json.load(open(f))['metrics']['merged'] for f in sorted((B / 'dfm_fov').glob(f'{v}_*.json'))]; tp, gt = sum(m['tp'] for m in ms), sum(m['num_gt'] for m in ms); OUT.setdefault('DFM FOV', {})[v] = dict(recall=100 * tp / gt, gt=gt, n=len(ms)); say(f'  {v:4s} recall {100 * tp / gt:.1f}  gt {gt}  files {len(ms)}')
+say('\n== SINS still GT rows (state view) unmatched / PD / D [%], precision of the D and PD labels, matched predictions')
+for n, d, W in (('CODa unseen', 'unseen_sins/state', U), ('JRDB', 'jrdb_sins/state', JR)):
+    q = []
+    for t in S3:
+        C = {}
+        for w in W:
+            for g, r in met(d, t, w)['full']['confusion'].items():
+                for p, k in r.items(): C[g, p] = C.get((g, p), 0) + k
+        row = [C.get((PD, x), 0) for x in ('missed', PD, D)]; pc = lambda s: 100 * C.get((s, s), 0) / sum(k for (g, p), k in C.items() if p == s); q.append([100 * x / sum(row) for x in row] + [pc(D), pc(PD)])
+    OUT['SINS still rows ' + n] = [float(x) for x in np.mean(q, 0)]; say(f'  {n:12s} {np.mean(q, 0).round(1)}')
 src = open(E.D / 'sins_ablation_v2/scores/ablation_v2_score.py').read(); exec(src[src.index('def claims('):src.index('def coda_err(')]); ABL = {}
 for v in ('e3', 'pdprev', 'all360'):
     say(f'\n== ablation, {v}: arm split diff [CI] windows p_sign p_perm | arm S2 false/min')
