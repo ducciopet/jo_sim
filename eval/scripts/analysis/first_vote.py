@@ -4,7 +4,7 @@ VOTE lines come from a trial copy of tracker_node (9eab8e9) that logs every vote
 usage (evaluation container): first_vote.py <replays dir with B2/ T1/ [others]> [arms, default B2,T1]"""
 import argparse, glob, json, os, sys
 from pathlib import Path
-J = Path(__file__).resolve().parents[3]; os.chdir(J); D = sys.argv[1]; ARMS = (sys.argv[2] if len(sys.argv) > 2 else 'B2,T1').split(','); sys.argv = ['x', '-', '-']; sys.path[:0] = [str(J / 'eval'), str(J / 'eval/scripts/analysis')]
+J = Path(__file__).resolve().parents[3]; os.chdir(J); D = sys.argv[1] if len(sys.argv) > 1 else ''; ARMS = (sys.argv[2] if len(sys.argv) > 2 else 'B2,T1').split(','); sys.argv = ['x', '-', '-']; sys.path[:0] = [str(J / 'eval'), str(J / 'eval/scripts/analysis')]
 import numpy as np, pandas as pd
 import coda_eval as C
 from math import comb
