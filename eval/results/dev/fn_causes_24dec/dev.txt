@@ -1,0 +1,56 @@
+runs 27, per rep: agent frames 12531, missed 3094 = 24.7% (each 1% = 1 MOTA point at most)
+
+missed per rep, state x view x cause
+cause                            few points  no box  shared  static  untracked     all      of  missed%
+state               view                                                                               
+dynamic             in view            59.0    46.7    16.7   102.0       64.3   288.7  3015.0      9.6
+                    out of view       102.7   205.3    73.7   379.3       75.3   836.3  6040.0     13.8
+potentially_dynamic in view           236.3   199.7   430.0   758.7      340.0  1964.7  3471.0     56.6
+                    out of view         1.0     0.0     1.0     2.0        0.0     4.0     5.0     80.0
+
+in MOTA points
+cause                            few points  no box  shared  static  untracked
+state               view                                                      
+dynamic             in view             0.5     0.4     0.1     0.8        0.5
+                    out of view         0.8     1.6     0.6     3.0        0.6
+potentially_dynamic in view             1.9     1.6     3.4     6.1        2.7
+                    out of view         0.0     0.0     0.0     0.0        0.0
+
+state x who x cause
+cause                              few points  no box  shared  static  untracked
+state               who                                                         
+dynamic             bike/scooter         46.0     9.0     2.0    33.0        6.0
+                    pedestrian          108.0   205.0    76.0   397.0      120.0
+                    vehicle/other         8.0    38.0    13.0    51.0       14.0
+potentially_dynamic bike/scooter        225.0   164.0   408.0   500.0      278.0
+                    pedestrian           11.0    13.0     5.0   208.0       38.0
+                    vehicle/other         1.0    23.0    18.0    52.0       25.0
+
+moving: cause x time since first scored [s]
+since       (-1.0, 0.5]  (0.5, 1.0]  (1.0, 2.0]  (2.0, 5.0]  (5.0, 99.0]
+cause                                                                   
+few points         18.0        11.0        25.0        24.0         84.0
+no box             19.0        16.0        25.0        66.0        127.0
+shared              5.0         2.0         8.0        20.0         55.0
+static             99.0        44.0        49.0        97.0        193.0
+untracked          16.0        18.0        24.0        43.0         38.0
+
+moving: cause x range [m]
+rng         (0, 5]  (5, 10]  (10, 15]  (15, 20]  (20, 26]
+cause                                                    
+few points    10.0     28.0      24.0      92.0       0.0
+no box        68.0     42.0      35.0     108.0       0.0
+shared        26.0     19.0      10.0      35.0       0.0
+static       127.0    118.0     123.0     113.0       0.0
+untracked     19.0     26.0      39.0      57.0       0.0
+
+moving: cause x LiDAR points
+npts        (-2.0, 4.0]  (4.0, 9.0]  (9.0, 19.0]  (19.0, 49.0]  (49.0, 199.0]  (199.0, 1000000000.0]
+cause                                                                                               
+few points        106.0        56.0          0.0           0.0            0.0                    0.0
+no box              0.0         0.0         55.0          84.0           76.0                   37.0
+shared              2.0         1.0          5.0          22.0           20.0                   41.0
+static              9.0         5.0         21.0          81.0          169.0                  196.0
+untracked           3.0         3.0          9.0          27.0           65.0                   33.0
+
+concentration: 101 agents missed at least once; the worst 10 hold 42%, 30 77%
