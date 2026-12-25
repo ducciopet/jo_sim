@@ -1,0 +1,23 @@
+identical fused boxes, % of the scans (pairs r1r2 r1r3 r2r3) and % of single boxes in common | stereo clouds missing at the 50th, r1 r2 r3
+18_w1 BH   0.7   0.7  25.4  mean   8.9 | boxes  77.6  76.6  84.1 | missing 2.7 2.7 3.0
+18_w1 RP  41.5  34.1  44.1  mean  39.9 | boxes  98.2  98.0  98.4 | missing 2.6 1.7 2.7
+2_w3  BH   0.3   0.3  41.1  mean  13.9 | boxes  57.4  57.9  83.6 | missing 2.6 3.6 3.6
+2_w3  RP  72.9  73.4  78.9  mean  75.1 | boxes  96.3  96.9  98.7 | missing 3.6 3.8 3.6
+16_w1 BH   0.2   0.2   0.4  mean   0.3 | boxes  71.4  71.8  71.9 | missing 2.7 1.8 2.7
+16_w1 RP  97.2  76.0  75.8  mean  83.0 | boxes  99.7  98.3  98.1 | missing 1.7 1.7 3.1
+3_w1  BH   0.2   0.2  11.8  mean   4.1 | boxes  70.7  70.1  72.9 | missing 2.7 2.9 2.7
+3_w1  RP  52.3  49.5  63.7  mean  55.2 | boxes  98.4  97.4  98.5 | missing 1.8 2.9 2.6
+RULE repeatability: RP higher in 4 of 4 windows (asked 3)
+BH latency ms: median [26, 25, 25, 26, 26, 25, 26, 26, 26, 49, 49, 49] -> 26.0 | p90 [51, 51, 27, 50, 50, 50, 27, 47, 47, 51, 51, 51] -> 50.0 max 51.0
+RP latency ms: median [26, 27, 49, 48, 48, 49, 26, 26, 26, 50, 50, 50] -> 48.0 | p90 [51, 51, 51, 50, 50, 50, 51, 51, 51, 52, 52, 52] -> 51.0 max 52.0
+RULE latency: RP - BH median +22.0 p90 +1.0 ms (limit +2) NOT PASSED
+commits {('RP', 'da11ee3', '40a477c0bcc067798dff7b92e80be998'), ('BH', 'da11ee3', '71683f0b4c9088b317e2b3d91b7a059a')} max dropped % 0.33
+e4 errors FP+FN+IDSW, r1 r2 r3 (spread = max - min); reported only
+18_w1 BH [427, 438, 440] sum 1305 spread 13 | fp [111, 122, 123] fn [297, 298, 297] idsw [19, 18, 20]
+18_w1 RP [420, 420, 425] sum 1265 spread 5 | fp [106, 106, 111] fn [296, 296, 296] idsw [18, 18, 18]
+2_w3  BH [1607, 1586, 1570] sum 4763 spread 37 | fp [948, 951, 944] fn [612, 608, 598] idsw [47, 27, 28]
+2_w3  RP [1589, 1588, 1577] sum 4754 spread 12 | fp [942, 948, 941] fn [608, 607, 600] idsw [39, 33, 36]
+16_w1 BH [2103, 2175, 2073] sum 6351 spread 102 | fp [129, 206, 111] fn [1911, 1917, 1916] idsw [63, 52, 46]
+16_w1 RP [2042, 2042, 2043] sum 6127 spread 1 | fp [112, 112, 112] fn [1887, 1887, 1888] idsw [43, 43, 43]
+3_w1  BH [751, 712, 702] sum 2165 spread 49 | fp [254, 249, 235] fn [462, 426, 430] idsw [35, 37, 37]
+3_w1  RP [716, 694, 707] sum 2117 spread 22 | fp [249, 231, 231] fn [434, 430, 439] idsw [33, 33, 37]
