@@ -1,10 +1,32 @@
-# Future work: lines already started (tracker, updated 11/12/2026 evening)
+# Future work: lines already started (tracker, route updated 25/12/2026)
 
 The paper is frozen on paper-v2 (sins 220a266). Everything below lives **after** the paper.
 
 - Code lives on sins branches; every switch is default off, so paper-v2 behaviour is unchanged.
 - Decision rule: CODa dev A/B ×3, 19/27 paired wins and no per-sequence veto.
 - Update this file whenever a line moves. The paper's future-work sentences are listed at the end.
+
+## Route (25/12, user: follow the whole line of the planned developments; side issues do not replace it, evident structural errors are fixed)
+The lines below keep their numbers (tables "In progress" and "Planned"). Order proposed 25/12; one step at a time, each with its A/B. Numbers are those of the sections named.
+
+**A. Structural errors** (wrong whatever the score says)
+1. Repeated runs differ because the random draws depend on every message seen before: `sampling_by_position`. A/B of 108 runs done 25/12: accuracy rule NOT PASSED, repeatability much better, latency equal ("Why repeated runs differ"). Off; whether to take it as a structural fix is the user's decision.
+2. The default receive buffer of Cyclone DDS (1 MiB) is smaller than one stereo cloud (9.8 MB) and the camera can stay dead for a whole run. The 4 MB buffer is set only in the test chains: neither the sins launch nor its README has it. Put it in SINS ("Stereo transport"). Same place, found 25/12: with no interface set, Cyclone DDS binds to the Wi-Fi address even when all the nodes are on one machine. The Wi-Fi of the PC dropped during a run, the address was withdrawn and in the same second every node failed to send: 15% of the scans lost. On a robot this would blind SINS. Let the transport use the loopback interface when everything is on one machine; same for the test chains.
+3. The point motion vote of the tracker needs `fused/clusters`, best effort, mostly lost above 800 KB; since coda_v11vl it arrives, as a side effect whose cause is not proven. Make it arrive by design, or feed the vote with `points_thin` ("Point transport").
+4. The ground map cannot follow a downward step (`v9-groundstep`: works as designed, no gain in the score, off). To be taken up with step 5 below, not alone.
+5. Sensor poses asked as "latest" instead of at the scan's stamp: `track_pose_at_scan_stamp`, off; matters in 0.1% of the scans.
+
+**B. Main line**
+1. **Moving agents out of the camera view called static** (items 9 and 11; "Why agents are missed"): largest loss on the unseen windows, 11.9 MOTA points. "Seen empty" alone did not pass. Next: the disocclusion check and the size gate themselves; the 2D motion of ByteTrack before the exit from the view.
+2. **Vehicles**: memory of the parked car, a parked car that starts out of view, fragments joined by common velocity (items 8, 9, 10). Published boxes done in coda_v10vb / v11vl.
+3. **Masks on the scan's own points** (items 1-6): adopted as gated cut; left: source of the displaced persons, completion of objects in the LiDAR shadow.
+4. **2D track in the 3D tracker** (item 11, section "ByteTrack 2D information"): class and identity across a track switch, join and split by 2D id.
+5. **Irregular ground** (slopes, steps, pebbles; asked by the user 2/11): cameras near, LiDAR far.
+6. Small: dog and cat classes; handrail of w1; lighter mask message (item 12).
+
+**C. Waiting on something else**: ForeLab with 4 people (lab closed until January); license and `jo_msgs` for the public repository; merge of the branches in the next released version.
+
+**Closed, not to be reopened without new evidence**: rack of 16_w1 (the 2D detector does not separate the bikes), class at the first vote, shorter waits out of view, exit-class heir on top of pair split, `depth_cloud_reliable`.
 
 ## In progress
 
@@ -221,6 +243,11 @@ Decision proposed: keep 2 votes.
   - e4 errors 14473 -> 14278, max - min of the 3 runs 0 5 1 12 -> 0 20 0 0 (18_w1 2_w3 16_w1 3_w1). Fewer in 11 of 12 pairs, but near-identical repetitions are not independent: it is 3 windows better and 2_w3 equal. Reported only.
   - For all A/B: when repetitions coincide, 3 reps count little more than one; the windows are the sample.
   - Checks: 24 SANITY OK, load gate quiet, no rerun flagged, dropped scans <= 0.33%, switch read back from the nodes.
+- **`sampling_by_position`, A/B on 18 windows x3 (108 runs, 25/12, `chain_sampling17_aw.sh`, coda_v14bh vs coda_v17sp, same binary, interleaved): rule NOT PASSED.** Better in 14 of 27 on the unseen windows (6 equal, 7 worse; 19 asked), not worse in 15 of 27 on dev (19 asked). Off. `eval/results/dev/sampling17_aw/`.
+  - Errors FP+FN+IDSW, no persistence, sum of the 3 runs, coda_v14bh -> coda_v17sp: unseen 17531 -> 17278 (MOTA 62.89 -> 63.43), dev 11793 -> 11636 (68.63 -> 69.05). With persistence: 17819 -> 17590 and 12351 -> 12213. The gain is not spread: unseen, 3_w1 (-101) and 18_w3 (-119) make most of it; dev, w2 (+155) and 10_w3 (+117) are worse, w1, 10_w1 and 10_w4 better by 108-153. It changes which points are drawn, not what the rules do, so no accuracy gain was expected.
+  - Latency passed: mean age of the tracks 37.1 -> 37.2 ms (limit +2).
+  - Repeatability (reported, not in the rule): identical fused boxes between two runs, mean of 54 pairs, 40.7 -> 79.7% of the scans; higher in 14 of 18 windows. Spread of the errors between the 3 runs (max - min), summed over the 18 windows, 393 -> 252; larger with the switch in 10_w2 (37 -> 92) and w2 (21 -> 43). Runs are closer, not identical: another source is left, mostly in the sequence 10 and 0 windows, where coda_v14bh differs even with the same number of clouds missing.
+  - One run of coda_v17sp (10_w2 r2) lost 15% of the scans because the Wi-Fi of the PC dropped (Route, A2); flagged by the manifest, repeated by the chain, the repeat is the one scored (627 errors; flagged run 741).
 - Tried and removed, no gain shown: ground map fed with the camera cloud of two scans earlier (0.28 vs 0.26%); ground memory written only by heights measured in the scan (3_w1 1.32 -> 0.16% on the first pair, 0.08 -> 0.23% on the second: chance).
 - **Correction: the replay of the night of 24/12 was faulty** (`stereo_start/`). Its container did not set RMW_IMPLEMENTATION, so it ran on Fast DDS instead of Cyclone and lost 75-90% of the stereo clouds. Its "1-2% identical with the stereo camera" described that loss, and the verdict on restarting the generator at every message was wrong: with it, and the camera kept out of floor and map, the walls go from 0.7% to 99.7% identical. The tracker replays (`track_pose_at_scan_stamp`, `node_replay`, `replay_arms`) had the same missing setting; their messages are much smaller, but whether some were lost was not checked.
 - For the comparisons to come: two runs that miss a different number of clouds at start-up differ whatever is being tested. Either every cloud must arrive at the start, or the count must be read (`rep_start_lag.py`) and only like runs compared.

@@ -8,7 +8,7 @@ from rosidl_runtime_py.utilities import get_message as g
 ARMS = ('BH', os.environ.get('ARM', 'RP'))
 N = Path.home() / 'datasets_SINS/derived/sins_final/dev' / os.environ.get('SET', 'repeat16_aw') / 'coda'; T = ('/sins/dbscan_detector/fused/detections3d', '/sins/tracker/tracks')
 def one(key):
-    a, w, k = key; D = N / a / f'{w}_r{k}'; b = next(p for p in D.iterdir() if p.is_dir() and not p.name.endswith('_logs'))
+    a, w, k = key; D = N / a / f'{w}_r{k}'; D = D.with_name(D.name + '_rerun') if (D / 'selected.json').exists() and '"use": "rerun"' in (D / 'selected.json').read_text() else D; b = next(p for p in D.iterdir() if p.is_dir() and not p.name.endswith('_logs'))
     R = r.SequentialReader(); R.open(r.StorageOptions(uri=str(b), storage_id=''), r.ConverterOptions('', '')); Y = {t.name: t.type for t in R.get_all_topics_and_types()}; R.set_filter(r.StorageFilter(topics=list(T))); o = {t: [] for t in T}
     while R.has_next():
         t, x, c = R.read_next(); s = d(x, g(Y[t])).header.stamp; o[t].append((c - s.sec * 10**9 - s.nanosec) / 1e6)
@@ -16,7 +16,7 @@ def one(key):
     li, q = f('lidar timing'), f(r'\[stereo_camera\] camera timing'); lag = [(q[i] - li[i]) * 10 for i in range(min(len(q), len(li)))]
     return key, o, lag
 if __name__ == '__main__':
-    with Pool(12) as P: A = P.map(one, [(a, w, k) for w in '18_w1 2_w3 16_w1 3_w1'.split() for a in ARMS for k in (1, 2, 3)], chunksize=1)
+    with Pool(12) as P: A = P.map(one, [(a, w, k) for w in os.environ.get('WINDOWS', '18_w1 2_w3 16_w1 3_w1').split() for a in ARMS for k in (1, 2, 3)], chunksize=1)
     for (a, w, k), o, lag in A:
         s = []
         for t in T: q = Counter(int(round(x / 25)) * 25 for x in o[t]); s.append('mean %.1f %s >100ms %.1f%%' % (np.mean(o[t]), {z: round(100 * n / len(o[t])) for z, n in sorted(q.items())}, 100 * np.mean(np.array(o[t]) > 100)))

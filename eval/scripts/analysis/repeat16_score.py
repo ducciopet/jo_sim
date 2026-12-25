@@ -6,9 +6,9 @@ from multiprocessing import Pool
 from rclpy.serialization import deserialize_message as d
 from vision_msgs.msg import Detection3DArray
 N = Path.home() / 'datasets_SINS/derived/sins_final/dev' / os.environ.get('SET', 'repeat16_aw') / 'coda'; F = '/sins/dbscan_detector/fused/detections3d'
-W = '18_w1 2_w3 16_w1 3_w1'.split(); ARMS = ('BH', os.environ.get('ARM', 'RP')); PAIRS = ((1, 2), (1, 3), (2, 3))
+W = os.environ.get('WINDOWS', '18_w1 2_w3 16_w1 3_w1').split(); ARMS = ('BH', os.environ.get('ARM', 'RP')); PAIRS = ((1, 2), (1, 3), (2, 3))
 def one(key):
-    a, w, k = key; D = N / a / f'{w}_r{k}'; M = json.load(open(D / 'manifest.json')); t = next(D.glob('*_logs/det.log')).read_text(errors='replace')
+    a, w, k = key; D = N / a / f'{w}_r{k}'; D = D.with_name(D.name + '_rerun') if (D / 'selected.json').exists() and '"use": "rerun"' in (D / 'selected.json').read_text() else D; M = json.load(open(D / 'manifest.json')); t = next(D.glob('*_logs/det.log')).read_text(errors='replace')
     f = lambda s: [float(x) for x in re.findall(r'\[INFO\] \[([\d.]+)\] \[preprocessing_node\]: ' + s, t)]
     li, q = f('lidar timing'), f(r'\[stereo_camera\] camera timing')
     lag = [(q[i] - li[i]) * 10 for i in range(min(len(q), len(li)))]   # clouds missing so far, one value every 50 clouds
@@ -32,7 +32,7 @@ if __name__ == '__main__':
             share[a, w] = np.mean(s)
             print(f'{w:6}{a}', ' '.join('%5.1f' % v for v in s), ' mean %5.1f' % np.mean(s), '| boxes', ' '.join('%5.1f' % v for v in c), '| missing', ' '.join('%.1f' % A[a, w, k][1][0] if A[a, w, k][1] else '-' for k in (1, 2, 3)))
         win += share[ARMS[1], w] > share['BH', w]
-    print(f'RULE repeatability: {ARMS[1]} higher in {win} of 4 windows (asked 3)')
+    print(f'RULE repeatability: {ARMS[1]} higher in {win} of {len(W)} windows (repeat16/17 asked 3 of 4)')
     L = {a: {q: [A[a, w, k][0]['latency_ms'][q] for w in W for k in (1, 2, 3)] for q in ('median', 'p90')} for a in ARMS}
     for a in ARMS: print(a, 'latency ms: median', L[a]['median'], '-> %.1f' % np.median(L[a]['median']), '| p90', L[a]['p90'], '-> %.1f' % np.median(L[a]['p90']), 'max %.1f' % max(L[a]['p90']))
     e = [np.median(L[ARMS[1]][q]) - np.median(L['BH'][q]) for q in ('median', 'p90')]; print(ARMS[1] + ' - BH, RULE of repeat16: median %+.1f p90 %+.1f ms (limit +2)' % tuple(e), 'PASSED' if max(e) <= 2 else 'NOT PASSED')
