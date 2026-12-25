@@ -1,12 +1,12 @@
 """24 runs of 25/12, BH (coda_v14bh) vs RP (coda_v16rp = + sampling_by_position + depth_cloud_reliable): are repeated runs closer, and does the latency stay the same.
-Rules in the header of eval/scripts/final/chain_repeat16_aw.sh. usage (ROS container with jo_msgs): repeat16_score.py [e4 results dir]"""
-import re, sys, json, itertools, numpy as np, rosbag2_py as r
+Rules in the header of eval/scripts/final/chain_repeat16_aw.sh. env SET=repeat17_aw ARM=SP for the second set. usage (ROS container with jo_msgs): repeat16_score.py [e4 results dir]"""
+import os, re, sys, json, itertools, numpy as np, rosbag2_py as r
 from pathlib import Path
 from multiprocessing import Pool
 from rclpy.serialization import deserialize_message as d
 from vision_msgs.msg import Detection3DArray
-N = Path.home() / 'datasets_SINS/derived/sins_final/dev/repeat16_aw/coda'; F = '/sins/dbscan_detector/fused/detections3d'
-W = '18_w1 2_w3 16_w1 3_w1'.split(); ARMS = ('BH', 'RP'); PAIRS = ((1, 2), (1, 3), (2, 3))
+N = Path.home() / 'datasets_SINS/derived/sins_final/dev' / os.environ.get('SET', 'repeat16_aw') / 'coda'; F = '/sins/dbscan_detector/fused/detections3d'
+W = '18_w1 2_w3 16_w1 3_w1'.split(); ARMS = ('BH', os.environ.get('ARM', 'RP')); PAIRS = ((1, 2), (1, 3), (2, 3))
 def one(key):
     a, w, k = key; D = N / a / f'{w}_r{k}'; M = json.load(open(D / 'manifest.json')); t = next(D.glob('*_logs/det.log')).read_text(errors='replace')
     f = lambda s: [float(x) for x in re.findall(r'\[INFO\] \[([\d.]+)\] \[preprocessing_node\]: ' + s, t)]
@@ -31,11 +31,11 @@ if __name__ == '__main__':
                 c.append(100 * 2 * sum(len(set(x[t]) & set(y[t])) for t in T) / max(1, sum(len(set(x[t])) + len(set(y[t])) for t in T)))
             share[a, w] = np.mean(s)
             print(f'{w:6}{a}', ' '.join('%5.1f' % v for v in s), ' mean %5.1f' % np.mean(s), '| boxes', ' '.join('%5.1f' % v for v in c), '| missing', ' '.join('%.1f' % A[a, w, k][1][0] if A[a, w, k][1] else '-' for k in (1, 2, 3)))
-        win += share['RP', w] > share['BH', w]
-    print(f'RULE repeatability: RP higher in {win} of 4 windows (asked 3)')
+        win += share[ARMS[1], w] > share['BH', w]
+    print(f'RULE repeatability: {ARMS[1]} higher in {win} of 4 windows (asked 3)')
     L = {a: {q: [A[a, w, k][0]['latency_ms'][q] for w in W for k in (1, 2, 3)] for q in ('median', 'p90')} for a in ARMS}
     for a in ARMS: print(a, 'latency ms: median', L[a]['median'], '-> %.1f' % np.median(L[a]['median']), '| p90', L[a]['p90'], '-> %.1f' % np.median(L[a]['p90']), 'max %.1f' % max(L[a]['p90']))
-    e = [np.median(L['RP'][q]) - np.median(L['BH'][q]) for q in ('median', 'p90')]; print('RULE latency: RP - BH median %+.1f p90 %+.1f ms (limit +2)' % tuple(e), 'PASSED' if max(e) <= 2 else 'NOT PASSED')
+    e = [np.median(L[ARMS[1]][q]) - np.median(L['BH'][q]) for q in ('median', 'p90')]; print(ARMS[1] + ' - BH, RULE of repeat16: median %+.1f p90 %+.1f ms (limit +2)' % tuple(e), 'PASSED' if max(e) <= 2 else 'NOT PASSED')
     for key, (M, *_) in A.items():
         if M['load_gate'] != 'quiet' or M['rerun_needed'] or M['flags']: print('FLAG', key, M['load_gate'], M['rerun_needed'], M['flags'])
     print('commits', {(a, A[a, w, k][0]['sins_commit'], A[a, w, k][0]['profile_md5']) for a, w, k in K}, 'max dropped %', max(max(m[0]['dropped_pct'].values()) for m in A.values()))
