@@ -10,8 +10,8 @@ The paper is frozen on paper-v2 (sins 220a266). Everything below lives **after**
 The lines below keep their numbers (tables "In progress" and "Planned"). Order proposed 25/12; one step at a time, each with its A/B. Numbers are those of the sections named.
 
 **A. Structural errors** (wrong whatever the score says)
-1. Repeated runs differ because the random draws depend on every message seen before: `sampling_by_position`. A/B of 108 runs done 25/12: accuracy rule NOT PASSED, repeatability much better, latency equal ("Why repeated runs differ"). Off; whether to take it as a structural fix is the user's decision.
-2. The default receive buffer of Cyclone DDS (1 MiB) is smaller than one stereo cloud (9.8 MB) and the camera can stay dead for a whole run. The 4 MB buffer is set only in the test chains: neither the sins launch nor its README has it. Put it in SINS ("Stereo transport"). Same place, found 25/12: with no interface set, Cyclone DDS binds to the Wi-Fi address even when all the nodes are on one machine. The Wi-Fi of the PC dropped during a run, the address was withdrawn and in the same second every node failed to send: 15% of the scans lost. On a robot this would blind SINS. Let the transport use the loopback interface when everything is on one machine; same for the test chains.
+1. ~~Repeated runs differ~~ **Done 26/12** (sins v10-vehbox da24033, profile coda_v17sp = development base from 25/12, user OK): everything a scan uses from another node is chosen by its stamp, not by what arrived last. Two complete runs give the same boxes on 98-100% of the scans ("Repeatable runs"). Its accuracy has not been measured in an A/B.
+2. ~~DDS receive buffer and Wi-Fi~~ **Done 25/12** (520e5ae): the launch sets the 4 MB buffer; `dds_local_only` (default false) keeps the transport on the loopback. Left: proof of the buffer on the LOQ, whose `net.core.rmem_max` must allow it.
 3. The point motion vote of the tracker needs `fused/clusters`, best effort, mostly lost above 800 KB; since coda_v11vl it arrives, as a side effect whose cause is not proven. Make it arrive by design, or feed the vote with `points_thin` ("Point transport").
 4. The ground map cannot follow a downward step (`v9-groundstep`: works as designed, no gain in the score, off). To be taken up with step 5 below, not alone.
 5. Sensor poses asked as "latest" instead of at the scan's stamp: `track_pose_at_scan_stamp`, off; matters in 0.1% of the scans.
@@ -26,7 +26,7 @@ The lines below keep their numbers (tables "In progress" and "Planned"). Order p
 
 **C. Waiting on something else**: ForeLab with 4 people (lab closed until January); license and `jo_msgs` for the public repository; merge of the branches in the next released version.
 
-**Closed, not to be reopened without new evidence**: rack of 16_w1 (the 2D detector does not separate the bikes), class at the first vote, shorter waits out of view, exit-class heir on top of pair split, `depth_cloud_reliable`.
+**Closed, not to be reopened without new evidence**: rack of 16_w1 (the 2D detector does not separate the bikes), class at the first vote, shorter waits out of view, exit-class heir on top of pair split. (`depth_cloud_reliable` was listed here on 25/12: reopened the same day, on in coda_v17sp, because the depth now travels as an image of 1-2.5 MB.)
 
 ## In progress
 
@@ -250,7 +250,20 @@ Decision proposed: keep 2 votes.
   - One run of coda_v17sp (10_w2 r2) lost 15% of the scans because the Wi-Fi of the PC dropped (Route, A2); flagged by the manifest, repeated by the chain, the repeat is the one scored (627 errors; flagged run 741).
 - Tried and removed, no gain shown: ground map fed with the camera cloud of two scans earlier (0.28 vs 0.26%); ground memory written only by heights measured in the scan (3_w1 1.32 -> 0.16% on the first pair, 0.08 -> 0.23% on the second: chance).
 - **Correction: the replay of the night of 24/12 was faulty** (`stereo_start/`). Its container did not set RMW_IMPLEMENTATION, so it ran on Fast DDS instead of Cyclone and lost 75-90% of the stereo clouds. Its "1-2% identical with the stereo camera" described that loss, and the verdict on restarting the generator at every message was wrong: with it, and the camera kept out of floor and map, the walls go from 0.7% to 99.7% identical. The tracker replays (`track_pose_at_scan_stamp`, `node_replay`, `replay_arms`) had the same missing setting; their messages are much smaller, but whether some were lost was not checked.
-- For the comparisons to come: two runs that miss a different number of clouds at start-up differ whatever is being tested. Either every cloud must arrive at the start, or the count must be read (`rep_start_lag.py`) and only like runs compared.
+- (Before coda_v17sp at da24033.) For the comparisons: two runs that miss a different number of clouds at start-up differ whatever is being tested. Either every cloud must arrive at the start, or the count must be read (`rep_start_lag.py`) and only like runs compared.
+
+### Repeatable runs (25-26/12, sins v10-vehbox 520e5ae..da24033, all switches default off, on in coda_v17sp; `eval/results/dev/repeat18_aw/`)
+Causes, found by recording the intermediate topics of two runs and looking for the first that differs (`rep_stage_diff.py`):
+- **Depth lost on the way**: the stereo cloud (~10 MB) is larger than the receive buffer. The depth is now read as the sensor's own image and turned into points inside SINS (`depth_from_image`; `depth_image_stride` 2 for the stereo, whose depth is computed at half size and repeated 2x2, so nothing is lost).
+- **YOLO blind for the first 1.3 s and for 0.7 s at the first crowd**: `warmup`; short queue instead of one slot (`pending_frames`). Every image is now processed, same boxes and ids in every run.
+- **"Last arrived" instead of "right instant"**: camera frame of a scan (`depth_pair_by_stamp`), camera cloud in the fusion (`fusion_camera_wait`, `fusion_camera_max_ahead` 0), camera points in the ground map (`ground_grid_camera_min_age`), walls and floors (`marker_data_stamp`: they carried the time of publication; `static_structures_min_age`), robot position (`state_at_stamp`).
+- Diagnosis replays, scans with identical fused boxes, before the walls and pose fix -> after: w2 78.4 -> 97.3%, 10_w2 44.2 -> 97.8%, 3_w1 94.8 -> 99.8%.
+- **6 complete runs (26/12, `chain_repeat18_aw.sh`), windows not used for the diagnosis, x2, rules fixed before: both PASSED.** Identical boxes 10_w1 98.2%, 18_w2 100%, 2_w3 99.2% (coda_v14bh 7.9 / 33.3 / 33.2). Identical tracks 81.7 / 100 / 86.5%: one different box is carried on by the tracker. Mean track age 34.7 ms, coda_v14bh 35.6, coda_v17sp before the fixes 34.9 (another day).
+- **Open: 10_w1 has 3.3% of the scans above 100 ms (max 102); none before.** Not examined; the 60 ms limit of the wait in the fusion is the first suspect (with the front camera, diagnosis replays, 24-28 scans of 300-400 reach it).
+- Errors e4, reported only (2 runs, 3 windows, another day): 10_w1 153 154 (coda_v14bh 155 184 175, coda_v17sp before 135 133 138), 18_w2 41 41 (42 42 50, 42 42 42), 2_w3 1556 1556 (1597 1600 1597, 1598 1597 1598). No verdict on accuracy without a new A/B.
+- Left, 0-3% of the scans: front frames whose pose is interpolated or extrapolated depending on whether the next pose has arrived, and scans at the limit of the wait.
+- The network was tested in isolated containers whose network is cut, not by switching off the PC's Wi-Fi (it carries the session): with default settings the nodes hang, on the loopback they go on (166 of 176 clouds, 172 without the cut).
+- **Offsets between sensors** (`cam_scan_offset.py`): front camera to scan 26-33 ms median, 58-75 ms p90; stereo 0, seq 10 about 20 ms. That is 4-10 cm at 1.3 m/s and 30-75 cm at 10 m/s, and camera clusters are fused without compensation. **Next step.**
 
 **Correction to "False still bicycles":** the 16_w1 sign post is one of the two poles of track_thin_class (22/12, sins v9-thinclass, not adopted: +0.92 on dev, nothing on the unseen windows). Not noticed when the height rule was proposed and adopted; same outcome here.
 

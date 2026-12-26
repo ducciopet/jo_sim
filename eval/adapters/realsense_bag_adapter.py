@@ -53,6 +53,10 @@ class RealsenseBagAdapter(Node):
         self.depth_scale = float(self.declare_parameter('depth_scale', 1000.0).value)  # raw units per meter (RealSense: mm)
         # deproject every s-th pixel in u and v (as the RealSense decimation filter, magnitude s): 1 = every pixel
         self.cloud_stride = max(1, int(self.declare_parameter('cloud_stride', 1).value))
+        # per camera, 'cam:s,cam:s' (25/12). stereo_depth_node computes the depth at half size and repeats every value 2x2, so
+        # stride 2 drops copies only: a cloud of ~10 MB, larger than the receive buffer and partly lost, becomes ~2.7 MB
+        self.cloud_strides = {k: max(1, int(v)) for k, v in (x.split(':') for x in
+                              str(self.declare_parameter('cloud_strides', '').value).split(',') if x)}
 
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
@@ -64,6 +68,11 @@ class RealsenseBagAdapter(Node):
         self.img_pubs = {}
         self.cloud_pubs = {}
         self.depth_K = {}
+        # hold_depth (25/12): depth images that arrive before the camera_info wait for it instead of being lost. false = as in the paper runs
+        self.hold_depth = bool(self.declare_parameter('hold_depth', False).value)
+        self.held = {}
+        # publish_cloud (25/12): false when SINS reads the depth image itself (preprocessing depth_from_image)
+        self.publish_cloud = bool(self.declare_parameter('publish_cloud', True).value)
         for cam in self.cameras:
             self.extr_pubs[cam] = self.create_publisher(
                 Extrinsics, f'/{cam}/camera/extrinsics/depth_to_color', latched)
@@ -76,7 +85,9 @@ class RealsenseBagAdapter(Node):
                 PointCloud2, f'/{cam}/camera/depth/color/points', 10)
             self.create_subscription(
                 CameraInfo, f'/{cam}/camera/depth/camera_info',
-                lambda msg, cam=cam: self.depth_K.__setitem__(cam, np.array(msg.k).reshape(3, 3)), 10)
+                lambda msg, cam=cam: self.on_depth_info(cam, msg), 10)
+            if not self.publish_cloud:
+                continue
             self.create_subscription(
                 Image, f'/{cam}/camera/depth/image_rect_raw',
                 lambda msg, cam=cam: self.on_depth(cam, msg), 10)
@@ -119,15 +130,22 @@ class RealsenseBagAdapter(Node):
         self.img_pubs[cam].publish(out)
 
 
+    def on_depth_info(self, cam, msg):
+        self.depth_K[cam] = np.array(msg.k).reshape(3, 3)
+        for m in self.held.pop(cam, []):
+            self.on_depth(cam, m)
+
     def on_depth(self, cam, msg):
         K = self.depth_K.get(cam)
         if K is None:
+            if self.hold_depth:
+                self.held[cam] = self.held.get(cam, [])[-4:] + [msg]
             return
         if msg.encoding not in ('16UC1', 'mono16'):
             self.get_logger().error(f'unsupported depth encoding {msg.encoding}', throttle_duration_sec=5.0)
             return
         d = np.frombuffer(msg.data, dtype=np.uint16).reshape(msg.height, msg.step // 2)[:, :msg.width]
-        st = self.cloud_stride
+        st = self.cloud_strides.get(cam, self.cloud_stride)
         if st > 1:
             d = d[::st, ::st]
         v, u = np.nonzero(d)

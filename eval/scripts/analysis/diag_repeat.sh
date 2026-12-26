@@ -1,0 +1,7 @@
+#!/bin/bash
+# diagnosis: same window repeated, intermediate topics recorded. usage: diag_repeat.sh <out dir under bags/final_scratch> <profile> "<windows>" "<reps>"
+cd ~/Desktop/jo_sim_sins; O=$1; P=$2; mkdir -p bags/final_scratch/$O; I=~/datasets_SINS/derived/coda_windows
+X="/sins/lidar/processed /sins/lidar/voxelized_sensor /sins/ground/grid /sins/static_structures/wall_markers /sins/dbscan_detector/lidar/detections3d /sins/stereo_camera/semantic_leaves /sins/front_camera/semantic_leaves /sins/stereo_camera/depth/processed /sins/front_camera/depth/processed /stereo_camera/camera/depth/camera_info /front_camera/camera/depth/camera_info"
+for k in $4; do for w in $3; do case $w in *_*) c=coda$w ;; *) c=coda0_$w ;; esac; for f in $c ${c}_odom ${c}_stereo ${c}_stereo_tc ${c}_gt.json; do [ -e $I/$f ] || continue; [ -e bags/coda/$f ] || { cp -r $I/$f bags/final_scratch/coda/ && ln -sfn ../final_scratch/coda/$f bags/coda/$f; }; done
+  docker exec -u ros jo_sim_sins bash -c "CYCLONEDDS_URI=file:///home/ros/bags/final_scratch/cdds_lo.xml PLAY_DELAY=2 ADAPTER_ARGS='-p publish_cloud:=false' STEREO_ARGS='-p info_first:=true' MORE_TOPICS='$X' TAG=D$k ENV=$P STEREO=1 STEREO_TC=1 bash /home/ros/bags/replay/run_coda.sh $w" > /dev/null 2>&1
+  r=D${k}_v2_$c; rm -rf bags/final_scratch/$O/$r*; mv bags/coda/runs/$r bags/coda/runs/${r}_logs bags/final_scratch/$O/; rm -f bags/coda/runs/$r.done; echo "$(date +%T) $r"; done; done

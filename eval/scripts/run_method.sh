@@ -18,7 +18,7 @@ if [ -n "$ADAPTER" ]; then
   python3 $DIR/realsense_bag_adapter.py --ros-args -p use_sim_time:=true ${ADAPTER_CAMS:+-p "camera_names:=$ADAPTER_CAMS"} $ADAPTER_ARGS > $LOG/adapter.log 2>&1 &
 fi
 if [ -n "$STEREO" ]; then
-  python3 $DIR/stereo_depth_node.py --ros-args -p use_sim_time:=true -p camera:=$STEREO > $LOG/stereo.log 2>&1 &
+  python3 $DIR/stereo_depth_node.py --ros-args -p use_sim_time:=true -p camera:=$STEREO $STEREO_ARGS > $LOG/stereo.log 2>&1 &
 fi
 if [ -n "$LIDAR_DEPTH" ]; then
   python3 $DIR/lidar_depth_node.py --ros-args -p use_sim_time:=true -p "camera_names:=$LIDAR_DEPTH" > $LOG/lidar_depth.log 2>&1 &
@@ -33,7 +33,7 @@ fi
 sleep ${WARMUP:-12}
 ros2 bag record --use-sim-time -o $OUT -s mcap /perception/tracked_dynamic_obstacles /jo_detector/tracked_dynamic_obstacles /odometry/filtered $EXTRA_TOPICS > $LOG/rec.log 2>&1 &
 sleep 3
-timeout -k 5 $DUR ros2 bag play -i $BAG -i $ODOM $(for b in $EXTRA_BAGS; do echo -n "-i $b "; done)--clock > $LOG/play.log 2>&1 &
+timeout -k 5 $DUR ros2 bag play ${PLAY_DELAY:+--delay $PLAY_DELAY} -i $BAG -i $ODOM $(for b in $EXTRA_BAGS; do echo -n "-i $b "; done)--clock > $LOG/play.log 2>&1 &
 PLAY=$!
 wait $PLAY
 sleep 3

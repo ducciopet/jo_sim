@@ -43,6 +43,9 @@ class StereoDepth(Node):
         self.pub = self.create_publisher(Image, f'/{c}/camera/depth/image_rect_raw', 10)
         self.pub_info = self.create_publisher(CameraInfo, f'/{c}/camera/depth/camera_info', 10)
         self.left_info = None
+        # info_first (25/12): publish the depth camera_info before the image and process the pairs that arrived before the
+        # right/left camera_info; without it the first clouds are lost, a different number at each start. false = as in the paper runs
+        self.info_first = bool(self.declare_parameter('info_first', False).value)
         self.sgbm = cv2.StereoSGBM_create(
             minDisparity=0, numDisparities=self.num_disp, blockSize=self.block,
             P1=8 * self.block ** 2, P2=32 * self.block ** 2, uniquenessRatio=10, speckleWindowSize=100,
@@ -52,11 +55,18 @@ class StereoDepth(Node):
     def on_left_info(self, m):
         self.left_info = m
         self.K = np.array(m.k).reshape(3, 3)
+        self.flush()
 
     def on_right_info(self, m):
         fx, tx = m.p[0], m.p[3]
         if fx > 0 and tx != 0:
             self.B = -tx / fx
+        self.flush()
+
+    def flush(self):
+        if self.info_first and self.K is not None and self.B and self.left_info is not None:
+            for k in sorted(set(self.left) & set(self.right)):
+                self.process(self.left.pop(k), self.right.pop(k))
 
     @staticmethod
     def key(m):
@@ -92,8 +102,11 @@ class StereoDepth(Node):
         out.data = (depth * 1000.0).astype(np.uint16).tobytes()
         info = self.left_info
         info.header = out.header
+        if self.info_first:
+            self.pub_info.publish(info)
         self.pub.publish(out)
-        self.pub_info.publish(info)
+        if not self.info_first:
+            self.pub_info.publish(info)
         self.times.append(time.time() - t0)
         if len(self.times) == 50:
             self.get_logger().info(f'stereo depth: {1e3 * np.mean(self.times):.1f} ms/pair (max {1e3 * np.max(self.times):.1f})')
