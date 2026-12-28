@@ -1,0 +1,18 @@
+Fixed before any score was read (27/12). Arms = one switch each on coda_v19pb, tracker-only replays of the coda_v17sp runs (timing27_aw, r1), 18 windows x1, e4:
+sil  the disocclusion cone limited to the silhouette of the nearer mover (track_disocclusion_lateral_margin 0.2, value of November)
+seen an object matched on the previous scan was not hidden, so it is not revealed background (track_disocclusion_require_unseen)
+pts  the points themselves left their old surface: lifts the disocclusion block (track_point_shift_lifts_disocclusion)
+off  no disocclusion check (only track_occupied_share is left against revealed background)
+siz  no size gate (track_dynamic_constrain_size false)
+b, b2 = coda_v19pb twice: must be identical or the replay cannot judge.
+1. Development windows: fewer errors in total than b and not worse in at least 7 of 9 windows. 2. Only the arms that pass 1 are judged on the unseen windows: fewer errors in total and better in at least 6 of 9.
+No other value is tried after having seen the numbers. A pass is a candidate for complete runs, not an adoption.
+
+Second step (28/12), after sil / seen / pts / off / siz failed point 1; fixed before its score was read.
+The boxes an arm (off, siz, seen, sil) calls dynamic and b does not are kept only if their place was seen free: for each of the box's points and each scan from one body length of travel back (at least 0.5 s) to 3 s
+before that, the ray of that scan is free (went beyond the point), occupied (same range) or hidden / no return (says nothing); kept when free > occupied over all the points and scans, with at least 5
+answers. Hidden is left out, so a wall covered for a moment by a passer-by still counts as occupied. One setting (majority), same points 1 and 2 as above.
+
+Third step (28/12), after the second failed point 1 by one window at best (sil: better 5, worse 3). Seen on the development windows: the false boxes left were kept on a handful of answers, the place being
+hidden in nearly all of them. So: no answer when hidden > free + occupied (the box stays held back). Chosen after having read the development windows, so only the unseen ones can confirm it.
+Same points 1 and 2, arms off, siz, seen, sil; the unseen windows are read once, only for the arms that pass point 1. If none passes, the line stops here.
