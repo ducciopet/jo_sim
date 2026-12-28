@@ -32,7 +32,7 @@ def one(w):
             if q.empty: continue
             r = q.loc[d[q.index].idxmin()]; why = 'slow' if not r.speed_ok else 'birth spot' if not r.left_ok else 'consistency' if not r.cons_ok else 'point veto' if 0 <= r.pm_frac < .5 else 'unsteady' if not r.motion_ev else 'disocclusion' if r.disocc else 'size gate' if not r.size_ok and r.dyn_ticks >= r.confirm_ticks else 'waiting'
             h = [x for x in hist.get(int(g[0]), []) if t - x[0] <= 10]; v = seen[int(g[0])]; v = v[(v < t) & (v > t - 10)]
-            R.append(dict(w=w, t=t, id=int(g[0]), cls=a[0], trk=int(r.id), why=why, age=t - born[r.id], since_view=t - v.max() if len(v) else np.nan, since_ok=t - h[-1][0] if h else np.nan, same=bool(h) and h[-1][1] == r.id, was=h[-1][2] if h else '', had_cls=any(x[3] != '-' for x in h), annotated=t - first[int(g[0])], L=max(r.sx, r.sy), v=r.speed))
+            R.append(dict(w=w, t=t, id=int(g[0]), cls=a[0], trk=int(r.id), why=why, age=t - born[r.id], since_view=t - v.max() if len(v) else np.nan, since_ok=t - h[-1][0] if h else np.nan, same=bool(h) and h[-1][1] == r.id, was=h[-1][2] if h else '', don=h[-1][1] if h else -1, gx=g[1], gy=g[2], had_cls=any(x[3] != '-' for x in h), annotated=t - first[int(g[0])], L=max(r.sx, r.sy), v=r.speed))
     return R, dict(w=w, fn=M.fn, num=M.num_gt, out_miss=miss)
 if __name__ == '__main__':
     with Pool(9) as P: r = P.map(one, WS.split(','), chunksize=1)

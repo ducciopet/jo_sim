@@ -1,4 +1,4 @@
-# Future work: lines already started (tracker, route updated 25/12/2026)
+# Future work: lines already started (tracker, route updated 28/12/2026)
 
 The paper is frozen on paper-v2 (sins 220a266). Everything below lives **after** the paper.
 
@@ -17,7 +17,7 @@ The lines below keep their numbers (tables "In progress" and "Planned"). Order p
 5. Sensor poses asked as "latest" instead of at the scan's stamp: `track_pose_at_scan_stamp`, off; matters in 0.1% of the scans.
 
 **B. Main line**
-1. **Moving agents out of the camera view called static** (items 9 and 11; "Why agents are missed"): largest loss on the unseen windows, 11.9 MOTA points. "Seen empty" alone did not pass. **28/12: loosening the disocclusion check or the size gate does not pass either, nor with the place asked over several scans; the 2D motion of ByteTrack could reach at most 0.8 of these points** ("Movers out of view, second round"). Left: agents already recognised as moving that change track (2.7 points unseen, 1.7 dev): why the heir does not take over.
+1. **Moving agents out of the camera view called static** (items 9 and 11; "Why agents are missed"): largest loss on the unseen windows, 11.9 MOTA points. "Seen empty" alone did not pass. **28/12: loosening the disocclusion check or the size gate does not pass either, nor with the place asked over several scans; the 2D motion of ByteTrack could reach at most 0.8 of these points** ("Movers out of view, second round"). Agents already recognised as moving that change track (1.7 points on dev): cause found, two tracks on one agent; handing the motion over does not pass, estimated offline ("The motion lost at a track change"). **Nothing left to try here without a new idea; next is line 2.**
 2. **Vehicles**: memory of the parked car, a parked car that starts out of view, fragments joined by common velocity (items 8, 9, 10). Published boxes done in coda_v10vb / v11vl.
 3. **Masks on the scan's own points** (items 1-6): adopted as gated cut; left: source of the displaced persons, completion of objects in the LiDAR shadow.
 4. **2D track in the 3D tracker** (item 11, section "ByteTrack 2D information"): class and identity across a track switch, join and split by 2D id.
@@ -237,6 +237,12 @@ Decision proposed: keep 2 votes.
 - **The place asked over several scans** (from one body length back to 3 s before that; hidden rays say nothing; kept if free > occupied): of the boxes the arms release on dev it keeps 70-91% of those on an agent and 16-26% of those on nothing. Still short of the rule: the silhouette arm, the best, -99 errors but worse in 3 of 9 windows (2 allowed).
   With "no answer when mostly hidden" (chosen after reading the dev windows) one arm passed there: size gate replaced by the seen-free test, -37, worse in 2. **On the unseen windows, read once and only for it: -4 errors of 5741, better in 3, worse in 4: NOT CONFIRMED** (it keeps 84% of the boxes on agents and 7% of those on nothing, but few of them were scored misses: FN -64, FP +51). Nothing written in SINS; the line stops here.
 - Not read on the unseen windows, on purpose: the arms that failed on dev.
+
+### The motion lost at a track change (28/12, dev windows only, tracker-only replays, no complete run)
+`eval/scripts/analysis/{track_change,motion_handover}.py`; `eval/results/dev/track_change_28dec/` (rule.txt written before the score was read). Same replays of coda_v19pb, with `track_debug_lifecycle` on: same log line by line in 9 of 9 windows. 35 cases (agent, old track, new track), 215 missed rows, 18 agents.
+- **`track_inherit_motion_dist` acts only at the birth of the new track, and wants the old one lost at that moment.** First condition that fails, in rows: new track born while the old one still had its box 102 (18 cases); old track dead for more than 0.5 s 29; new track older than the old one 25; further than 0.6 m 22; inherited then revoked by the probation 15; inherited and still held by another check 13; old track already static 9. So in 127 of 215 rows (22 of 35 cases) the agent carried two tracks for a while, and the static one is what is left. 56 of the rows are one person of 16_w1.
+- **Handing the motion to a track already there** (nearest within 0.6 m of the prediction of the lost track, moving with it over the last 0.5 s: at least half its speed, within 45 deg). Of these 22 cases only 1 (27 rows) meets both conditions at the scan where the two are closest. Over all the tracks of the windows the test fires 37 times. Boxes added offline to the output, e4, base 4158 errors: with the speed and size gates +10 (FN -76, FP +72, IDSW +14; better 2, worse 4), with the motion evidence of the scan too +3 (better 1, worse 4). The gain is 16_w1 alone (-30 / -27), the loss mostly 10_w2 (+32 / +22). **Rule (fewer errors, not worse in at least 7 of 9) NOT PASSED; nothing written in SINS, unseen windows not read.**
+- Limit of the estimate: the boxes are added to the output, the tracker does not react to them (the 0.5 s probation is not applied to the heir).
 
 ### Why repeated runs differ (24-25/12, recorded runs and replays; CAUSE FOUND: camera clouds missing at start-up, spread by the random draws of the walls)
 - `track_pose_at_scan_stamp` (sins v10-vehbox 49bd3ed, default false = off): sensor, floor and camera poses of a tick at the scan's stamp instead of the latest received. No waiting; when the pose is not there the latest one is used and counted (0-30 of 1200-2700 requests per window, replays). No measurable cost.
