@@ -1,0 +1,9 @@
+Fixed 28/12 before any score of the switch was read. Switch track_disocclusion_large_travel (bool, no new value): an oversized track whose travel already passes the size gate (large_travel: one own body length,
+straight, net of the robot's motion) is not held back as revealed background either. Arm lt = coda_v19pb + the switch; b2 = coda_v19pb on the new binary, must equal the old b line by line.
+Tracker-only replays, 18 windows x1, e4, published boxes.
+1. dev: not more errors in total than b, and not worse in at least 7 of 9 windows. 2. unseen, read once and only if 1 passes: fewer errors in total and not worse in at least 7 of 9 (vehicles pass in 3 of the 9 only).
+Limit, said in advance: the CAUSE was found by counting the misses of the unseen windows too, so they do not confirm it blindly. No value was chosen on them. A pass is a candidate for complete runs.
+
+First run (28/12): FAILED point 1 (+129 errors on dev, worse in 6 of 9); unseen not read.
+Second and last run, written before it was made, after having looked at the dev boxes: the code did not do what is written above. "Not person-sized" is also true of boxes too SMALL or too low (median false box 0.85 m long, 0.75 m high).
+Oversized now means what the text says: footprint above the person limits already in use (target 0.5 + tolerance 0.8 m on either side of the box). Same points 1 and 2. If it fails, the switch is dropped.

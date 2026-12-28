@@ -1,0 +1,37 @@
+diff --git a/src/tracker_node.cpp b/src/tracker_node.cpp
+index 857f9c5..2cccf60 100644
+--- a/src/tracker_node.cpp
++++ b/src/tracker_node.cpp
+@@ -1085,6 +1085,12 @@ public:
+         reacquire_max_radius_ = declare_parameter<double>("track_reacquire_max_radius", 2.5);
+         // diagnostic only (27/11): tick-timing report every N ticks (default 50 = previous behaviour); 1 = every tick
+         tick_report_every_ = std::max<int64_t>(1, declare_parameter<int64_t>("tick_report_every", 50));
++        // track_disocclusion_large_travel (default off): the size gate already accepts an over-sized unclassified track
++        // once its centre has covered its own length in a straight line, net of the sensor's motion
++        // (track_size_gate_body_lengths); background revealed behind a passer-by cannot do that either, so the same proof
++        // lifts the disocclusion block. Only for footprints above the person limits (a small low piece is not person-sized either). On CODa (28/12) it held back 4 m vehicles at
++        // 7 m/s, out of the camera view, behind another moving track within ~14 deg.
++        disocclusion_large_travel_ = declare_parameter<bool>("track_disocclusion_large_travel", false);
+         disocclusion_travel_window_ = declare_parameter<double>("track_disocclusion_travel_window", -1.0);
+         disocclusion_travel_min_dist_ = declare_parameter<double>("track_disocclusion_travel_min_dist", 1.5);
+         disocclusion_travel_min_straightness_ = declare_parameter<double>("track_disocclusion_travel_min_straightness", 0.8);
+@@ -3538,7 +3544,10 @@ private:
+                 speed >= disocclusion_person_speed_.first && speed <= disocclusion_person_speed_.second &&
+                 d.bbox.size.z >= disocclusion_person_height_.first && d.bbox.size.z <= disocclusion_person_height_.second &&
+                 fp >= disocclusion_person_footprint_.first && fp <= disocclusion_person_footprint_.second;
+-            const bool held_by_disocclusion = disocclusion && !classified_now && !had_dynamic_history && !seen_before && !travelled && !person_like &&
++            // tr.large_travel is of this tick (computed just above)
++            const bool large_mover = disocclusion_large_travel_ && tr.large_travel &&
++                (tr.size.x - dynamic_target_size_.x() >= dynamic_size_tolerance_.x() || tr.size.y - dynamic_target_size_.y() >= dynamic_size_tolerance_.y());
++            const bool held_by_disocclusion = disocclusion && !classified_now && !had_dynamic_history && !seen_before && !travelled && !person_like && !large_mover &&
+                                                  !(point_shift_lifts_disocc_ && point_shift_evidence) && !proven;
+             // the place was seen empty before (track_free_before_share): see the parameter's own comment
+             tr.dbg_free = -1.0;
+@@ -4750,6 +4759,7 @@ private:
+     bool disocclusion_person_exempt_{false};
+     std::pair<double, double> disocclusion_person_speed_{0.8, 2.2}, disocclusion_person_height_{1.0, 1.9},
+                               disocclusion_person_footprint_{0.3, 0.9};
++    bool disocclusion_large_travel_{false};
+     double disocclusion_travel_window_{-1.0}, disocclusion_travel_min_dist_{1.5}, disocclusion_travel_min_straightness_{0.8};
+     // diagnostic (track_log_motion_block): last disocclusion hit
+     mutable int dbg_occ_id_{-1};
