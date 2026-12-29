@@ -1,0 +1,87 @@
+1. NO TRACK: object x YOLO
+yolo                                   YOLO does not  YOLO sees it  outside images  points
+state               object                                                                
+dynamic             no object                     39            51             325    3.35
+                    object with class              5             9               0    0.11
+                    object, no class              21            21              64    0.85
+potentially_dynamic no object                    303           172               0    3.83
+                    object with class             13            19               0    0.26
+                    object, no class             243            90               1    2.69
+pts                                    1-4  5-9  10-29  30-99  100+
+state               object                                         
+dynamic             no object           94   54    101     96    70
+                    object with class    0    0      0      5     9
+                    object, no class     3    2     11     43    47
+potentially_dynamic no object          139  108    171     47    10
+                    object with class    0    0      5     14    13
+                    object, no class     8   23    174     79    50
+state                before
+dynamic              lost      220
+                     never     315
+potentially_dynamic  lost      182
+                     never     659
+agents 99, worst 15 hold 734 of 1376
+                                     rows  npts    rng   obj  seen
+w     id grp    state                                             
+16_s1 20 bike   potentially_dynamic    70  20.5  12.71  0.66  0.44
+      12 bike   potentially_dynamic    69  19.0  15.02  0.13  0.20
+      0  bike   potentially_dynamic    68  13.0  11.25  0.25  0.13
+      2  bike   potentially_dynamic    65   9.0  15.37  0.09  0.46
+      6  bike   potentially_dynamic    55   8.0  11.63  0.33  0.11
+      3  bike   potentially_dynamic    55   4.0  13.91  0.16  0.24
+      22 bike   potentially_dynamic    52   9.0  14.31  0.29  0.98
+10_s2 8  person potentially_dynamic    50   9.0  16.52  0.68  0.00
+16_s1 24 person dynamic                45  45.0  16.39  0.00  0.00
+10_s5 6  person dynamic                44  15.5   5.76  0.00  0.00
+16_s1 21 bike   potentially_dynamic    41   5.0  17.10  0.34  0.00
+      34 person dynamic                33  14.0  15.28  0.24  0.67
+0_s1  6  bike   potentially_dynamic    30  17.0  17.66  0.67  0.73
+10_s2 9  person potentially_dynamic    29  10.0  18.22  0.52  0.00
+      0  person dynamic                28  67.5   2.18  0.11  0.00
+
+2. YOLO DOES NOT SEE: best overlap of a 2D box with the projected agent
+iou                               (-1.0, 0.0]  (0.0, 0.1]  (0.1, 0.2]  (0.2, 0.3]
+w     grp    state                                                               
+0_s1  bike   potentially_dynamic            3           1           4           2
+0_s2  other  potentially_dynamic           25           0           0           0
+10_s2 person dynamic                       17           1           0           0
+             potentially_dynamic          126          26          16           6
+16_s1 bike   potentially_dynamic          229         106          44          39
+      person dynamic                        2          18           8           5
+seen at least once earlier in the window: 0.46 | in how many scans, quartiles [0. 0. 9.]
+
+3. FALSE BOXES 961: class held, fresh or not, what is there
+there                               agent of another kind  nothing  on an agent  same kind  within 2 m  all
+state               cls     fresh                                                                          
+dynamic                     -                           0      107          100          0          20  227
+                    bike    <1.6 s                      0        1            0          0           0    1
+                            memory                      0        5            0          0           1    6
+                            now                         0        0            0          2           0    2
+                    person  <1.6 s                      0        3            0          6           0    9
+                            memory                      0        1            0          8           0    9
+                            now                         1        0            0         24           0   25
+                    vehicle <1.6 s                      3        0            0          0           0    3
+                            memory                      0        4            0          0           0    4
+                            now                         6        0            0          0           0    6
+potentially_dynamic         -                           0       60           10          0          32  102
+                    bike    <1.6 s                      0        9            0          2           2   13
+                            memory                      0       91            0          5          18  114
+                            now                         0        0            0          4           1    5
+                    person  <1.6 s                      0       27            0          4          10   41
+                            memory                      0      198            0          1           8  207
+                            now                         6       10            0         13           2   31
+                    vehicle <1.6 s                     17       24            0          0           0   41
+                            memory                      0       63            0          0           0   63
+                            now                        48        4            0          0           0   52
+false boxes with a class: 632 on 96 tracks, worst 10 hold 384
+w      tid         cls    
+0_s1   track_675   vehicle    75
+10_s5  track_149   person     52
+10_s4  track_1625  person     51
+10_s1  track_691   person     47
+16_s1  track_2004  person     39
+0_s1   track_1599  bike       32
+10_s1  track_1107  vehicle    26
+0_s1   track_1715  bike       24
+16_s1  track_2242  bike       20
+10_s2  track_2753  person     18

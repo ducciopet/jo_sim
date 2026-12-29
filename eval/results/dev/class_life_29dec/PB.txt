@@ -1,0 +1,107 @@
+PB: rows 12398 of 12398, fp 950 fn 3108 idsw 236, errors 4294
+
+1. missed rows by first broken link (state)
+state                               dynamic  potentially_dynamic  points
+link                                                                    
+a other box on it                       122                  346    3.77
+b no track                              516                  839   10.93
+c class held, not published               0                    2    0.02
+d outside the images                    401                    8    3.30
+e YOLO does not see it                   51                  630    5.49
+f seen, object without class             25                  122    1.19
+g object with class, track without       10                   36    0.37
+
+2. the same without class (d-g): had some track on it held a class before?
+link                        d outside the images  e YOLO does not see it  f seen, object without class  g object with class, track without  all
+state               before                                                                                                                     
+dynamic             lost                     118                      15                            18                                   5  156
+                    never                    283                      36                             7                                   5  331
+potentially_dynamic lost                       3                     179                            42                                  25  249
+                    never                      5                     451                            80                                  11  547
+
+3. lost: same track cleared, or another track now
+                           rows  agents  since_median
+state               same                             
+dynamic             False   147      14           1.5
+                    True      9       2           0.3
+potentially_dynamic False   192      13           0.7
+                    True     57       8           0.7
+
+4. by window and kind
+                                         rows  agents
+w     grp    state               before              
+0_s1  bike   dynamic             lost       4       1
+             potentially_dynamic lost      23       3
+                                 never      5       2
+      other  potentially_dynamic never     13       1
+0_s2  other  potentially_dynamic never     24       1
+      person dynamic             never     22       3
+10_s1 other  potentially_dynamic lost       1       1
+                                 never      4       1
+10_s2 person dynamic             lost      17       3
+                                 never     94       8
+             potentially_dynamic lost      54       1
+                                 never    133       2
+10_s3 person dynamic             never      1       1
+10_s4 other  dynamic             lost      18       2
+      person dynamic             lost       5       1
+                                 never     93       9
+10_s5 bike   dynamic             never      2       2
+      person dynamic             lost       7       1
+16_s1 bike   dynamic             lost      11       1
+                                 never      2       1
+             potentially_dynamic lost     171      11
+                                 never    368      14
+      other  dynamic             never     13       1
+      person dynamic             lost      94       9
+                                 never    104       7
+
+5. agents in an image (>= 10 LiDAR points), share of rows: YOLO sees it / right group | object with class given seen | track with class given seen
+                                     rows  seen  right   obj   trk
+grp    state               rb                                     
+bike   dynamic             (5, 10]      3  0.00   0.00   NaN   NaN
+                           (10, 15]    20  0.20   0.20  0.75  1.00
+                           (15, 20]     8  0.62   0.25  0.60  0.80
+       potentially_dynamic (0, 5]     360  0.45   0.45  0.72  0.85
+                           (5, 10]    797  0.44   0.42  0.66  0.79
+                           (10, 15]   956  0.61   0.52  0.26  0.65
+                           (15, 20]   437  0.43   0.39  0.08  0.61
+                           (20, 26]     2  0.00   0.00   NaN   NaN
+person dynamic             (0, 5]     256  0.86   0.86  0.94  0.93
+                           (5, 10]    554  0.86   0.84  0.91  0.95
+                           (10, 15]   708  0.85   0.85  0.93  0.95
+                           (15, 20]  1135  0.77   0.77  0.91  0.94
+                           (20, 26]     4  0.50   0.50  1.00  1.00
+       potentially_dynamic (0, 5]      14  0.57   0.57  0.62  0.50
+                           (5, 10]     58  0.07   0.07  0.00  0.00
+                           (10, 15]   117  0.02   0.02  0.50  0.00
+                           (15, 20]    51  0.00   0.00   NaN   NaN
+
+6. 71 agents without class; the worst 25 hold 958 of 1283
+                                     rows    npts    rng  before                          link  share
+w     id grp    state                                                                                
+16_s1 20 bike   potentially_dynamic    84   111.0   6.81    0.37        e YOLO does not see it   0.94
+10_s2 7  person potentially_dynamic    78    86.5   8.35    0.00        e YOLO does not see it   0.91
+16_s1 28 bike   potentially_dynamic    64    31.5  16.59    0.00        e YOLO does not see it   1.00
+      0  bike   potentially_dynamic    61   202.0   6.04    0.05        e YOLO does not see it   0.95
+10_s2 9  person potentially_dynamic    55    15.0  14.37    0.00        e YOLO does not see it   0.96
+16_s1 6  bike   potentially_dynamic    54   216.5   5.36    0.56        e YOLO does not see it   0.89
+10_s2 8  person potentially_dynamic    54    19.0  12.16    1.00        e YOLO does not see it   1.00
+16_s1 2  bike   potentially_dynamic    45    81.0  10.79    0.49  f seen, object without class   0.44
+      42 person dynamic                43    32.0  16.28    0.00        e YOLO does not see it   0.53
+      1  bike   potentially_dynamic    42    32.5  13.36    0.40        e YOLO does not see it   0.67
+      12 bike   potentially_dynamic    36    64.0  11.38    0.42        e YOLO does not see it   0.56
+      3  bike   potentially_dynamic    35   113.0   7.17    0.57  f seen, object without class   0.49
+      18 person dynamic                35    76.0  11.43    1.00          d outside the images   1.00
+10_s2 3  person dynamic                31   680.0   2.61    0.00          d outside the images   1.00
+16_s1 37 person dynamic                30    55.0  17.25    0.00          d outside the images   1.00
+      9  bike   potentially_dynamic    25   419.0   3.68    0.92        e YOLO does not see it   0.96
+0_s2  3  other  potentially_dynamic    24   123.5   7.02    0.00        e YOLO does not see it   1.00
+16_s1 31 bike   potentially_dynamic    24    18.0  16.94    0.00        e YOLO does not see it   0.96
+      19 bike   potentially_dynamic    22    21.0  14.65    0.18  f seen, object without class   0.68
+0_s1  8  bike   potentially_dynamic    21    20.0  16.64    0.86  f seen, object without class   0.52
+16_s1 21 bike   potentially_dynamic    20    21.0  14.70    0.20        e YOLO does not see it   0.85
+      30 bike   potentially_dynamic    20    18.0  18.54    0.10        e YOLO does not see it   1.00
+10_s2 0  person dynamic                19  2348.0   2.13    0.00          d outside the images   1.00
+10_s4 10 person dynamic                19  1092.0   2.82    0.00          d outside the images   1.00
+10_s2 2  person dynamic                17   284.0   1.75    0.00          d outside the images   1.00

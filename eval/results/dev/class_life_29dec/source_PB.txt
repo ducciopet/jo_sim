@@ -1,0 +1,54 @@
+by source of the class
+                                                rows            tracks           
+truth                                          false other true  false other true
+mem    src                                                                       
+fresh  anchor                                     42     0  185      3     0    4
+       anchor+depth-leaf-direct                    0    45   90      0     1    3
+       anchor+depth-leaf-direct+lidar-fallback     3     0   11      1     0    1
+       depth-leaf-direct                          16    95  313      6     4   12
+       depth-leaf-direct+lidar-fallback            0     0    7      0     0    1
+       lidar-fallback                             18    21   53      5     2    2
+       not logged                                 55    68  572      9     9   17
+memory anchor                                    177     0  139      5     0    5
+       anchor+depth-leaf-direct                    0     0  195      0     0    2
+       depth-leaf-direct                          66    70  157      5     1    6
+       handover                                    2     1  151      2     1    3
+       lidar-fallback                             44     0    0      4     0    0
+       not logged                                 74    30  309      7     6   12
+
+anchor or not, in the image or not
+                        rows            tracks           
+truth                  false other true  false other true
+mem    where    anchor                                   
+fresh  in image False     71   170  823     17    15   32
+                True      30    45  256      4     1    8
+       outside  False     18    14  122      6     2   15
+                True      15     0   30      1     0    4
+memory in image False     55    76   72      8     4   10
+                True      54     0   64      2     0    3
+       outside  False    131    25  545     11     4   12
+                True     123     0  270      3     0    5
+
+memory: looks of the camera at the object x share recognised
+                                       rows            tracks           
+truth                                 false other true  false other true
+anchor where    seen for   share                                        
+False  in image < 10 looks 0             15     3   27      5     1    7
+                10-19      0              0     0    6      0     0    2
+                           <= 1 in 10     0     1    0      0     1    0
+                20 or more 0              1    63    0      1     1    0
+                           <= 1 in 10    39     7    0      3     1    0
+                           more           0     2   39      0     1    2
+       outside  < 10 looks 0             15    22  212      3     2    4
+                           more          28     2   10      3     1    1
+                10-19      <= 1 in 10     9     0    0      1     0    0
+                           more          18     0    0      1     0    0
+                20 or more more          61     1  323      3     1    7
+True   in image < 10 looks 0              6     0    0      1     0    0
+                10-19      0             10     0    0      1     0    0
+                20 or more 0              4     0   18      1     0    2
+                           <= 1 in 10    34     0    0      1     0    0
+                           more           0     0   46      0     0    1
+       outside  < 10 looks 0             17     0   87      1     0    2
+                20 or more 0             52     0    0      1     0    0
+                           more          54     0  183      1     0    3

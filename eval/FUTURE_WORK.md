@@ -12,7 +12,7 @@ The lines below keep their numbers (tables "In progress" and "Planned"). Order p
 **A. Structural errors** (wrong whatever the score says)
 1. ~~Repeated runs differ~~ **Done 26/12** (sins v10-vehbox da24033, profile coda_v17sp = development base from 25/12, user OK): everything a scan uses from another node is chosen by its stamp, not by what arrived last. Two complete runs give the same boxes on 98-100% of the scans ("Repeatable runs"). Its accuracy has not been measured in an A/B.
 2. ~~DDS receive buffer and Wi-Fi~~ **Done 25/12** (520e5ae): the launch sets the 4 MB buffer; `dds_local_only` (default false) keeps the transport on the loopback. Left: proof of the buffer on the LOQ, whose `net.core.rmem_max` must allow it.
-3. ~~Points of the motion vote~~ **Done 27/12** (sins v10-vehbox 8a366fe, `track_points_by_box`, profile **coda_v19pb = development base since 27/12**, user OK): points found in every scan of all its runs; the latency rule left open in 16_w1 passed when repeated interleaved ("Point transport", 27/12).
+3. ~~Points of the motion vote~~ **Done 27/12** (sins v10-vehbox 8a366fe, `track_points_by_box`, profile **coda_v19pb = development base 27-29/12, now coda_v21cl**, user OK): points found in every scan of all its runs; the latency rule left open in 16_w1 passed when repeated interleaved ("Point transport", 27/12).
 4. The ground map cannot follow a downward step (`v9-groundstep`: works as designed, no gain in the score, off). To be taken up with step 5 below, not alone.
 5. Sensor poses asked as "latest" instead of at the scan's stamp: `track_pose_at_scan_stamp`, off; matters in 0.1% of the scans.
 
@@ -362,7 +362,7 @@ Causes, found by recording the intermediate topics of two runs and looking for t
 - **Proposal (written and tested on 29/12, next section):** the LiDAR cluster stays where it was measured, whatever its track is called; the camera clusters are brought to the instant of the LiDAR cluster they join, not to the stamp; only the published box is moved to the stamp, with the speed of its track. Nothing of the shift enters the tracker, so the label cannot feed back.
 - **`fusion_lidar_instant` as it is, and so street_v20ti and coda_v20ti: not to be used.** On CODa every cluster gets the same 80 ms, and the same jump.
 
-### Sensor instants, second design: no harm on the street, nothing gained on CODa, not adopted (29/12)
+### Sensor instants, second design: no harm on the street, nothing gained on CODa; adopted for the method (29/12)
 **Code** (sins v10-vehbox 2669e6b, off by default; profiles `street_v21cl`, `coda_v21cl`): LiDAR clusters are not moved; `fusion_camera_to_lidar` brings a camera cluster on a moving track to the LiDAR's instant there; `track_publish_at_stamp` carries only the published moving box to the stamp, `/sins/tracker/tracks` stays as measured.
 - Tried and dropped before the runs: shifting on any track, whatever its label. Still tracks carry false velocities (10_w2: median 0.54 m/s, p90 2.1), so still things would move by up to 17 cm. Instead the shift grows and fades over 1 s when the label changes.
 - Replay on 10_w2: off = as before within the spread of two equal copies; on, tracker tracks identical in 400/400 scans, moving boxes carried on by the 80 ms of the test table.
@@ -372,8 +372,40 @@ Causes, found by recording the intermediate topics of two runs and looking for t
 - What was wanted happens: people 52 ms ahead of the reference (1 before; 43 expected), the jump at the label change is gone (step 0.92 of the true one, 0.94 in the base, 0.62 in the first design).
 - Side effect worth keeping in mind: looking for the image at the instant the LiDAR passed there, and not at the stamp, scans without an image go from 5512 to 1537 of 10900 and the mean age of the tracks from 39 to 20 ms (this PC, not the latency machine).
 - Images in time do not by themselves help here: base with the recording as it is 5670 errors, with the images at 40 ms 5854 (one run each).
-**Verdict:** not adopted, base stays coda_v19pb. On a live LiDAR street_v21cl is the right place to start again (positions at the stamp, no loss seen).
+**Development base since 29/12 (user): coda_v21cl** on CODa, **street_v21cl** on Marina di Pisa (before: coda_v19pb, street_v19pb); the paper stays on paper-v2.
+- Adopted for the method, not for the score: it uses more of the images and refers every sensor to its own instant, as the method asks. The CODa rule was NOT passed (4294 -> 4384, one run each) and the adoption does not change that.
+- It goes with the CODa windows whose scans are at their true instant (`scan80_root`, items `_s`): on the original ones the scans are 80 ms late and coda_v21cl would bring the camera to the wrong instant. New comparisons start from 4384 errors (coda_v21cl, `_s`, one run), not from the numbers on the original windows. The unseen windows (2, 3, 18) were remade the same day, see the next section.
+- The gain in images found comes from the time of each point, so it is seen on a live LiDAR only; CODa has none.
 **What weighs more** in these comparisons is one object that gets, or does not get, its class for seconds (10_w4 here, five tracks in scantime31): the life of the class label comes before any further work on the instants.
+
+### Unseen windows with the scans at their true instant (29/12)
+`coda_scan_time.py`, same 80 ms, copies next to the dev ones (`scan80_root`, items `2_s1` ... `18_s3`), originals untouched; contents, order and one pose per scan checked in 9 of 9. `eval/results/dev/class_life_29dec/unseen_scan_time.txt`.
+- The delay was measured there before use, no score read. LiDAR and poses alone: about 50-80 ms in 5 of the 6 windows that turn enough, wide intervals; **3_w2 about 15-20 ms**, while there the stereo against the LiDAR gives 66 ms: the poses look late in that window, not only the scans. Stereo against LiDAR: +41/+47 (seq 2), +62 (seq 3), +57 ms (seq 18), against +75 to +121 on dev.
+- So 80 ms is probably 10-30 ms too much on these sequences. Kept equal for all, not adjusted window by window. Points against annotated boxes: +42 ms before, -2 ms after (3_w2 +26).
+
+### Life of the YOLO class: what is missed, what is kept wrongly (29/12, recorded runs, nothing replayed)
+`eval/scripts/analysis/{class_life,class_life_more,class_memory_origin,class_looks,class_source}.py`; `eval/results/dev/class_life_29dec/`. Dev windows at the true instant, e4, coda_v21cl (4384 errors: FP 961, FN 3188, IDSW 235), one run; coda_v19pb gives the same picture. Counts equal the score.
+- **Losing the class is not what costs most among the misses.** 3188 missed rows, first broken link:
+
+| link | rows | MOTA points |
+|---|---|---|
+| no published track on it | 1376 | 11.1 |
+| YOLO does not see it | 680 | 5.5 |
+| another published box on it | 475 | 3.8 |
+| outside the images | 453 | 3.7 |
+| seen by YOLO, 3D object without class | 149 | 1.2 |
+| object with class, track without | 51 | 0.4 |
+| class held, not published | 4 | 0.0 |
+
+  Of the 1333 rows with a track and no class, 422 had held a class before: 356 under another track, 66 cleared on the same one. No published track: 879 of 1376 have no detected object either, 397 an object without a class.
+- "YOLO does not see it" is mostly the 16_w1 parked scooters (no such class in YOLO) and seated people behind planters in 10_w2 (checked on three images). The class logic cannot recover them.
+- **Keeping a class wrongly costs more than expected: 386 of the 961 false boxes (3.1 points) are still boxes on a class in memory** (no object with a class for over 1.6 s), 380 of them with no annotated agent there, on 31 tracks; the worst five hold 220.
+  - Origin: on most of them the class was never right (one to three wrong confirmations, or none in the 3D objects: given by the memory of the place or by the 2D box alone); only 64 come from a class that was right at its last evidence.
+  - **Cause found for part of it, in the design: the memory of the place (`track_class_anchor_*`, 2 votes, 5 s) counts as fresh evidence of the class even while the camera is looking there and YOLO sees nothing.** The tracker clears the class after 3 scans without evidence and the place gives it back; if the object leaves the image in those 5 s, the class stays until the track dies. Example: 10_w5 track 149, 62 looks and no 2D person on it, "person" for 8 s out of view.
+  - It also does its work: of the still boxes in memory whose track used it, 177 are false and 334 on a true agent, nearly all parked bikes. Switching it off is not the cure.
+  - **What separates them is how often YOLO recognised the object when it looked:** with at least 10 looks, true two-wheelers in 19% of them or more (one exception), most of the false people in 0-6%. With at least 10 looks and at most 1 recognised in 10: 150 false rows on 8 tracks, 36 true on 5, 71 undecided (an annotated agent close by or of another kind).
+- Limits: few objects (about ten tracks), one run, the 1 in 10 read on these same windows: to be judged on the unseen ones. False vehicles (0_w1 track 675, 77% of the looks) and false classes on fewer than 10 looks are not touched.
+- **Proposal (not written):** the memory of a place holds a class only if YOLO recognised the object in at least 1 of 10 looks, counted from 10 looks on; fewer looks: as today. Same test when the object leaves the image.
 
 ### Stray depth points behind a person in the semantic leaves (proposal of the paper session, 28/12; future versions only, its numbers not checked here)
 - With `yolo_leaf_connected` the depth points at the edge of the silhouette form a trail with gaps smaller than `yolo_leaf_connect_radius` (0.5 m) and lengthen the leaf. Its offline test (own reimplementation, not the node; ForeLab moving, 47 people): depth range of the leaf, median 1.14 m now, 0.74 with radius 0.25, 0.71 with a depth-jump filter of 3% and 0.25; body points kept 99.9% and 95.4%, lowest body height kept 85% in both.
