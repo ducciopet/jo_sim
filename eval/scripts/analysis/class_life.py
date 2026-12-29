@@ -17,7 +17,7 @@ from cam_funnel import CAMS, chain, mat, iou, read as read_cam
 from harness.metrics import EvalConfig, evaluate, make_grid, sample_gt, sample_pred, _match
 from harness.ros_io import load_obstacles, load_odometry, stamp_ns, yaw_from_quat
 GRP = {'person': 'person', 'bicycle': 'bike', 'motorbike': 'bike', 'motorcycle': 'bike', 'car': 'vehicle', 'truck': 'vehicle', 'bus': 'vehicle', 'Pedestrian': 'person', 'Bike': 'bike', 'Scooter': 'bike', 'Motorcycle': 'bike'}
-W = '0_s1 0_s2 0_s3 10_s1 10_s2 10_s3 10_s4 10_s5 16_s1'.split()
+W = os.environ.get('WINDOWS', '0_s1 0_s2 0_s3 10_s1 10_s2 10_s3 10_s4 10_s5 16_s1').split()
 def grab(run, topic):     # per stamp: boxes (x y l w yaw), first label, movable class ('' if none), id
     R = {}
     for m in read(run, topic):

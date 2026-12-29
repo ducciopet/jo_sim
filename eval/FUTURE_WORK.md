@@ -405,7 +405,32 @@ Causes, found by recording the intermediate topics of two runs and looking for t
   - It also does its work: of the still boxes in memory whose track used it, 177 are false and 334 on a true agent, nearly all parked bikes. Switching it off is not the cure.
   - **What separates them is how often YOLO recognised the object when it looked:** with at least 10 looks, true two-wheelers in 19% of them or more (one exception), most of the false people in 0-6%. With at least 10 looks and at most 1 recognised in 10: 150 false rows on 8 tracks, 36 true on 5, 71 undecided (an annotated agent close by or of another kind).
 - Limits: few objects (about ten tracks), one run, the 1 in 10 read on these same windows: to be judged on the unseen ones. False vehicles (0_w1 track 675, 77% of the looks) and false classes on fewer than 10 looks are not touched.
-- **Proposal (not written):** the memory of a place holds a class only if YOLO recognised the object in at least 1 of 10 looks, counted from 10 looks on; fewer looks: as today. Same test when the object leaves the image.
+- **Written and tried the same day, next section** (`track_class_recognition_min_share`): the memory of a place holds a class only if YOLO recognised the object in at least 1 of 10 looks, counted from 10 looks on; fewer looks: as today. Same test when the object leaves the image.
+
+### A class in memory needs at least 1 recognition in 10 looks (29/12): rule passed, few objects behind it
+**Code** sins v10-vehbox 57f5dda, off by default, profile `coda_v22cr` = coda_v21cl + `track_class_recognition_min_share` 0.1 (`_min_looks` 10). Off = identical to 2669e6b in 219/219 scans of two slow replays (in a third two copies of the old one differ too: says nothing).
+**Runs** `chain_classrec36_aw.sh`, 36/36 good, one per arm, interleaved, rule fixed before; `eval/results/dev/classrec36_aw/`. The first unseen runs failed on both arms: the windows had been staged as symbolic links that the container cannot follow; redone as hard links, those runs repeated.
+
+| e4, all agents | errors | MOTA | FP | FN | IDSW |
+|---|---|---|---|---|---|
+| dev, 9 windows | 4484 -> 4246 | 63.8 -> 65.8 | 1054 -> 769 | 3196 -> 3255 | 234 -> 222 |
+| unseen, 9 windows | 6086 -> 5946 | 61.6 -> 62.4 | 1736 -> 1576 | 4199 -> 4213 | 151 -> 157 |
+
+- **Rule passed on the unseen windows:** 140 errors fewer (30 asked), false boxes on a class in memory 136 -> 24, true ones 161 -> 149. Moving agents alone: 1711 -> 1695 on dev, 5522 -> 5537 on the unseen (no gain).
+- **The unseen gain is one object:** 139 of the 140 are in 2_w2, a false "person" held for about 105 rows at one place. Seven of the nine windows are unchanged. It harms nothing there, but it is one case.
+- **The dev gain is overstated by 102:** in 0_w2 the rule never acted and no box has a class in memory; 99 false PD boxes at one place, without a class, are there in one run and not in the other. Without that window 4226 -> 4090.
+- **Cost:** 16_w1 +60 errors (FN 1973 -> 2041). The memory rows that go there are a wrong "person" on annotated parked bicycles (70 -> 11): the box was on a real agent, so e4, which does not look at the class, counted it as found. Now the wrong class is gone and nothing replaces it, because YOLO does not see the bicycle.
+- Limit: a new track at the same place starts its looks from zero. Not adopted as base until the user decides.
+
+### Proposals received from the paper session (29/12, not started, not checked here unless said)
+In its order of priority; nothing here is approved.
+1. **Vehicle sides taken for walls:** try the wall veto alone (`wall_veto_tracks_topic`, never set in a profile). It needs an already published track; second source: a YOLO vehicle mask covering most of the wall. First, on recorded runs, count the vehicle rows of the current base with a wall on them.
+2. **People without a D/PD box in the ForeLab maps:** diagnosis of each person point left before any fix. ForeLab would become development data: the user's choice.
+3. **Leftover of an over-merged cluster:** with two or more leaves every leftover point goes to the nearest leaf, at any distance; points far from all leaves could form their own cluster. First count how often it happens.
+4. **Class by projection alone (`track_lidar_fallback`):** accept it only if the object fits the 2D box in size and is the nearest one. Checked: switching it off was already tried on an old base (STATUS, N1) and rejected (wrong PD per minute 122 -> 235); the size check is new.
+5. **Map removal rule:** hold the boxes in the world frame and not relative to the sensor. Needs a GLIM run.
+6. **Association limit `track_max_match_speed` (8 m/s; the user asked for a review, reported by the paper session):** it bounds the distance from the prediction, not the speed; tighter out of view (4 m/s, unclassified). Count first how often it rejects the right vehicle, then possibly a limit that follows the uncertainty of the prediction, person-sized objects as today. To be judged with traffic (Marina di Pisa). A plain higher limit (QS) did not help on an old base.
+7. **Boxes aligned to the visible sides at detection level**, not only on the published output as `track_vehicle_box_fit` does: fusion, association and filter would get the stable box. Only where the points really describe straight sides; centres change, so the false motion of parked vehicles must be checked again.
 
 ### Stray depth points behind a person in the semantic leaves (proposal of the paper session, 28/12; future versions only, its numbers not checked here)
 - With `yolo_leaf_connected` the depth points at the edge of the silhouette form a trail with gaps smaller than `yolo_leaf_connect_radius` (0.5 m) and lengthen the leaf. Its offline test (own reimplementation, not the node; ForeLab moving, 47 people): depth range of the leaf, median 1.14 m now, 0.74 with radius 0.25, 0.71 with a depth-jump filter of 3% and 0.25; body points kept 99.9% and 95.4%, lowest body height kept 85% in both.
