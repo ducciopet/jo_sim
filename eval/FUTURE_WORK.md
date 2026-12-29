@@ -440,10 +440,50 @@ Causes, found by recording the intermediate topics of two runs and looking for t
 - "A fused object, no track", still: an object that does not move and has no class is not published by design. These are missing classes, not missing tracks.
 - **No LiDAR object, 285:** 124 are clusters dropped by `min_box_volume` 0.02 m3, 101 of them moving people, in four windows; 102 have a box on another part of the agent; 55 are too sparse; 4 too large.
 - **The volume is the wrong quantity:** the LiDAR sees one side, so a person half hidden gives a thin surface with almost no volume (median 0.21 x 0.10 x 0.38 m). Judging the visible face at the equivalent size (0.02^(2/3) = 0.074 m2) brings back 76 of the 124, at 9.2 more boxes per scan over 51, 4% of them on an agent. Of the 101 moving rows, 54 had been published within the second before.
-- **Proposal A (not written):** a small cluster is kept if it lies where a confirmed track is expected; elsewhere the limit stays. Ceiling about 54 rows (0.4 points) plus fewer broken tracks.
+- **Proposal A (written and tested, rule NOT passed, see the section after the calibration):** a small cluster is kept if it lies where a confirmed track is expected; elsewhere the limit stays. Ceiling about 54 rows (0.4 points) plus fewer broken tracks.
+- **Checked again the same evening** with the front camera's calibration corrected (section "The front camera of CODa is not where its file says"): the count below goes from 1367 to 1321 rows (people 372 -> 355, bicycles 409 -> 382, scooters 542 -> 540). It stands.
 - **The larger loss is before the tracker: agents in an image that YOLO does not see.** All links together 1367 rows = 11.0 points: kick scooters 542 (4.4), bicycles 409 (3.3), people 372 (3.0). Still agents, share of rows in which YOLO sees them: people 5% (3 agents), scooters 31%, bicycles 62%, cars and trucks 100%.
-- **Proposal B (not started):** compare detectors on the dev images only, without SINS runs: larger sizes of the present model, and one that takes class names as text ("kick scooter"). Semantics stay with YOLO on the cameras. Judge what is found of the agents above, false boxes, and time per image (one network per camera, 100 ms per scan).
+- **Proposal B (done, see the section named above: the present model stays):** compare detectors on the dev images only, without SINS runs: larger sizes of the present model, and one that takes class names as text ("kick scooter"). Semantics stay with YOLO on the cameras. Judge what is found of the agents above, false boxes, and time per image (one network per camera, 100 ms per scan).
 - Limits: one run; 16_w1 holds 878 of the 1379 rows; the replay has no camera points.
+
+### The front camera of CODa is not where its file says (29/12)
+`eval/scripts/analysis/{front_calib_check,front_calib_match,front_calib_joint,yolo_models_run,yolo_models_score}.py`, `eval/datasets/coda_front_calib.py`; `eval/results/dev/front_calib_29dec/`. Found while comparing YOLO models: the annotated boxes fell beside people and bicycles in plain view.
+
+- **Stereo pair and LiDAR agree** (depth from the pair against the scan, three windows): rotation left 0.2 deg, focal length 1.00.
+- **The front camera (cam3) does not.** Points matched between front and stereo image, 3D from the pair, no YOLO, no annotations: with CODa's file they fall 17-29 px off (median, 8 windows). One camera for all windows: focal 546.5, centre (495.8, 272.1) instead of 569.8 / 565.5 and (439.3, 360.6) in a 960 x 540 image, turned 8.4 deg from the file. Error 1.3-2.2 px on the 4 windows of the fit, **1.9-2.4 px on the 4 kept out**; leaving out any fit window moves the centre by at most 1 px and the position by 5 mm.
+- **Front images are also old**, differently in each recording: 11 to 174 ms (fit windows; 60-160 ms on the others, 20 ms steps). Measured, not corrected: the corrected windows keep the stamps.
+- SINS used that calibration for the depth cloud and the semantic leaves of the front camera in sequences 0 and 10. Corrected copies, everything else byte for byte: `coda_front_calib.py`, local `derived/frontcal_root`. The paper's runs used CODa's file: what to do about it is the user's decision.
+- **YOLO models, 1382 dev images, corrected geometry, agents within 20 m** (share found; false = boxes on no annotated agent, only to compare; ms = whole call at 1280 px on this PC's RTX 5070, median):
+
+| model | found | people | bicycles | scooters | false | ms |
+|---|---|---|---|---|---|---|
+| **yolo26s-seg (present)** | 0.637 | 0.708 | 0.672 | 0.135 | 726 | 12 |
+| yolo26m-seg | 0.645 | 0.711 | 0.692 | 0.185 | 787 | 27 |
+| yolo26l-seg | 0.657 | 0.710 | 0.738 | 0.149 | 849 | 31 |
+| yolo26x-seg | 0.658 | 0.722 | 0.740 | 0.096 | 912 | 59 |
+| yoloe-26s-seg, classes as text + "kick scooter" | 0.516 | 0.546 | 0.599 | 0.121 | 633 | 12 |
+| yoloe-26m-seg, same | 0.554 | 0.642 | 0.621 | 0.132 | 667 | 28 |
+| yoloe-26l-seg, same | 0.563 | 0.653 | 0.623 | 0.117 | 707 | 32 |
+
+- **Verdict: the present model stays.** At equal false boxes the larger ones are between -1.0 and +0.6 points. The text models find less, and a "kick scooter" class does not find the scooters (0.18 at best). With CODa's file the present model scores 0.556 here (people 0.613, bicycles 0.527). This table counts every image; the rows of the score need one camera only, so the count of rows YOLO does not see changes much less (1367 -> 1321).
+
+- **What it is worth to SINS** (coda_v22cr, same code and day, one run; `front_calib_effect.py`): 8 dev windows with a front camera, e4 errors 1969 -> 1795, MOTA 68.2 -> 71.0 (FN 1214 -> 1099, IDSW 159 -> 107); moving agents alone 938 -> 890. Control, the 10 windows without front camera: 8223 -> 8224, so the runs repeat and the difference is the calibration. By window: better in 4 (0_w1 521 -> 321, 10_w4 354 -> 272), equal in 1, worse in 3 (10_w3 24 -> 169, 10_w1 143 -> 174, 10_w5 140 -> 146). No unseen window has a front camera.
+- **10_w3 is one track, not the calibration as such:** see "A still track can come back ten metres away".
+- **New reference on dev: 4072 errors, MOTA 67.2** (coda_v22cr, front windows from `frontcal_root`, 16_w1 as before); unseen 5947 (62.4).
+
+### Small clusters kept where an agent is expected: rule NOT passed (29/12, sins 3c4af24, profile coda_v23sc)
+`small_cluster_track_margin` (default off). `chain_smallbox36_aw.sh` (rule in its header, written before the runs), 36 runs, no failure, no rerun; `eval/results/dev/smallbox36_aw/`.
+- Off = the old node: identical in 1526 of 1537 replayed scans; two copies of the old node differ between them to the same extent (292 of 296 and 395 of 398 identical).
+- **Unseen windows: errors 5947 -> 6091 (worse), FN 4214 -> 4280 (worse), better in 1 window of 9.** Dev 4072 -> 4128, better in 4 of 9. All three conditions fail. Not adopted; the base stays coda_v22cr.
+- 3607 small clusters kept in 6200 scans. In four replays a third of the extra boxes (173 of 514) had a normal LiDAR box within 0.6 m: the condition asks whether an agent is expected there, not whether it has already been found. Agents newly missed are mostly out of the images or with another box on them. That the fragment takes the track of the whole object is likely, not shown.
+- If tried again: only where no normal cluster lies in the expected place. Not planned: the ceiling was 0.4 points.
+
+### A still track can come back ten metres away (29/12, found, not fixed)
+`eval/scripts/analysis/still_jumps.py`; `eval/results/dev/smallbox36_aw/still_jumps_SB.txt`.
+- 10_w3: a piece of a parked food truck, tracked for 0.2 s and still, goes unseen for 7.4 s; its track is then matched to foliage 10.3 m away and keeps the class "truck": 115 false boxes.
+- **Why:** `track_max_match_speed` (8 m/s, 4 out of view) limits distance / time, so the reach grows without bound while an object is not seen, also for one that never moved.
+- 144 such jumps in 18 windows (still track, unseen > 1 s, back > 2 m away and more than its own length), in every window; 13 with a class; 178 false boxes after them, 115 of them from this one. The gain in errors would be small outside 10_w3; the fault is one of method, and the same as point 6 of the list below.
+- **Proposal (not written):** a still track is looked for only where it was, within its own size and the position noise; a dynamic one as today.
 
 ### Proposals received from the paper session (29/12, not started, not checked here unless said)
 In its order of priority; nothing here is approved.
