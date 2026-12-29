@@ -2,14 +2,14 @@
 """Why street_v20ti finds fewer moving agents than street_v19pb (29/12). (1) The same scores with the reference labelled with its own instant (stamp - 43 ms). (2) Reference rows within 15 m, moving > 0.5 m/s: is there a
 published moving box within 1 m, a published still one, a track that is not published (its state), or nothing; and agent by agent, seconds from its first row to its first moving box.
 usage (evaluation container): street32_why.py"""
-import json, subprocess, sys
+import json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np, pandas as pd, rosbag2_py as r
 from rclpy.serialization import deserialize_message as de
 from vision_msgs.msg import Detection3DArray
 sys.path[:0] = ['eval']
 from harness.ros_io import load_obstacles, load_odometry
-P = ['street_v19pb', 'street_v20ti']; run = lambda p: f'bags/final_scratch/mdp_runs/{p}_r1'
+P = [x for x in os.environ.get('ARMS', 'street_v19pb street_v20ti').split()]; run = lambda p: f'bags/final_scratch/mdp_runs/{p}_' + os.environ.get('SUF', 'r1')
 def sc(a):
     p, n = a; g = pd.read_csv(f'bags/mdp/mdp_street{n}_gt.csv'); g['t_ns'] -= 43_000_000; f = f'/tmp/{p}{n}.csv'; g.to_csv(f, index=False); o = f'/tmp/{p}{n}.json'
     q = subprocess.run(['python3', 'eval/coda_eval.py', '--run', run(p), '--gt', f, '--odom', 'bags/mdp/mdp_street_odom', '--range', '15', '--out', o], capture_output=True, text=True); assert q.returncode == 0, q.stderr[-400:]; return json.load(open(o))['metrics']['dynamic_only']

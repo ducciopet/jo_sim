@@ -2,12 +2,12 @@
 """Scores of chain_street32_aw.sh (A street_v19pb, B street_v20ti) as in score_street.sh, over the whole recording and, to see how even the difference is, in 6 equal pieces of time (all agents).
 Also: where the matched moving boxes stand ALONG the motion of the agent against the reference, which is ~43 ms before the stamp (28/12): B, at the stamp, must be further ahead by speed x time.
 usage (evaluation container): street32_score.py <out dir>"""
-import json, subprocess, sys
+import json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np, pandas as pd
 sys.path[:0] = ['eval']
 from harness.ros_io import load_obstacles
-O = sys.argv[1]; P = ['street_v19pb', 'street_v20ti']; run = lambda p: f'bags/final_scratch/mdp_runs/{p}_r1'
+O = sys.argv[1]; P = [x for x in os.environ.get('ARMS', 'street_v19pb street_v20ti').split()]; run = lambda p: f'bags/final_scratch/mdp_runs/{p}_' + os.environ.get('SUF', 'r1')
 g = pd.read_csv('bags/mdp/mdp_street_gt.csv'); e = np.linspace(g.t_ns.min(), g.t_ns.max() + 1, 7)
 for i in range(6): g[(g.t_ns >= e[i]) & (g.t_ns < e[i + 1])].to_csv(f'/tmp/p{i}.csv', index=False)
 def sc(a):
