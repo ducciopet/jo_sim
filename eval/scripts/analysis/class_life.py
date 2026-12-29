@@ -64,7 +64,7 @@ def one(w):
             if dc: lastobj.setdefault(k, []).append(t)
             B = PB.get(pick(at['p'], t), np.zeros((0, 5))); shared = bool(len(B)) and bool((on(B, x, y, 1.)).any()); static = any(T[1][j] == 'static' for j in h)
             prev = had.get(k)
-            R.append(dict(w=w, t=round(t - grid[0], 1), id=k, state=g[3], grp=grp, rng=a.range, npts=int(a.npts), fov=str(a.in_fov) == 'True', missed=i not in mg, imgs=n, frame=fr_, iou=round(io, 2), ycls=yc if seen else '', right=seen and GRP[yc] == grp, ndet=len(d), dcls=dc[0] if dc else '', ntrk=len(h), tcls=tc[0][0] if tc else '', tid=T[3][h[0]] if len(h) else '', shared=shared, static=static,
+            R.append(dict(w=w, t=round(t - grid[0], 1), t_ns=f, ann=int(a.t_ns), id=k, state=g[3], grp=grp, rng=a.range, npts=int(a.npts), fov=str(a.in_fov) == 'True', missed=i not in mg, imgs=n, frame=fr_, iou=round(io, 2), ycls=yc if seen else '', right=seen and GRP[yc] == grp, ndet=len(d), dcls=dc[0] if dc else '', ntrk=len(h), tcls=tc[0][0] if tc else '', tid=T[3][h[0]] if len(h) else '', shared=shared, static=static,
                 since=np.nan if prev is None else round(t - prev[0], 1), same=prev is not None and prev[1] in [T[3][j] for j in h], pcls=prev[2] if prev else '', seen_before=len(lastseen.get(k, [])), obj_before=len(lastobj.get(k, []))))
             if tc: had[k] = (t, tc[0][1], tc[0][0])
     miss = sum(r['missed'] for r in R); assert miss == M.fn, (w, miss, M.fn); return R, dict(w=w, gt=M.num_gt, fp=M.fp, fn=M.fn, idsw=M.idsw)

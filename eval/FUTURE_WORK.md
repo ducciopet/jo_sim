@@ -420,11 +420,34 @@ Causes, found by recording the intermediate topics of two runs and looking for t
 - **The unseen gain is one object:** 139 of the 140 are in 2_w2, a false "person" held for about 105 rows at one place. Seven of the nine windows are unchanged. It harms nothing there, but it is one case.
 - **The dev gain is overstated by 102:** in 0_w2 the rule never acted and no box has a class in memory; 99 false PD boxes at one place, without a class, are there in one run and not in the other. Without that window 4226 -> 4090.
 - **Cost:** 16_w1 +60 errors (FN 1973 -> 2041). The memory rows that go there are a wrong "person" on annotated parked bicycles (70 -> 11): the box was on a real agent, so e4, which does not look at the class, counted it as found. Now the wrong class is gone and nothing replaces it, because YOLO does not see the bicycle.
-- Limit: a new track at the same place starts its looks from zero. Not adopted as base until the user decides.
+- Limit: a new track at the same place starts its looks from zero. 
+- **Development base on CODa since 29/12: `coda_v22cr`** (before: coda_v21cl; the user asked for the most conceptually correct base available to build on): every sensor at its own instant, and a class kept only if YOLO really recognised the object. The paper stays on paper-v2. No street profile made yet (street_v21cl there).
+
+### Agents without a published track: where they are lost (29/12, coda_v22cr, dev, one run)
+`eval/scripts/analysis/{notrack_stage,notrack_cluster,notrack_before,small_boxes,unseen_by_yolo}.py`; `eval/results/dev/notrack_29dec/`. 1379 rows (11.1 MOTA points); the LiDAR chain replayed on 5 windows that hold 1338 of them, points counted in the annotated boxes (same annotation found again in all rows).
+
+| stage | rows | moving / still |
+|---|---|---|
+| fewer than 8 returns in the raw scan | 409 | 167 / 242 |
+| lost with the ground | 76 | 56 / 20 |
+| **wall removal** | **0** | |
+| enough points, no LiDAR object | 285 | 144 / 141 |
+| LiDAR object, not in the fused ones | 70 | 42 / 28 |
+| a fused object, no published track | 463 | 115 / 348 |
+| LiDAR boxes missing in the replay | 35 | 0 / 35 |
+
+- **Walls take nothing here:** the walls laid on vehicle sides (first proposal below) cost no row of this kind on these windows. They hold few vehicles, so this does not settle it for the street.
+- "A fused object, no track", still: an object that does not move and has no class is not published by design. These are missing classes, not missing tracks.
+- **No LiDAR object, 285:** 124 are clusters dropped by `min_box_volume` 0.02 m3, 101 of them moving people, in four windows; 102 have a box on another part of the agent; 55 are too sparse; 4 too large.
+- **The volume is the wrong quantity:** the LiDAR sees one side, so a person half hidden gives a thin surface with almost no volume (median 0.21 x 0.10 x 0.38 m). Judging the visible face at the equivalent size (0.02^(2/3) = 0.074 m2) brings back 76 of the 124, at 9.2 more boxes per scan over 51, 4% of them on an agent. Of the 101 moving rows, 54 had been published within the second before.
+- **Proposal A (not written):** a small cluster is kept if it lies where a confirmed track is expected; elsewhere the limit stays. Ceiling about 54 rows (0.4 points) plus fewer broken tracks.
+- **The larger loss is before the tracker: agents in an image that YOLO does not see.** All links together 1367 rows = 11.0 points: kick scooters 542 (4.4), bicycles 409 (3.3), people 372 (3.0). Still agents, share of rows in which YOLO sees them: people 5% (3 agents), scooters 31%, bicycles 62%, cars and trucks 100%.
+- **Proposal B (not started):** compare detectors on the dev images only, without SINS runs: larger sizes of the present model, and one that takes class names as text ("kick scooter"). Semantics stay with YOLO on the cameras. Judge what is found of the agents above, false boxes, and time per image (one network per camera, 100 ms per scan).
+- Limits: one run; 16_w1 holds 878 of the 1379 rows; the replay has no camera points.
 
 ### Proposals received from the paper session (29/12, not started, not checked here unless said)
 In its order of priority; nothing here is approved.
-1. **Vehicle sides taken for walls:** try the wall veto alone (`wall_veto_tracks_topic`, never set in a profile). It needs an already published track; second source: a YOLO vehicle mask covering most of the wall. First, on recorded runs, count the vehicle rows of the current base with a wall on them.
+1. **Vehicle sides taken for walls:** try the wall veto alone (`wall_veto_tracks_topic`, never set in a profile). It needs an already published track; second source: a YOLO vehicle mask covering most of the wall. First, on recorded runs, count the vehicle rows of the current base with a wall on them. (Counted on dev for the agents without a track: none, see the section above.)
 2. **People without a D/PD box in the ForeLab maps:** diagnosis of each person point left before any fix. ForeLab would become development data: the user's choice.
 3. **Leftover of an over-merged cluster:** with two or more leaves every leftover point goes to the nearest leaf, at any distance; points far from all leaves could form their own cluster. First count how often it happens.
 4. **Class by projection alone (`track_lidar_fallback`):** accept it only if the object fits the 2D box in size and is the nearest one. Checked: switching it off was already tried on an old base (STATUS, N1) and rejected (wrong PD per minute 122 -> 235); the size check is new.

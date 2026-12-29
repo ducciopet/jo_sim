@@ -1,0 +1,6 @@
+#!/usr/bin/env python3
+"""Missed agents whose LiDAR cluster is dropped as too small (notrack_cluster.py): would the visible face pass, and was the agent published shortly before (29/12)? usage: notrack_before.py <cluster csv.gz> <rows csv.gz>"""
+import sys, pandas as pd, numpy as np
+A = pd.read_csv(sys.argv[1]); L = pd.read_csv(sys.argv[2], keep_default_na=False); L['ok'] = L.missed.astype(str) != 'True'; F = {k: g.t[g.ok].astype(float).to_numpy() for k, g in L.groupby(['w', 'id'])}
+A['face'] = A[['L', 'W']].max(axis=1) * A.H >= .02 ** (2 / 3); A['ago'] = [min([r.t - t for t in F[r.w, r.id] if t < r.t], default=np.inf) for r in A.itertuples()]; A['before'] = pd.cut(A.ago, [0, 1.01, 3.01, 1e6, np.inf], labels=['<=1 s', '1-3 s', '>3 s', 'never'], include_lowest=True)
+B = A[A.why == 'too small']; print(len(B), 'rows; face over the limit:', int(B.face.sum())); print(B.groupby(['state', 'face', 'before'], observed=False).size().unstack().to_string()); print(B.groupby(['w', 'grp', 'state']).agg(rows=('id', 'size'), agents=('id', 'nunique'), face=('face', 'sum'), within1s=('ago', lambda s: (s <= 1.01).sum())).to_string()); print(A.groupby(['why', 'before'], observed=False).size().unstack().to_string())
