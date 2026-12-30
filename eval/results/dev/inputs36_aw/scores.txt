@@ -1,0 +1,22 @@
+Traceback (most recent call last):
+  File "/home/duccio/Desktop/jo_sim_sins/eval/scripts/final/inputs36_score.py", line 13, in <module>
+    with ThreadPoolExecutor(int(os.environ.get('NP', 6))) as P: R = dict(P.map(go, [(a, w) for W in SETS.values() for w in W for a in ARMS]))
+                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.12/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/duccio/Desktop/jo_sim_sins/eval/scripts/final/inputs36_score.py", line 9, in go
+    if not os.path.exists(g): assert not (a == 'IA' and q in ('0', '10')), g; g = f'{C}/coda{it}_gt.csv'
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: /tmp/datasets_SINS/derived/frontcal_root/derived/coda_windows_fov/coda0_s1_gt.csv
