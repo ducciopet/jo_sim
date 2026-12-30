@@ -1,0 +1,8 @@
+S=${SINS_SCRATCH:?work folder}; W=$1; C=$2; H=$HOME_DS/derived; D=$H/$3/derived/coda_windows; RR=$H/sins_final/dev/smallbox36_aw/coda; O=$S/pose/$W; mkdir -p $O
+source /opt/ros/jazzy/setup.bash; source /home/ros/local_install/setup.bash; export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST CYCLONEDDS_URI=file://$S/occ/cdds.xml HOME=/tmp; X=$D/coda${W}_stereo; [[ $W == 10_* ]] && X=${X}_tc
+python3 $S/pose/make1.py $RR/SB/${W}_r1/SB_v2_coda$W $RR/SC/${W}_r1/SC_v2_coda$W $D/coda$W $D/coda${W}_gt.json /tmp/in > $O/make.log 2>&1 || exit 1
+arm() { a=$1; export ROS_DOMAIN_ID=$2; o=$O/$a; rm -rf $o; mkdir -p $o; python3 $S/pose/remap.py $W $a /tmp/in $D/coda$W $X /tmp/in_$a > $o/remap.log 2>&1 || { echo "$W $a remap FAILED"; tail -3 $o/remap.log; return; }
+ $S/occ/tracker_c18ec4c --ros-args -r __node:=tracker_node --params-file $S/sins_occ/cfg/coda_v22cr/tracker.yaml -p use_sim_time:=true -p track_debug_csv:=$o/t.csv -p "camera_names:=$C" -p yolo2d_topic_template:=/yolo_seg_track/{camera}/detections -r /sins/dbscan_detector/fused/detections3d:=/in_none/det -r /sins/dbscan_detector/fused/points_by_box:=/in_none/pts > $o/t.log 2>&1 & p=$!
+ sleep 3; ros2 bag record --use-sim-time -o $o/bag -s mcap /sins/tracker/tracks /perception/tracked_dynamic_obstacles > $o/rec 2>&1 & r=$!; sleep 3
+ timeout -k 3 150 ros2 bag play /tmp/in_$a --clock 1000 > $o/play 2>&1; sleep 1; pkill -TERM -P $r; kill -TERM $r; for i in $(seq 30); do [ -e $o/bag/metadata.yaml ] && break; sleep 0.5; done; kill -INT $p; sleep 1; [ -e $o/bag/metadata.yaml ] || echo "$W $a no bag"; }
+arm A 11 & arm D 12 & arm I 13 & wait; chown -R 1000:1000 $S/pose

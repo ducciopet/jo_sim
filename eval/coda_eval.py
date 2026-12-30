@@ -407,6 +407,8 @@ def main():
                          "e3), or 'joint' (19/12, e4): association against scored + ignored GT first, see joint_ignore")
     ap.add_argument('--ignore-class', nargs='+', default=None, help='(23/12) annotated classes turned into ignored regions '
                     "(CODa seq 0: the 'Horse' is a statue)")
+    ap.add_argument('--grid', choices=('fixed', 'scans'), default='fixed', help='(30/12) fixed = 10 Hz from the first annotated scan (default, all published '
+                    'numbers); scans = the annotated scans themselves: each compared with the output of the same scan, nothing scored where nothing is annotated')
     ap.add_argument('--exclude-frames-of', default=None, help='(23/12) score only the annotated stamps of --gt that are not '
                     'annotated stamps of this other GT CSV (coda2_w3 repeats 65 stamps of coda2_w2); also removes the grid '
                     'frames without any annotation near them. With --gt itself: only the latter')
@@ -454,7 +456,8 @@ def main():
         gstats = dict(gstats, scored_stamps=len(ftimes))
     for mode in ('full', 'merged', 'dynamic_only'):
         r = evaluate(gt, pred, EvalConfig(match_dist=a.match_dist, label_mode=mode, skip_missing_gt=False,
-                                          frame_times=ftimes, pred_gate_fn=gate_fn))
+                                          frame_times=ftimes, pred_gate_fn=gate_fn,
+                                          grid_times=None if a.grid == 'fixed' else (frames / 1e9 if ftimes is None else ftimes)))
         res[mode] = r.to_dict()
         if mode == 'merged' and jcnt is not None:
             jout = dict(jcnt)                     # gate counters of one evaluation pass (the merged one)

@@ -1,0 +1,8 @@
+import os,sys,json,argparse; J='/home/duccio/Desktop/jo_sim_sins'; os.chdir(J); sys.path[:0]=[J+'/eval']; sys.argv=['x']
+import numpy as np,pandas as pd,coda_eval as C; from multiprocessing import Pool; from harness.metrics import EvalConfig,make_grid; from harness.ros_io import load_obstacles,load_odometry
+D='/home/duccio/datasets_SINS/derived'; DEV='0_s1 0_s2 0_s3 10_s1 10_s2 10_s3 10_s4 10_s5 16_s1'.split(); UN='2_s1 2_s2 2_s3 2_s4 3_s1 3_s2 18_s1 18_s2 18_s3'.split()
+def one(w):
+    c=argparse.Namespace(**json.load(open(f"eval/results/dev/smallbox36_aw/e4_SB_{w.replace('_s','_w')}.json"))['config']); c.gt=f'{D}/frontcal_root/derived/coda_windows_fov/coda{w}_gt.csv' if w[:2] in ('0_','10') else c.gt
+    od=load_odometry(c.odom); gt,ign,fr,_=C.build_gt(c.gt,od,c); o=load_obstacles(f'{D}/sins_final/dev/coastmotion36_aw/coda/CB/{w}_r1/CB_v2_coda{w}',topic=None)[0]; cfg=EvalConfig(match_dist=c.match_dist,label_mode='full',skip_missing_gt=False,frame_times=None); g=np.array(make_grid(gt,cfg)); f=np.unique(o.t_ns)/1e9; i=np.searchsorted(f,g,side='right')-1; a=(g-f[np.maximum(i,0)])[i>=0]*1e3; n=np.array([f[np.argmin(abs(f-x))]-x for x in g])*1e3; od2=od.t_ns.to_numpy() if hasattr(od,'t_ns') else np.array([0])
+    return f'{w:6s} grid {len(g)} step {np.median(np.diff(g))*1e3:.1f} ms | age of the sampled output ms: median {np.median(a):.3f} p90 {np.percentile(a,90):.3f} share>50 {np.mean(a>50):.2f} | nearest output ms: median {np.median(n):+.4f} min {n.min():+.4f} max {n.max():+.4f} | annotation stamps - outputs exact {np.isin(fr,o.t_ns).mean():.2f}'
+with Pool(9) as p: print('\n'.join(p.map(one,DEV+UN)))

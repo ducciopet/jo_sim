@@ -63,6 +63,8 @@ class EvalConfig:
     t_end: float = None
     skip_missing_gt: bool = True   # skip frames where a GT track has a gap inside its span
     frame_times: object = None     # optional array of times [s]: score only the grid frames nearest to them (CODa split)
+    grid_times: object = None      # (30/12) optional array of times [s] used AS the grid (the annotated scans). The fixed grid drifts below the scans'
+                                   # stamps by fractions of a ms, and then samples the output of the scan BEFORE, and it counts instants with no annotation
     roi: tuple = None              # (xmin, xmax, ymin, ymax) in GT frame; predictions outside ignored
     label_mode: str = 'full'       # 'full' | 'dynamic_only' | 'merged' — see the module docstring
     # Classes the GT annotates (e.g. {'person'} on the lab): a prediction whose published class (pred column 'class')
@@ -115,6 +117,8 @@ class EvalResult:
 # ── sampling ────────────────────────────────────────────────────────────────
 
 def make_grid(gt, cfg):
+    if cfg.grid_times is not None:
+        return np.sort(np.asarray(cfg.grid_times, float)) + 5e-7   # + 0.5 us: float seconds never fall just before the stamp they come from
     t = gt['t_ns'].to_numpy()
     t0, t1 = t.min() / 1e9, t.max() / 1e9
     if cfg.t_start is not None:

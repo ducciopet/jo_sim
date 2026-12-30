@@ -1,0 +1,175 @@
+diff --git a/src/preprocessing_node.cpp b/src/preprocessing_node.cpp
+index 79bf5cb..dee9ede 100644
+--- a/src/preprocessing_node.cpp
++++ b/src/preprocessing_node.cpp
+@@ -174,6 +174,7 @@
+ #include <sensor_msgs/msg/time_reference.hpp>
+ #include <sensor_msgs/point_cloud2_iterator.hpp>
+ #include <std_msgs/msg/header.hpp>
++#include <std_msgs/msg/float64.hpp>
+ #include <vision_msgs/msg/detection2_d_array.hpp>
+ #include <ament_index_cpp/get_package_share_directory.hpp>
+ #include <fstream>
+@@ -510,6 +511,12 @@ public:
+         // can no longer come (a newer one is already here) does not block either. The waiting queue is capped at 2
+         // frames instead of 4 (a frame normally waits ~16 ms; 2 frames = 200 ms at 10 Hz). Default false = paper-v2.
+         yolo_leaf_sync_own_mask_ = this->declare_parameter("yolo_leaf_sync_own_mask", false);
++        // yolo_leaf_sync_image_offset (default false; 30/12): the depth frame carries stamp + depth_time_offset, the detections and masks their own
++        // stamp: with an offset (camera_time_offset_auto sets it while running) the two of ONE shot looked that much apart, and beyond half a period
++        // a frame was cut with the masks of the NEXT image (CODa 18_w1: offset -65 ms, 35 ms from the wrong image, on every frame).
++        // True: detections and masks are compared at stamp + image_time_offset, their real instant, as the scan leaf already does; the offset in use is
++        // published on /sins/<camera>/image_time_offset [s] for the tracker (yolo2d_image_offset).
++        yolo_leaf_sync_image_offset_ = this->declare_parameter("yolo_leaf_sync_image_offset", false);
+         // true: the YOLO instance masks are received RELIABLY (keep last 3) instead of best effort. A mask is a 3.7 MB
+         // image at up to 30 Hz: best effort drops the whole image when one fragment is lost, and under load the masks
+         // stopped arriving for seconds while the detections kept coming (the leaves of those frames are then lost).
+@@ -854,6 +861,7 @@ private:
+         std::deque<PendingScan> pending_scans;
+         std::string leaf_frame_id; bool leaf_is_native = true, leaf_frame_known = false;
+         double image_time_offset = 0.0;
++        rclcpp::Publisher<std_msgs::msg::Float64>::SharedPtr pub_image_offset;   // yolo_leaf_sync_image_offset
+         // yolo_scan_leaf_offset_auto: recent scans to evaluate, per-candidate decayed (kept, total) and evaluation count
+         std::deque<std::pair<double, std::shared_ptr<const pcl::PointCloud<pcl::PointXYZ>>>> off_scans;
+         std::array<double, 41> off_kept{}, off_total{}, off_sq{};
+@@ -1016,6 +1024,7 @@ private:
+         if (std::abs(cam.depth_time_offset + tau) > 0.5) { e.clear(); return; }
+         cam.depth_time_offset += tau;
+         cam.image_time_offset += tau;
++        publishImageOffset(cam);
+         RCLCPP_INFO(get_logger(), "[%s] time offset measured %+.0f ms +- %.0f on %zu frames: depth_time_offset now %+.0f ms, image_time_offset %+.0f ms",
+                     cam.name.c_str(), 1e3 * tau, 1e3 * se, e.used(), 1e3 * cam.depth_time_offset, 1e3 * cam.image_time_offset);
+         e.clear();
+@@ -1162,6 +1171,13 @@ private:
+     bool camera_pose_at_stamp_{false}, yolo_leaf_sync_{false}, yolo_leaf_aligned_path_{false}, depth_trigger_early_{false};
+     double yolo_leaf_sync_tol_{0.07};
+     bool yolo_leaf_sync_own_mask_{false};
++    bool yolo_leaf_sync_image_offset_{false};
++    // real instant of an image (detections, masks) for the comparison with a depth frame: see yolo_leaf_sync_image_offset
++    double imageTime(const CameraStream& cam, const builtin_interfaces::msg::Time& t) const { return stampSec(t) + (yolo_leaf_sync_image_offset_ ? cam.image_time_offset : 0.0); }
++    void publishImageOffset(const CameraStream& cam) {
++        if (!cam.pub_image_offset) return;
++        std_msgs::msg::Float64 m; m.data = cam.image_time_offset; cam.pub_image_offset->publish(m);
++    }
+     bool yolo_mask_reliable_{false};
+     bool depth_cloud_reliable_{false};
+     double depth_frame_before_scan_{0.0}, depth_frame_grace_sec_{0.015};
+@@ -1307,6 +1323,10 @@ private:
+                 });
+             cam->pub_semantic_leaves = this->create_publisher<sensor_msgs::msg::PointCloud2>(
+                 "/sins/" + name + "/semantic_leaves", qos);
++            if (yolo_leaf_sync_image_offset_) {
++                cam->pub_image_offset = this->create_publisher<std_msgs::msg::Float64>("/sins/" + name + "/image_time_offset", rclcpp::QoS(1).transient_local().reliable());
++                publishImageOffset(*cam);
++            }
+         }
+         if (!cam->yolo_mask_topic.empty()) {
+             cam->sub_yolo_mask = this->create_subscription<sensor_msgs::msg::Image>(
+@@ -2186,12 +2206,12 @@ private:
+         // the detection whose frame stamp is closest to this depth frame's stamp (the newest one may still be in flight)
+         vision_msgs::msg::Detection2DArray::ConstSharedPtr det;
+         for (const auto& d : cam.yolo_ring)
+-            if (!det || std::abs(rclcpp::Time(d->header.stamp).seconds() - rclcpp::Time(stamp).seconds()) <
+-                            std::abs(rclcpp::Time(det->header.stamp).seconds() - rclcpp::Time(stamp).seconds()))
++            if (!det || std::abs(imageTime(cam, d->header.stamp) - rclcpp::Time(stamp).seconds()) <
++                            std::abs(imageTime(cam, det->header.stamp) - rclcpp::Time(stamp).seconds()))
+                 det = d;
+         const Eigen::Matrix4d T_proj = is_native ? cam.T_color_depth : Eigen::Matrix4d(Eigen::Matrix4d::Identity());
+         const bool ready = det && !det->detections.empty() && (cam.has_depth_color_matrix || !is_native) && cam.has_aligned_depth_camera_info &&
+-                           std::abs(rclcpp::Time(det->header.stamp).seconds() - rclcpp::Time(stamp).seconds()) <
++                           std::abs(imageTime(cam, det->header.stamp) - rclcpp::Time(stamp).seconds()) <
+                                (yolo_leaf_sync_ ? yolo_leaf_sync_tol_ : yolo_leaf_max_age_);
+ 
+         // "mask" method (see yolo_leaf_method_'s own comment): pixel-EXACT object membership from a YOLO
+@@ -2778,8 +2798,8 @@ private:
+             auto& f = cam.pending_leaf_frames.front();
+             const double t = stampSec(f.stamp);
+             double newest_det = -1e18, newest_mask = -1e18;
+-            for (const auto& d : cam.yolo_ring) newest_det = std::max(newest_det, stampSec(d->header.stamp));
+-            for (const auto& m : cam.yolo_mask_ring) newest_mask = std::max(newest_mask, stampSec(m->header.stamp));
++            for (const auto& d : cam.yolo_ring) newest_det = std::max(newest_det, imageTime(cam, d->header.stamp));
++            for (const auto& m : cam.yolo_mask_ring) newest_mask = std::max(newest_mask, imageTime(cam, m->header.stamp));
+             // decidable: a detection at/after the frame arrived, or the newest one is within half a YOLO period
+             // before it (the next detection, at least one period later, cannot be nearer)
+             const double half_period = 0.5 * minPeriod(cam.yolo_ring);
+@@ -2789,11 +2809,11 @@ private:
+                 // the mask of the detection this frame will use (nearest in stamp), or a newer mask (that one was lost)
+                 double chosen = -1e18, gap = 1e18;
+                 for (const auto& d : cam.yolo_ring) {
+-                    const double g = std::abs(stampSec(d->header.stamp) - t);
+-                    if (g < gap) { gap = g; chosen = stampSec(d->header.stamp); }
++                    const double g = std::abs(imageTime(cam, d->header.stamp) - t);
++                    if (g < gap) { gap = g; chosen = imageTime(cam, d->header.stamp); }
+                 }
+                 bool have = false;
+-                for (const auto& m : cam.yolo_mask_ring) if (std::abs(stampSec(m->header.stamp) - chosen) < 1e-3) have = true;
++                for (const auto& m : cam.yolo_mask_ring) if (std::abs(imageTime(cam, m->header.stamp) - chosen) < 1e-3) have = true;
+                 mask_ok = have || newest_mask > chosen + 1e-3;
+             }
+             const bool yolo_dead = newest_det < t - 1.0 && stampSec(cam.pending_leaf_frames.back().stamp) - t >= 0.0;
+@@ -2803,7 +2823,7 @@ private:
+                     "[%s] leaf sync: frame forced out of a full queue (%zu waiting): det_ok %d mask_ok %d, frame - newest det %.0f ms, newest det - newest mask %.0f ms",
+                     cam.name.c_str(), cam.pending_leaf_frames.size(), det_ok, mask_ok, (t - newest_det) * 1000.0, (newest_det - newest_mask) * 1000.0);
+             double best = 1e18;
+-            for (const auto& d : cam.yolo_ring) best = std::min(best, std::abs(stampSec(d->header.stamp) - t));
++            for (const auto& d : cam.yolo_ring) best = std::min(best, std::abs(imageTime(cam, d->header.stamp) - t));
+             if (best < 1.0) {
+                 cam.leaf_dt_ms.push_back(best * 1000.0);
+                 if (cam.leaf_dt_ms.size() >= 100) {
+diff --git a/src/tracker_node.cpp b/src/tracker_node.cpp
+index a2249fe..81fa400 100644
+--- a/src/tracker_node.cpp
++++ b/src/tracker_node.cpp
+@@ -265,6 +265,7 @@
+ #include <vision_msgs/msg/detection2_d_array.hpp>
+ #include <visualization_msgs/msg/marker_array.hpp>
+ #include <jo_msgs/msg/obstacle_array.hpp>
++#include <std_msgs/msg/float64.hpp>
+ #include <sensor_msgs/msg/camera_info.hpp>
+ #include <sensor_msgs/msg/image.hpp>
+ #include <sensor_msgs/msg/point_cloud2.hpp>
+@@ -655,6 +656,8 @@ struct CamFov {
+     // yolo_ring but simpler: this is a fallback path only, not the primary (depth-corroborated) one.
+     rclcpp::Subscription<vision_msgs::msg::Detection2DArray>::SharedPtr sub_2d;
+     vision_msgs::msg::Detection2DArray::ConstSharedPtr latest_2d;
++    double image_offset = 0.0;   // yolo2d_image_offset: real instant of the images - their stamp [s], as measured by the preprocessing
++    rclcpp::Subscription<std_msgs::msg::Float64>::SharedPtr sub_image_offset;
+ };
+ 
+ class TrackerNode : public rclcpp::Node {
+@@ -1419,6 +1422,9 @@ public:
+         // history) and moved back to that instant with the velocity of the nearest confirmed track, so the IoU compares
+         // the same instant. false: current pose and position (previous behaviour).
+         yolo2d_time_compensation_ = declare_parameter<bool>("yolo2d_time_compensation", false);
++        // yolo2d_image_offset (default false; 30/12): the 2D detections are taken at stamp + the camera's time offset in use in the preprocessing
++        // (/sins/<camera>/image_time_offset, needs its yolo_leaf_sync_image_offset), not at a stamp known to be wrong.
++        yolo2d_image_offset_ = declare_parameter<bool>("yolo2d_image_offset", false);
+         yolo2d_min_iou_ = declare_parameter<double>("yolo2d_min_iou", 0.2);  // min IoU between the box's PROJECTED footprint and a YOLO box — see pixelCandidates()'s own comment
+ 
+         cams_.reserve(camera_names_.size());  // each camera's subscription callback captures &cams_.back() below —
+@@ -1448,9 +1454,17 @@ public:
+                 });
+             std::string topic2d = yolo2d_topic_template_;
+             if (const auto p = topic2d.find("{camera}"); p != std::string::npos) topic2d.replace(p, 8, name);
++            if (yolo2d_image_offset_)
++                cam_ptr->sub_image_offset = create_subscription<std_msgs::msg::Float64>("/sins/" + name + "/image_time_offset", rclcpp::QoS(1).transient_local().reliable(),
++                    [cam_ptr](const std_msgs::msg::Float64::ConstSharedPtr& msg) { cam_ptr->image_offset = msg->data; });
+             cam_ptr->sub_2d = create_subscription<vision_msgs::msg::Detection2DArray>(
+                 topic2d, rclcpp::QoS(10),
+-                [cam_ptr](const vision_msgs::msg::Detection2DArray::ConstSharedPtr& msg) { cam_ptr->latest_2d = msg; });
++                [cam_ptr](const vision_msgs::msg::Detection2DArray::ConstSharedPtr& msg) {
++                    if (cam_ptr->image_offset == 0.0) { cam_ptr->latest_2d = msg; return; }
++                    auto m = std::make_shared<vision_msgs::msg::Detection2DArray>(*msg);   // yolo2d_image_offset: stamped at its real instant
++                    m->header.stamp = rclcpp::Time(msg->header.stamp) + rclcpp::Duration::from_nanoseconds(std::llround(cam_ptr->image_offset * 1e9));
++                    cam_ptr->latest_2d = m;
++                });
+         }
+ 
+         pub_tracks_ = create_publisher<vision_msgs::msg::Detection3DArray>("/sins/tracker/tracks", rclcpp::QoS(10));
+@@ -4617,6 +4631,7 @@ private:
+     std::string floor_frame_{"base_footprint"};
+     double person_min_height_{1.7}, person_ray_offset_{0.07};
+     double floor_z_{0.0};
++    bool yolo2d_image_offset_ = false;    // yolo2d_image_offset
+     bool pose_at_stamp_ = false;          // track_pose_at_scan_stamp
+     long pose_asked_ = 0, pose_missing_ = 0;
+     bool floor_ok_{false};
