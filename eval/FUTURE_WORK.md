@@ -452,7 +452,10 @@ Causes, found by recording the intermediate topics of two runs and looking for t
 - **Stereo pair and LiDAR agree** (depth from the pair against the scan, three windows): rotation left 0.2 deg, focal length 1.00.
 - **The front camera (cam3) does not.** Points matched between front and stereo image, 3D from the pair, no YOLO, no annotations: with CODa's file they fall 17-29 px off (median, 8 windows). One camera for all windows: focal 546.5, centre (495.8, 272.1) instead of 569.8 / 565.5 and (439.3, 360.6) in a 960 x 540 image, turned 8.4 deg from the file. Error 1.3-2.2 px on the 4 windows of the fit, **1.9-2.4 px on the 4 kept out**; leaving out any fit window moves the centre by at most 1 px and the position by 5 mm.
 - **Front images are also old**, differently in each recording: 11 to 174 ms (fit windows; 60-160 ms on the others, 20 ms steps). Measured, not corrected: the corrected windows keep the stamps.
-- SINS used that calibration for the depth cloud and the semantic leaves of the front camera in sequences 0 and 10. Corrected copies, everything else byte for byte: `coda_front_calib.py`, local `derived/frontcal_root`. The paper's runs used CODa's file: what to do about it is the user's decision.
+- **The same camera holds on the paper's windows (30/12, `front_calib_unseen.py`):** sequences 11 and 12, never used for the fit: 1.3-2.1 px (file 17-19). A fit of their own gives the same camera (0.08 deg, 1 px).
+- **The ground truth column in_fov used the same file:** made again (`eval/datasets/coda_front_fov.py`), in the 14 windows with a front camera 391 rows enter the view and 4 leave, of 32841. It decides which still agents are scored, for every method, except in the view that scores them everywhere. Dev windows 0 and 10: corrected copies in `frontcal_root/derived/coda_windows_fov`.
+- **Paper (user, 30/12): the CODa numbers that depend on it are to be redone on the LOQ;** list agreed with the LOQ session, which asks for its own OK before the runs.
+- SINS used that calibration for the depth cloud and the semantic leaves of the front camera in sequences 0 and 10. Corrected copies, everything else byte for byte: `coda_front_calib.py`, local `derived/frontcal_root`. The paper's runs used CODa's file.
 - **YOLO models, 1382 dev images, corrected geometry, agents within 20 m** (share found; false = boxes on no annotated agent, only to compare; ms = whole call at 1280 px on this PC's RTX 5070, median):
 
 | model | found | people | bicycles | scooters | false | ms |
@@ -475,15 +478,35 @@ Causes, found by recording the intermediate topics of two runs and looking for t
 `small_cluster_track_margin` (default off). `chain_smallbox36_aw.sh` (rule in its header, written before the runs), 36 runs, no failure, no rerun; `eval/results/dev/smallbox36_aw/`.
 - Off = the old node: identical in 1526 of 1537 replayed scans; two copies of the old node differ between them to the same extent (292 of 296 and 395 of 398 identical).
 - **Unseen windows: errors 5947 -> 6091 (worse), FN 4214 -> 4280 (worse), better in 1 window of 9.** Dev 4072 -> 4128, better in 4 of 9. All three conditions fail. Not adopted; the base stays coda_v22cr.
-- 3607 small clusters kept in 6200 scans. In four replays a third of the extra boxes (173 of 514) had a normal LiDAR box within 0.6 m: the condition asks whether an agent is expected there, not whether it has already been found. Agents newly missed are mostly out of the images or with another box on them. That the fragment takes the track of the whole object is likely, not shown.
+- 3607 small clusters kept in 6200 scans. In four replays a third of the extra boxes (173 of 514) had a normal LiDAR box within 0.6 m: the condition asks whether an agent is expected there, not whether it has already been found. Agents newly missed are mostly out of the images or with another box on them. Why it does harm: next point (30/12).
+- **Why people were not tracked better, shown by replay (30/12, `eval/scripts/analysis/fragments/`, `eval/results/dev/fragments_30dec/`).** The same recorded boxes of the 9 unseen windows, tracker alone, five inputs. The replay is close to the runs (errors 5991 and 6123, runs 5947 and 6091).
+
+| boxes given to the tracker | errors | rows of people missed |
+|---|---|---|
+| run without small clusters | 5991 | 2238 |
+| run with them, small ones taken out | 6015 | 2241 |
+| only the small ones NOT near a normal box | 6024 | 2256 |
+| only the small ones within 0.6 m of a normal box | 6079 | 2324 |
+| all | 6123 | 2315 |
+
+  - **Fragments beside a normal box do the harm:** alone they give 88 of the 132 errors and all of the people lost (+86). A person who has one already had a good box in the same scan (12 cm from the annotation, the fragment 46 cm). Boxes per person in the tracker 1.35 -> 1.65; of the net people rows lost, 64 of 86 still have a track, labelled static and so not published. By which test the label is lost was not traced.
+  - **Where the fragment is the only box, it helps, but it is rare:** 104 scans in all 9 windows; a published box on the person 8% -> 81% in that scan. One scan later most people are seen whole again, and the track keeps its number less often (57 -> 43% after 5 scans).
+  - The proposal below (only where no normal box is) would then gain at most those 104 scans: still not planned.
 - If tried again: only where no normal cluster lies in the expected place. Not planned: the ceiling was 0.4 points.
 
-### A still track can come back ten metres away (29/12, found, not fixed)
-`eval/scripts/analysis/still_jumps.py`; `eval/results/dev/smallbox36_aw/still_jumps_SB.txt`.
-- 10_w3: a piece of a parked food truck, tracked for 0.2 s and still, goes unseen for 7.4 s; its track is then matched to foliage 10.3 m away and keeps the class "truck": 115 false boxes.
-- **Why:** `track_max_match_speed` (8 m/s, 4 out of view) limits distance / time, so the reach grows without bound while an object is not seen, also for one that never moved.
-- 144 such jumps in 18 windows (still track, unseen > 1 s, back > 2 m away and more than its own length), in every window; 13 with a class; 178 false boxes after them, 115 of them from this one. The gain in errors would be small outside 10_w3; the fault is one of method, and the same as point 6 of the list below.
-- **Proposal (not written):** a still track is looked for only where it was, within its own size and the position noise; a dynamic one as today.
+### A still track can come back ten metres away (found 29/12; cause corrected and fix written 30/12, sins track_coast_needs_motion, profile coda_v24cm)
+`eval/scripts/analysis/still_jumps.py`, `coast_score.py`, `fragments/coast_who.py`; `eval/results/dev/smallbox36_aw/still_jumps_SB.txt`, `eval/results/dev/coastmotion36_aw/`.
+- 10_w3: a piece of a parked food truck, tracked for 0.4 s, goes unseen for 7.4 s; its track is then matched to foliage 10.3 m away and keeps the class "truck": 115 false boxes. 144 such jumps in 18 windows (not dynamic, unseen > 1 s, back > 2 m away and more than its own length); 13 with a class; 178 false boxes after them.
+- **The cause written here on 29/12 was wrong.** `track_max_match_speed` divides by one scan, not by the time unseen, and the distance from the prediction stays within 2 m. What moves is the prediction: seen three times from slightly different sides, the box centre slid, the filter took 1.4 m/s from it, and the track was carried along at that speed for 7 s. It did not die because its misses, explained by another track in front, do not count.
+- **Fix:** an unseen confirmed track is carried on only if its motion is proven (published dynamic at its last match, or away from its birth spot as far as its speed says: tests already in the tracker, no new number); otherwise it is looked for where it was.
+- First version, on every track: replay, dev 4389 -> 4028 errors, unseen 6000 -> 6072. On dev, 228 of the 279 scans in which a walking person would have been held wrongly belonged to unconfirmed tracks, which had no time to prove anything and die after a few misses anyway: left as before. This was decided on the dev windows, after the unseen total above had been seen.
+- Second version (the one kept), replay: dev 4360 -> 4121, unseen 5988 -> 5960; off = the old node (7320 of 7833 scans equal; two copies of the old node 6742 of 7791). Jumps 147 -> 100: those left are mostly tracks seen now and then that hop between objects at 2-9 m/s before they go unseen, another fault.
+- **A/B in complete runs: rule NOT passed** (`chain_coastmotion36_aw.sh`, rule in its header, written before any score; 36 runs, sins c18ec4c, no failure, no rerun, no lost scan; `score.txt`).
+  - Unseen windows: errors 5946 -> 5986 (FP 1576 -> 1673, FN 4213 -> 4149), moving agents alone 5537 -> 5545; jumps of still tracks, all 18 windows, 147 -> 107 (asked: at most half). None of the three conditions holds. Better in 4 windows of 9, worse in 3, equal in 2.
+  - Dev (not judged): 4070 -> 4010, all of it from 10_w3, the window where the fault was found (-135); the other eight together +75. Latency unchanged (median 50 ms).
+  - The replay had said 5988 -> 5960 on the unseen windows: a difference of this size is within what replay and complete runs disagree on.
+  - Not adopted: stays off, the base stays coda_v22cr. References with the corrected in_fov: dev 4070 errors, MOTA 67.4; unseen 5946, 62.4.
+- **What is left is mostly another fault:** tracks seen now and then that hop between different objects before they go unseen. Not studied.
 
 ### Proposals received from the paper session (29/12, not started, not checked here unless said)
 In its order of priority; nothing here is approved.
@@ -492,7 +515,7 @@ In its order of priority; nothing here is approved.
 3. **Leftover of an over-merged cluster:** with two or more leaves every leftover point goes to the nearest leaf, at any distance; points far from all leaves could form their own cluster. First count how often it happens.
 4. **Class by projection alone (`track_lidar_fallback`):** accept it only if the object fits the 2D box in size and is the nearest one. Checked: switching it off was already tried on an old base (STATUS, N1) and rejected (wrong PD per minute 122 -> 235); the size check is new.
 5. **Map removal rule:** hold the boxes in the world frame and not relative to the sensor. Needs a GLIM run.
-6. **Association limit `track_max_match_speed` (8 m/s; the user asked for a review, reported by the paper session):** it bounds the distance from the prediction, not the speed; tighter out of view (4 m/s, unclassified). Count first how often it rejects the right vehicle, then possibly a limit that follows the uncertainty of the prediction, person-sized objects as today. To be judged with traffic (Marina di Pisa). A plain higher limit (QS) did not help on an old base.
+6. **Association limit `track_max_match_speed` (8 m/s; the user asked for a review, reported by the paper session; not the cause of the ten-metre jump, see the section above):** it bounds the distance from the prediction, not the speed; tighter out of view (4 m/s, unclassified). Count first how often it rejects the right vehicle, then possibly a limit that follows the uncertainty of the prediction, person-sized objects as today. To be judged with traffic (Marina di Pisa). A plain higher limit (QS) did not help on an old base.
 7. **Boxes aligned to the visible sides at detection level**, not only on the published output as `track_vehicle_box_fit` does: fusion, association and filter would get the stable box. Only where the points really describe straight sides; centres change, so the false motion of parked vehicles must be checked again.
 
 ### Stray depth points behind a person in the semantic leaves (proposal of the paper session, 28/12; future versions only, its numbers not checked here)
