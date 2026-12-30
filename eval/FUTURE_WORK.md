@@ -506,7 +506,17 @@ Causes, found by recording the intermediate topics of two runs and looking for t
   - Dev (not judged): 4070 -> 4010, all of it from 10_w3, the window where the fault was found (-135); the other eight together +75. Latency unchanged (median 50 ms).
   - The replay had said 5988 -> 5960 on the unseen windows: a difference of this size is within what replay and complete runs disagree on.
   - Not adopted: stays off, the base stays coda_v22cr. References with the corrected in_fov: dev 4070 errors, MOTA 67.4; unseen 5946, 62.4.
-- **What is left is mostly another fault:** tracks seen now and then that hop between different objects before they go unseen. Not studied.
+- **What is left is mostly another fault:** tracks that hop between different objects. Studied below.
+
+### Tracks that hop between objects (30/12, recorded runs of the 9 dev windows, tracker replayed with its diagnosis on; no change to SINS)
+`eval/scripts/analysis/fragments/hop_{hop,rows,kind,last}.py`. Hop = two consecutive matches of a track on boxes that do not touch, more than 0.5 m apart; 10116 in about 303000 matches. Boxes scored here are those of the tracks topic (states dynamic and potentially dynamic), so totals differ a little from e4 on the published boxes. No rule tried, no unseen window looked at.
+- **Half happen at the second observation** (4942, median 6 m/s): there the bound is 1.5 m per scan, 15 m/s. They do almost no harm: 13 false rows, because few of those tracks are confirmed.
+- **The harm is in the later ones:** 479 of the 1146 false rows come from tracks that had hopped at the third observation or later (122 from the truck of 10_s3), but so do 1506 right rows: forbidding hops altogether is not an option.
+- **A physical sign separates part of them:** in a third of the hops of tracks that were not moving, a box is still on the place the track leaves. The object did not go away, so the track should not. Rows after such a hop: 298 false (122 the truck), 263 right, 41 tracks.
+- **Rule tried: a confirmed track that is not dynamic is not matched elsewhere while a box stands on its place** (`track_stay_if_occupied`, sins c8ab6b8, default off, profile coda_v25sp; distances = those of the hop count above, not tuned). **Gate NOT passed, no complete runs, not adopted** (gate and A/B rule written before any score, in `chain_stayplace36_aw.sh`; tracker replay of the 18 windows, `replay_stay.sh`, `eval/results/dev/stayplace_replay/`; asked: not more errors on the unseen windows, all agents and moving ones).
+  - Unseen: 6000 -> 6069 errors (FP 1615 -> 1672), moving agents alone 5580 -> 5588. Dev (not judged): 4360 -> 4171, of which 133 in 10_w3, the window of the truck. Jumps of still tracks 148 -> 100. Switched off against the previous node: dev errors equal, unseen 6000 against 5986 (replays differ by message timing), so +69 is more than that spread and +8 is not.
+  - Where the loss is: 2_w2 +50 and 18_w3 +36. In 2_w2, 47 rows are one object: a track that WAS dynamic hopped 7 m onto a still thing in both arms (the rule does not cover dynamic tracks); there it went static without the rule and stayed potentially dynamic with it. Without that object the sum is still worse (+22). 18_w3 (10 FP, the rest FN and IDSW) not traced.
+- **Two rules on the matching of still tracks (this one and track_coast_needs_motion) give the same picture:** they repair the truck of 10_w3 and gain nothing on windows never seen. The matching of still tracks is not where the unseen errors are: 4231 of 6000 are missed agents. Line closed unless new evidence.
 
 ### Proposals received from the paper session (29/12, not started, not checked here unless said)
 In its order of priority; nothing here is approved.
