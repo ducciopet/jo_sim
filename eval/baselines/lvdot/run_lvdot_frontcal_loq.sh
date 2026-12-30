@@ -2,7 +2,11 @@
 # LV-DOT on CODa 11/12 with the corrected front camera (user OK 30/12/2026): as run_lvdot_coda_v3_lab.sh, 6 windows x 3 reps, one rerun on a crash.
 # Input bags from the corrected windows (images identical), parameter file from <frontcal_root>/CODa/calibrations. New output folder.
 D=$(cd "$(dirname "$0")" && pwd); R=$(cd "$D/../../.." && pwd); B=$R/bags/final_scratch/lvdot_fc; K=/media/duccio/KINGSTON/datasets_SINS
-N=$K/derived/frontcal_root; OUT=$K/derived/baselines_frontcal_30dec/lvdot; mkdir -p "$OUT/logs" "$B"/{coda,lvdot_out,lvdot_tmp}
+N=$K/derived/frontcal_root; OUT=$K/derived/baselines_frontcal_30dec/lvdot
+# OLDCAL=1: control on this PC with the calibration file of CODa. Needed because LV-DOT (fixed 0.033 s step, 30 Hz timers) ran at 10-23 Hz on the
+# lab PC (coda_v3) and runs at 30 Hz here: without it the effect of the calibration and of the rate cannot be told apart.
+[ -n "$OLDCAL" ] && { N=$K; OUT=${OUT}_control_oldcal; }
+ mkdir -p "$OUT/logs" "$B"/{coda,lvdot_out,lvdot_tmp}
 for w in ${WINDOWS:-coda11_w1 coda11_w2 coda11_w3 coda12_w1 coda12_w2 coda12_w3}; do
   ln -sfn "$N/derived/coda_windows/$w" "$B/coda/$w"; ln -sfn "$N/derived/coda_windows/${w}_odom" "$B/coda/${w}_odom"; ln -sfn "$N/derived/coda_windows/${w}_gt.json" "$B/coda/${w}_gt.json"
   for r in ${REPS:-1 2 3}; do f=lvdotF${r}_$w; [ -e "$OUT/$f.bag" ] && continue
