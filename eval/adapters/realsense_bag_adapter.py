@@ -26,9 +26,13 @@ This is an I/O adapter only: no data is invented, every output is a lossless
 (extrinsics) or near-lossless (JPEG q=95) re-encoding of bag content.
 """
 
+import time
+from collections import deque
+
 import cv2
 import numpy as np
 import rclpy
+import rclpy.clock
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, DurabilityPolicy, ReliabilityPolicy
 from sensor_msgs.msg import CameraInfo, CompressedImage, Image, PointCloud2, PointField
@@ -91,7 +95,17 @@ class RealsenseBagAdapter(Node):
             self.create_subscription(
                 Image, f'/{cam}/camera/depth/image_rect_raw',
                 lambda msg, cam=cam: self.on_depth(cam, msg), 10)
+        # cloud_delay_ms (31/12, tests only): every cloud is published this much later, stamp unchanged. 0 = at once
+        self.cloud_delay = float(self.declare_parameter('cloud_delay_ms', 0.0).value) / 1e3
+        self.late = deque()
+        if self.cloud_delay > 0:
+            self.late_timer = self.create_timer(0.004, self.publish_late, clock=rclpy.clock.Clock(clock_type=rclpy.clock.ClockType.STEADY_TIME))
         self.create_timer(0.5, self.publish_extrinsics)
+
+    def publish_late(self):
+        while self.late and time.monotonic() >= self.late[0][0]:
+            _, cam, out = self.late.popleft()
+            self.cloud_pubs[cam].publish(out)
 
     def publish_extrinsics(self):
         for cam in self.cameras:
@@ -164,7 +178,10 @@ class RealsenseBagAdapter(Node):
         out.row_step = 12 * len(pts)
         out.is_dense = True
         out.data = pts.tobytes()
-        self.cloud_pubs[cam].publish(out)
+        if self.cloud_delay > 0:
+            self.late.append((time.monotonic() + self.cloud_delay, cam, out))
+        else:
+            self.cloud_pubs[cam].publish(out)
 
 
 def main():
