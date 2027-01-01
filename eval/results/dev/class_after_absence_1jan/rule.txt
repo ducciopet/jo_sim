@@ -1,0 +1,24 @@
+Rule written after the counts on the recorded replays (evidence_*.txt, left_*.txt) and before either switch was ever run (1/1/2027). sins v10-vehbox, both default false.
+Counts, 6 replays, switch off. Returns (absent > 0.25 s) of tracks with class person last seen on a person: 1105 on a person, 167 on nobody. The returned box already stood there (object box within 0.3 m in half or more of the scans of the 2 s before the absence in which the track itself was > 0.5 m away, at least 5 such scans): 10 of the 1105, 68 of the 167. Under half the track's own height: 95 of 1105, 86 of 167.
+Of 5663 PD rows on nobody: 3459 tracks never on a person before (not touched here); 501 after a return where the box stood there; 419 after one where it did not but under half the height; 1121 by sliding, no absence (not touched).
+R = track_return_not_where_stood: a confirmed track absent > 0.25 s, of any class or none, is not matched to a box that stood there while the track was seen elsewhere (test above, same numbers). It can still be matched to other boxes.
+RH = R + track_class_doubt_low_return: a track with a movable class that returns under half its own height is not PD by its class until the box is back to half or YOLO gives a class again.
+Arms, tracker-only, ForeLab moving, 6 recorded runs: off, R, RH.
+R passes if, pooled against off: PD on nobody at least 5% lower; missed at the stops not above off, with and without stops 8 and 16; dynamic on nobody and PD on moving people not more than 5% above; walking people not published not above by more than 1 point.
+RH is judged against R in the same way. One setting, no sweep.
+Passed -> the constant velocity is judged again on top of it, then CODa dev windows.
+
+Verdict, first test (6 replays at once, off identical to the earlier replays 6/6, 6153 scans in every arm): R NOT PASSED by one criterion. PD on nobody 5713 -> 4988 (-12.7%), dynamic on nobody 5267 -> 4721 (-10.4%), PD on moving 13990 -> 14036 (+0.3%), walking people not published 12.4 -> 12.0%, missed 1393 -> 1360; but missed without stops 8 and 16 1044 -> 1066.
+RH against R: PD on nobody 4988 -> 4560 (-8.6%; off -> RH -20.2%), the rest equal, but missed 1360 -> 1362 and 1066 -> 1068: NOT PASSED by 2 instants.
+Where the 22 come from: mostly stop 17 of CWon2 (0 -> 77%; the other five replays are at 75-77% with and without R). There the person's track loses its box for one scan, a new track takes over its motion and the old one is retired together with the class person. R refused nothing there. A fault of its own: track_inherit_motion_dist passes the motion and not the class.
+
+Second test, written before its replays (same data, so development evidence only). Switch track_inherit_motion_class: the class passes with the motion. Arms: RI = R + it; RHI = RH + it; RHIV = RHI + constant velocity; off reused from the first test. Each judged against off with the criteria of R above.
+
+Verdict, second test: NOT PASSED, track_inherit_motion_class stays off. RI: missed 1309 (1015 without 8 and 16), but PD on nobody 6978 (+22.1%). RHI: 1311 (1017), PD on nobody 6315 (+10.5%), PD on moving 13456. RHIV: 1313 (1009), PD on nobody 7250 (+26.9%), PD on moving 15877 (+13.5%), dynamic on nobody +12.5%: the constant velocity stays off also on top of the corrections (RHIV against RHI: PD on moving people +18%).
+The motion passes often to pieces that are not the person (63-85 times per run): not giving them the class protects.
+
+CODa, harm test, written before its replays (data not used to write the switches). R and RH on coda_v26io, tracker-only replays of the 9 dev windows and the 9 of sequences 2/3/18; old = the binary before these switches, off must equal it on every scan. No harm = e4 errors (full, and moving agents only) not more than +0.5% above off, on dev and on 2/3/18 separately.
+
+Verdict, CODa: NOT PASSED on 2/3/18. Dev, errors off -> R -> RH: full 3949 -> 3894 -> 3890 (-1.4, -1.5%), moving only 1658 -> 1644 -> 1648. 2/3/18: full 4729 -> 4801 -> 4797 (+1.5, +1.4%), moving only 4387 -> 4480 (+2.1%). 67 of the 72 are window 3_t1, and there one runner (agent 41): the track is the same in both arms, same boxes, same speed of 3.5-3.9 m/s, but is called dynamic from 18.0 s with the switch off and only from 23.1 s with it on. The refusal does not touch the runner's box; which check holds the runner static was not read (no log of these replays), probably disocclusion, which depends on the other tracks.
+off equals old on 7805 of 7847 scans: the 42 others are all in 2_t2 (+6 errors), cause not looked for.
+State: both switches stay off. The principle holds (ForeLab: PD on nobody -20%), what it costs are flips of other checks. Next: why an object that advances naturally at 3.8 m/s for seconds can be held static.
