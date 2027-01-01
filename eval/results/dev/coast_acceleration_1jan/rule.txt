@@ -1,0 +1,13 @@
+Rule written before the switch was ever run (1/1/2027). Switch: track_coast_no_acceleration (sins v10-vehbox, default false).
+Fault (unseen_off.txt): the filter is constant-acceleration. A track not seen keeps its last acceleration at every prediction, so its speed grows without any observation: in the two ForeLab replays read, 84-85% of the
+confirmed tracks unseen for 1 s or more speed up by more than 0.1 m/s, p90 of their last speed 9.5-10.5 m/s, p90 of the distance from where they were last seen 89-134 m. Nothing measured supports it: the acceleration comes from box centres that jitter.
+Change: from the second scan without a match the acceleration is zero: the track goes on at its last speed. No number added.
+Arms, tracker-only replays, ForeLab moving, 6 recorded runs (PDoff1-3, CWon1-3), same binary: off; C = the switch; CN = C + N2 of natural_motion_1jan (read only, not judged: N2 did not pass its own rule).
+C is a correction of a fault, so no gain is asked, only that it works and does no harm. Pooled over the 6, against off:
+ 0. off identical to the replays already made.
+ 1. the speed of unseen tracks no longer grows (share growing by > 0.1 m/s under 5%).
+ 2. missed at the stops not above off, with and without stops 8 and 16; dynamic on nobody, PD on nobody and PD on moving people not more than 5% above off; walking people not published not above off by more than 1 point.
+Passed -> CODa dev windows, same replays (e4 errors not above off), then complete runs are proposed. Not passed -> stays off.
+
+Verdict: NOT PASSED, stays off. 0 yes (6 of 6 identical); 1 yes (share speeding up 81-86% -> 0%; p90 carried away 79-134 m -> 15-25 m); 2 no: missed 1393 -> 1357 but without stops 8 and 16 1044 -> 1086; PD on nobody 5713 -> 6520 (+14.1%); dynamic on nobody +1.0%, PD on moving +1.3%, walking people not published 12.4 -> 12.4%.
+CN (read only): missed 1238, 967 without 8 and 16; dynamic on nobody 4413; PD on nobody 6759 (+18.3%).

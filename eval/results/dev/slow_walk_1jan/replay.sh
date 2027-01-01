@@ -1,0 +1,9 @@
+# in container: rep2.sh <run>: two copies of the new tracker, off and on, on the same recorded messages
+O=/fl; S=$SCR; R=/bagsfl/runs/$1; o=$O/ab/$1; rm -rf $o; mkdir -p $o
+source /opt/ros/jazzy/setup.bash; source /home/ros/local_install/setup.bash 2>/dev/null; export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST RMW_IMPLEMENTATION=rmw_cyclonedds_cpp CYCLONEDDS_URI=file://$S/occ/cdds.xml HOME=/tmp
+python3 $S/mv/replay_points.py $R /bagsfl/forelab_moving $O/calib.json /tmp/in > $o/points.log 2>&1 || { cat $o/points.log; exit 1; }
+P=""; T() { n=$1; shift; $O/tracker_long --ros-args -r __node:=tracker_node --params-file $S/sins_occ/cfg/lab_v29off/tracker.yaml -p use_sim_time:=true -p "camera_names:=[front_camera]" -p yolo2d_topic_template:=/yolo_seg_track/{camera}/detections -p track_points_by_box:=true -p track_debug_csv:=$o/$n.csv "$@" -r /sins/tracker/tracks:=/$n/tracks -r /sins/tracker/tracks_markers:=/$n/markers -r /perception/tracked_dynamic_obstacles:=/$n/tracked_dynamic_obstacles > $o/$n.log 2>&1 & P="$P $!"; }
+T off; T on -p track_point_shift_long_sec:=2.0
+sleep 2; for n in off on; do ros2 bag record --use-sim-time -o $o/bag_$n -s mcap /$n/tracks /$n/tracked_dynamic_obstacles > $o/rec_$n 2>&1 & eval r_$n=$!; done; sleep 3
+ros2 bag play -i /tmp/in -i /bagsfl/forelab_moving --clock 1000 --topics /sins/dbscan_detector/fused/detections3d /sins/dbscan_detector/fused/points_by_box /tf /tf_static /odometry/filtered /yolo_seg_track/front_camera/detections /front_camera/camera/color/camera_info > $o/play 2>&1
+sleep 1; for r in $r_off $r_on; do pkill -TERM -P $r; kill -TERM $r; done; for i in $(seq 40); do [ -e $o/bag_off/metadata.yaml ] && [ -e $o/bag_on/metadata.yaml ] && break; sleep 0.5; done; kill -INT $P; sleep 1; chown -R 1000:1000 $O/ab; echo "$1 done $(wc -l < $o/off.csv) $(wc -l < $o/on.csv)"

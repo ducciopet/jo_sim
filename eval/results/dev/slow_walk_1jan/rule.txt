@@ -1,0 +1,10 @@
+Rule written before any score of the switch was read (1/1/2027). Switch: track_point_shift_long_sec (sins v10-vehbox, default 0 = off).
+Fault: the veto "the points are still on the surface they described 0.5 s ago" asks for 0.125 m of nearest-point distance (0.25 m/s x 0.5 s). The nearest-point distance of a body that slides along itself is shorter than its displacement,
+so a person walking at 0.3-0.5 m/s is vetoed (tracker's own log, ForeLab moving replays: most of the walk before stops 10 and 11).
+Change: a veto is lifted if, against the track's own points at least T seconds old, at least the same share of points (0.5) lies farther than the same 0.25 m/s x elapsed. No track points that old: the veto stays.
+T = 2.0 s, one value, no sweep: the time a body of the reference width (0.5 m) needs to leave its own place at the dynamic bar (0.25 m/s).
+Judged on tracker-only replays of 3 recorded ForeLab moving runs (PDoff1, PDoff2, CWon3), same binary, off against on, pooled:
+ 0. off with the new binary = the replays already made, within 1% of the missed instants.
+ 1. GAIN: missed at the 24 stops at least 10% fewer, and fewer also without stops 8 and 16.
+ 2. NO HARM: dynamic boxes on nobody (> 1 m from every annotated person) not more than 5% above off; PD on nobody not more than 5% above off; PD on moving people not above off.
+Passed on ForeLab -> same replays on the CODa dev windows (e4 errors not above off) before any complete run is proposed. Not passed -> stays off, no second value of T.
