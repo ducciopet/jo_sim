@@ -1,0 +1,10 @@
+Written 2/1/2027 before the switch was ever run.
+Fault (stops 1, 5, 8, 13, 17, 21 read scan by scan on 1/1, projection_height_1jan/stop_cases.py): a track without a class takes the box of a person whose own track, with class person or PD by motion, lies on it. track_class_ownership protects only boxes that carry a class, and out of the images none does.
+Switch track_followed_ownership (default off): a box scored by a track that may move (class or motion-earned PD) and was matched in the previous scan is kept from every track that may not move and scores it lower. No number to choose.
+Arms: off; YO = track_class_carry_min_seen 3 (passed today) + this switch; YHO = YO + track_projection_person_max_height 2.3. Y of class_carry_2jan is the base (replays repeat exactly: off must be identical to it again).
+Same recordings, same windows, same limits as class_carry_2jan/rule.txt against off. In addition the switch itself must be worth it: YO against Y, and YHO against Y, missed at the stops not higher AND (missed lower or PD on nobody at least 5% lower); CODa errors against Y not more than 0.5% above. If both pass, the one with fewer PD on nobody is proposed for the complete runs.
+
+Verdict (2/1/2027): NOT PASSED, track_followed_ownership stays off.
+ForeLab, off / Y (class_carry_2jan) / YO / YHO: missed 3008 / 2962 / 3111 / 3067 of 13044; without stops 8 and 16 2236 / 2189 / 2270 / 2283; PD on nobody 11125 / 7562 / 7854 / 4742; dynamic on nobody 10474 / 9953 / 10028 / 9593. off identical to the earlier replays in all 12.
+CODa: dev 3949 / 3941 / 4020 / 4025 (10_t3 +90), moving only 1658 / 1655 / 1613 / 1624 (16_t1 -48); 2/3/18 4723 / 4718 / 4715 / 4722, moving only 4381 / 4396 / 4404 / 4411.
+About 9500 candidate pairs refused per recording: far more than the stolen boxes, so the rule also acts where there is no theft. It does not cure stops 5 and 8, and the false owners keep their boxes as the true ones do. The stolen box stays open.
